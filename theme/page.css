@@ -22,8 +22,18 @@
   --border-primary: var(--fm-rule);
   --text-action: var(--fm-ink);
   --text-action-hover: var(--fm-terracotta);
+  /* The controls of the figures. mtp has a look of its own, and each of these replaces one value. */
   --mtp-control-rest: var(--fm-soft);
   --mtp-control-active: var(--fm-ink);
+  --mtp-control-ink: var(--fm-ink);
+  --mtp-control-soft: var(--fm-quiet);
+  --mtp-control-paper: var(--fm-paper);
+  --mtp-control-line: var(--fm-rule);
+  --mtp-control-hover-line: var(--blue-300);
+  --mtp-control-hover: light-dark(var(--gray-75), var(--gray-100));
+  --mtp-control-press: var(--gray-100);
+  --mtp-control-highlight: var(--blue-200);
+  --mtp-control-focus: var(--blue-500);
 }
 /* BRAIID's grays are blue-tinted, which reads as blue on the warm paper (hover washes, the rail's
    pill). The whole scale is replaced with grays mixed from Firsthand's ink into its paper; paper
