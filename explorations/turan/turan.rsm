@@ -1,10 +1,10 @@
 # Turán's theorem, from edges to eigenvalues {
   :label: turan
-  :eyebrow: Digestion
+  :eyebrow: Digestion · 27 minute read
 }
 
 :config: {
-  :override-date: 31 August 2026 · 27 minute read
+  :override-date: 2026-08-31
 }
 ::
 
@@ -78,14 +78,16 @@ which clique $K_{r+1}$ to forbid; $\specrad$ sits at or below the ceiling
 exactly when the graph is $K_{r+1}$-free, with the Turán graph tight
 against it. The sections that follow establish these results, and beyond, in full formality.
 
-:html: {
+:figure: {
   :label: wid-spectral
   :path: figs/spectral-graph.html
 }
-:caption: A graph on six vertices and its adjacency spectrum. The two dashed marks bound the
-spectral radius $\specrad$, the average degree $2m/n$ below and Nikiforov's ceiling above, which
-holds while the graph has no forbidden clique. Click a vertex and then another to join them, click
-an edge to remove it, or start from a preset.
+
+  :caption: A graph on six vertices and its adjacency spectrum. The two dashed marks bound the
+  spectral radius $\specrad$, the average degree $2m/n$ below and Nikiforov's ceiling above, which
+  holds while the graph has no forbidden clique. Click a vertex and then another to join them, click
+  an edge to remove it, or start from a preset.
+
 ::
 
 ## The extremal object
@@ -103,13 +105,15 @@ an edge to remove it, or start from a preset.
 
 ::
 
-:html: {
+:figure: {
   :label: wid-turan
   :path: figs/turan-graph.html
 }
-:caption: The Turán graph $\turan{n}$ has $n$ vertices in $r$ parts, each vertex joined to every
-vertex of the other parts. The buttons change $r$ and $n$. Drag a vertex into another part, or tap
-it and then the part, to unbalance the parts.
+
+  :caption: The Turán graph $\turan{n}$ has $n$ vertices in $r$ parts, each vertex joined to every
+  vertex of the other parts. The buttons change $r$ and $n$. Drag a vertex into another part, or tap
+  it and then the part, to unbalance the parts.
+
 ::
 
 A complete multipartite graph contains no clique larger than its number
@@ -152,7 +156,7 @@ lemma.
     It :suffices: to prove that moving one vertex from a part $A_1$ to a part
     $A_2$ with $|A_1| \ge |A_2| + 2$ strictly increases the number of edges ::.
 
-    :p: Such a move shows no unbalanced graph is edge-maximal, so every
+    :pf: Such a move shows no unbalanced graph is edge-maximal, so every
     maximizer is balanced; balanced graphs, being mutually isomorphic, all
     share the same edge count. ::
 
@@ -169,7 +173,7 @@ lemma.
     :claim: Moving one vertex from $A_1$ to $A_2$ changes the number of edges
     by $|A_1| - |A_2| - 1$. ::
 
-    :p:
+    :pf:
 
       :step:
 
@@ -224,7 +228,7 @@ inequality with it.
     \edges{\turan{n}} = \frac{1}{2}\left(n^2 - \sum_i n_i^2\right).
     $$
 
-    :p: $\turan{n}$ omits exactly the pairs lying in a common part, so
+    :pf: $\turan{n}$ omits exactly the pairs lying in a common part, so
     $\edges{\turan{n}} = \binom{n}{2} - \sum_i \binom{n_i}{2}$; expanding the binomials
     and using $\sum_i n_i = n$ gives :ref:eq-tb-count::. ::
 
@@ -232,7 +236,7 @@ inequality with it.
 
   :step: The bound follows.
 
-    :p: By Cauchy-Schwarz, $\sum_i n_i^2 \ge (\sum_i n_i)^2 / r = n^2/r$, so
+    :pf: By Cauchy-Schwarz, $\sum_i n_i^2 \ge (\sum_i n_i)^2 / r = n^2/r$, so
     :ref:eq-tb-count:: gives $\edges{\turan{n}} \le \frac{1}{2}(n^2 - n^2/r)$, which is
     :ref:eq-turan-graph-bound::. Equality holds exactly when all $n_i$ are
     equal, that is when $r$ divides $n$. ::
@@ -265,26 +269,26 @@ $\edges{\turan{n-r}}$; it is the recurrence behind the inductive proof.
     :write: $\turan{n}$ as $\turan{n-r}$ with one new vertex added to each of its
     $r$ parts, some possibly empty when $n < 2r$ ::.
 
-    :p: Adding one vertex to every part keeps the parts balanced, so on $n$
+    :pf: Adding one vertex to every part keeps the parts balanced, so on $n$
     vertices the result is $\turan{n}$ by :ref:def-turan-graph::. :: ::
 
   :step: {:label: stp-rec-new}
 
     :claim: The $r$ new vertices contribute $\binom{r}{2}$ edges. ::
 
-    :p: They lie in distinct parts, so every pair among
+    :pf: They lie in distinct parts, so every pair among
     them is an edge. :: ::
 
   :step: {:label: stp-rec-old}
 
     :claim: The $n - r$ old vertices contribute $(r-1)(n-r)$ new edges. ::
 
-    :p: Each old vertex is joined to the one new vertex
+    :pf: Each old vertex is joined to the one new vertex
     in each of the other $r-1$ parts. :: ::
 
   :step: The recursion holds.
 
-    :p: Each edge of $\turan{n}$ joins two old vertices, two new ones, or one of
+    :pf: Each edge of $\turan{n}$ joins two old vertices, two new ones, or one of
     each. The old vertices induce $\turan{n-r}$, so the first class has
     $\edges{\turan{n-r}}$ edges; the other two are counted in :ref:stp-rec-new:: and
     :ref:stp-rec-old::. Summing the three classes yields :ref:eq-turan-recursion::. ::
@@ -353,7 +357,7 @@ Shared ideas are cross-referenced where they occur.
 
     :claim: For $n \le r$, :ref:eq-turan-bound, the bound:: holds. ::
 
-    :p:
+    :pf:
 
       :step: {:label: stp-ind-base-assume}
 
@@ -365,7 +369,7 @@ Shared ideas are cross-referenced where they occur.
 
         :claim: $\turan{n} = K_n$. ::
 
-        :p: For $n \le r$ every part of $\turan{n}$ holds at most one vertex by
+        :pf: For $n \le r$ every part of $\turan{n}$ holds at most one vertex by
         :ref:def-turan-graph::, so all $n$ vertices lie in distinct parts and
         are pairwise adjacent. ::
 
@@ -379,14 +383,14 @@ Shared ideas are cross-referenced where they occur.
 
       :step: {:label: stp-ind-clique-free} :claim: Every graph on $n$ vertices is $K_{r+1}$-free. ::
 
-        :p: by :ref:stp-ind-base-assume:: ::
+        :pf: by :ref:stp-ind-base-assume:: ::
 
       ::
 
       :step: Every $K_{r+1}$-free graph $G$ on $n$ vertices has $\edges{G} \le
       \binom{n}{2} = \edges{\turan{n}}$.
 
-        :p: By :prev: and :prev2: ::
+        :pf: By :prev: and :prev2: ::
 
       ::
 
@@ -405,32 +409,32 @@ Shared ideas are cross-referenced where they occur.
 
     :claim: $G$ contains a clique on $r$ vertices. ::
 
-    :p:
+    :pf:
 
       :step: {:label: stp-ind-kr-pick}
 
         :pick: non-adjacent vertices $u, v \in G$ ::.
 
-        :p: This is possible because $G$ is not complete, since otherwise
+        :pf: This is possible because $G$ is not complete, since otherwise
         it would contain $K_{r+1}$, violating the assumption in :ref:thm-turan::. :: ::
 
       :step: {:label: stp-ind-kr-S}
 
         :pick: a clique $S$ on $r+1$ vertices of $G + uv$ ::.
 
-        :p: Adding the edge $uv$ to $G$ creates a $K_{r+1}$ by the
+        :pf: Adding the edge $uv$ to $G$ creates a $K_{r+1}$ by the
         edge-maximality assumed in :ref:stp-ind-maximal::. :: ::
 
       :step: {:label: stp-ind-kr-uv}
 
         :claim: $S$ contains both $u$ and $v$. ::
 
-        :p: Otherwise $S$ would already be a clique of $G$,
+        :pf: Otherwise $S$ would already be a clique of $G$,
         contradicting that $G$ is $K_{r+1}$-free. :: ::
 
       :step: The set $S \setminus \{v\}$ is a clique on $r$ vertices.
 
-        :p: By :ref:stp-ind-kr-uv:: the only non-adjacent pair of $S$ is $uv$. ::
+        :pf: By :ref:stp-ind-kr-uv:: the only non-adjacent pair of $S$ is $uv$. ::
 
       ::
 
@@ -447,7 +451,7 @@ Shared ideas are cross-referenced where they occur.
 
     :claim: $e(A, B) \le (r-1)(n-r)$. ::
 
-    :p: Each of the $|B| = n - r$ vertices of $B$ sends at most $r-1$ edges to $A$. Otherwise,
+    :pf: Each of the $|B| = n - r$ vertices of $B$ sends at most $r-1$ edges to $A$. Otherwise,
     if one vertex $w \in B$ had $r$ edges to $A$, then $A \cup {w}$ would be a $r+1$ clique, violating the hypotheses. ::
 
   ::
@@ -456,13 +460,13 @@ Shared ideas are cross-referenced where they occur.
 
     :claim: $e(B) \le \edges{\turan{n-r}}$. ::
 
-    :p: The induced graph $G[B]$ on the set $B$ of :ref:stp-ind-AB::
+    :pf: The induced graph $G[B]$ on the set $B$ of :ref:stp-ind-AB::
     is $K_{r+1}$-free on $n - r < n$ vertices, so the inductive
     hypothesis of :ref:stp-ind-maximal:: bounds its edges. :: ::
 
   :step: $\edges{G} \le \edges{\turan{n}}$.
 
-    :p: Use :ref:stp-ind-cross::, :ref:stp-ind-rest:: and :ref:lem-turan-recursion:: to bound :ref:stp-ind-split::. ::
+    :pf: Use :ref:stp-ind-cross::, :ref:stp-ind-rest:: and :ref:lem-turan-recursion:: to bound :ref:stp-ind-split::. ::
 
   ::
 
@@ -497,7 +501,7 @@ instead from the symmetrization proof.
 
     It :suffices: to show $\edges{G} \le \edges{\turan{n}}$ for this $G$. ::
 
-    :p: $G$ is edge-maximal by :prev:. :: ::
+    :pf: $G$ is edge-maximal by :prev:. :: ::
 
   :step: {:label: stp-zyk-v-to-u}
 
@@ -505,7 +509,7 @@ instead from the symmetrization proof.
     adding a new vertex $u'$ adjacent to exactly the neighbors of $u$. ::
     :claim: If $v$ and $u$ are not neighbors, then $\edges{G_{v \to u}} = \edges{G} - \deg v + \deg u$. ::
 
-    :p: Deleting $v$ removes $\deg v$ edges; the twin $u'$ contributes $\deg u$ new ones.
+    :pf: Deleting $v$ removes $\deg v$ edges; the twin $u'$ contributes $\deg u$ new ones.
     Since $u \not\sim v$, deleting $v$ does not change $\deg u$. ::
 
   ::
@@ -515,14 +519,14 @@ instead from the symmetrization proof.
     :pick: two non-adjacent vertices $u, v$.:: :claim: $G_{v \to u}$ is
     $K_{r+1}$-free. ::
 
-    :p:
+    :pf:
 
       :step: {:label: stp-zyk-twin-one}
 
         :claim: A clique of $G_{v \to u}$ contains at most one of $u$
         and $u'$. ::
 
-        :p: By :ref:stp-zyk-twin:: $u' \not\sim u$, so they cannot both lie in
+        :pf: By :ref:stp-zyk-twin:: $u' \not\sim u$, so they cannot both lie in
         a clique. :: ::
 
       :step: {:label: stp-zyk-twin-swap}
@@ -530,13 +534,13 @@ instead from the symmetrization proof.
         :claim: Replacing $u'$ by $u$ in a clique of $G_{v \to u}$ yields a
         clique of $G$ of the same size. ::
 
-        :p: Because $u$ and $u'$ have the same neighbors. :: ::
+        :pf: Because $u$ and $u'$ have the same neighbors. :: ::
 
       :step:
 
         :qed:
 
-        :p: A $K_{r+1}$ in $G_{v \to u}$ would by :ref:stp-zyk-twin-swap:: yield a
+        :pf: A $K_{r+1}$ in $G_{v \to u}$ would by :ref:stp-zyk-twin-swap:: yield a
         $K_{r+1}$ in $G$, which has none. :: ::
 
     :: ::
@@ -545,7 +549,7 @@ instead from the symmetrization proof.
 
     :claim: Any two non-adjacent vertices of $G$ have equal degree. ::
 
-    :p: If $u \not\sim v$ and $\deg u > \deg v$, then $G_{v \to u}$ is
+    :pf: If $u \not\sim v$ and $\deg u > \deg v$, then $G_{v \to u}$ is
     $K_{r+1}$-free by :ref:stp-zyk-twin:: and has more edges than $G$ by
     :ref:stp-zyk-v-to-u::, contradicting :ref:stp-zyk-setup-1::. :: ::
 
@@ -553,7 +557,7 @@ instead from the symmetrization proof.
 
     :claim: Non-adjacency is an equivalence relation on $V(G)$. ::
 
-    :p:
+    :pf:
 
       :step: {:label: stp-zyk-trans-setup}
 
@@ -566,28 +570,28 @@ instead from the symmetrization proof.
 
         :claim: $u, v, w$ all have the same degree $d$. ::
 
-        :p: By :ref:stp-zyk-eqdeg::. :: ::
+        :pf: By :ref:stp-zyk-eqdeg::. :: ::
 
       :step: {:label: stp-zyk-trans-count}
 
         :let: $G' = G_{u \to v}$ and $G'' = G'_{w \to v}$. ::
         It :suffices: to prove $G''$ is $K_{r+1}$-free with $\edges{G} + 1$ edges. ::
 
-        :p: This would contradict :ref:stp-zyk-setup-1::. :: ::
+        :pf: This would contradict :ref:stp-zyk-setup-1::. :: ::
 
       :step: :claim: $G''$ is $K_{r+1}$-free. ::
 
-        :p: Each step twins a vertex onto a non-adjacent one, so
+        :pf: Each step twins a vertex onto a non-adjacent one, so
         :ref:stp-zyk-twin:: applies twice. :: ::
 
       :step: :claim: $\edges{G'} = \edges{G}$. ::
 
-        :p: By :ref:stp-zyk-v-to-u:: and :ref:stp-zyk-trans-deg::,
+        :pf: By :ref:stp-zyk-v-to-u:: and :ref:stp-zyk-trans-deg::,
         $\edges{G'} = \edges{G} - \deg u + \deg v = \edges{G}$. :: ::
 
       :step: :claim: $\edges{G''} = \edges{G} + 1$. ::
 
-        :p: Deleting $u$ drops $\deg w$ to $d - 1$ (as $u \sim w$), so
+        :pf: Deleting $u$ drops $\deg w$ to $d - 1$ (as $u \sim w$), so
         :ref:stp-zyk-v-to-u:: gives $\edges{G''} = \edges{G'} - (d - 1) + d = \edges{G} + 1$.
         :: ::
 
@@ -595,7 +599,7 @@ instead from the symmetrization proof.
 
         :qed:
 
-        :p: Such a triple is impossible, since $G''$ would be a $K_{r+1}$-free
+        :pf: Such a triple is impossible, since $G''$ would be a $K_{r+1}$-free
         graph with more edges than $G$, against :ref:stp-zyk-setup-1::. So
         non-adjacency is transitive; being trivially reflexive and symmetric too, it is
         an equivalence relation. :: ::
@@ -606,14 +610,14 @@ instead from the symmetrization proof.
 
     :claim: $G$ is complete multipartite with at most $r$ parts. ::
 
-    :p:
+    :pf:
 
       :step: {:label: stp-zyk-multi-parts}
 
         :claim: $G$ is complete multipartite, its parts being the
         classes of :ref:stp-zyk-trans::. ::
 
-        :p: Vertices in the same class are non-adjacent and vertices in
+        :pf: Vertices in the same class are non-adjacent and vertices in
         different classes are adjacent. :: ::
 
       :step: Choosing one vertex from each of the $s$ classes of
@@ -626,7 +630,7 @@ instead from the symmetrization proof.
 
     :claim: For $n > r$, $G$ has exactly $r$ parts. ::
 
-    :p:
+    :pf:
 
       :step: {:label: stp-zyk-full-assume}
 
@@ -639,33 +643,32 @@ instead from the symmetrization proof.
 
         :pick: a part $P$ with at least two vertices. ::
 
-        :p: Since $n > r > s$, there are more vertices than parts, so some
+        :pf: Since $n > r > s$, there are more vertices than parts, so some
         part holds at least two of them. :: ::
 
       :step: {:label: stp-zyk-full-split}
 
         :write: $G'$ for the complete multipartite graph obtained by
         splitting $P$ into two nonempty parts $P_1$ and $P_2$. ::
-
         It :suffices: to show $G'$ is $K_{r+1}$-free with $\edges{G'} > \edges{G}$. ::
 
-        :p: Such a $G'$ would contradict :ref:stp-zyk-setup-1::. :: ::
+        :pf: Such a $G'$ would contradict :ref:stp-zyk-setup-1::. :: ::
 
       :step: :claim: $G'$ is $K_{r+1}$-free. ::
 
-        :p: $G'$ has $s + 1 \le r$ parts, since $s < r$ by
+        :pf: $G'$ has $s + 1 \le r$ parts, since $s < r$ by
         :ref:stp-zyk-full-assume::, so it contains no $K_{r+1}$. :: ::
 
       :step: :claim: $\edges{G'} > \edges{G}$. ::
 
-        :p: Splitting $P$ adds every edge between $P_1$ and $P_2$, both
+        :pf: Splitting $P$ adds every edge between $P_1$ and $P_2$, both
         nonempty, and removes none. :: ::
 
     :: ::
 
   :step: :claim: $\edges{G} \le \edges{\turan{n}}$, with equality iff $G = \turan{n}$. ::
 
-    :p: If $n \le r$ then $K_n = \turan{n}$ is the unique $K_{r+1}$-free maximizer.
+    :pf: If $n \le r$ then $K_n = \turan{n}$ is the unique $K_{r+1}$-free maximizer.
     If $n > r$ then $G$ has $r$ parts by :ref:stp-zyk-full::, so among complete
     $r$-partite graphs :ref:lem-balanced:: gives the bound, with equality
     exactly for balanced parts, that is, for $G = \turan{n}$. :: ::
@@ -695,7 +698,7 @@ instead from the symmetrization proof.
     multipartite graph $H$ with at most $r$ parts, on the same vertex set,
     such that $\deg_H(v) \ge \deg_G(v)$ for every vertex $v$ ::.
 
-    :p: Summing the inequality over all vertices gives $\edges{G} \le \edges{H}$. Splitting parts if necessary, $H$ is a
+    :pf: Summing the inequality over all vertices gives $\edges{G} \le \edges{H}$. Splitting parts if necessary, $H$ is a
     subgraph of a complete multipartite graph with exactly $r$ parts (some of them possibly
     empty) on the same vertices, so $\edges{H} \le \edges{\turan{n}}$ by
     :ref:lem-balanced::. Hence $\edges{G} \le \edges{\turan{n}}$, and equation
@@ -707,7 +710,7 @@ instead from the symmetrization proof.
 
     We will proceed by induction on $r$. First, the base case: :claim: Such an $H$ exists when $V(G)$ is empty or $r = 1$. ::
 
-    :p: If $V(G)$ is empty there is nothing to prove. If $r = 1$ then $G$
+    :pf: If $V(G)$ is empty there is nothing to prove. If $r = 1$ then $G$
     is $K_2$-free, hence has no edges, so $H = G$, a single part.
     :: ::
 
@@ -722,7 +725,7 @@ instead from the symmetrization proof.
     :pick: a vertex $w$ of $G$ with maximum degree $\Delta$ :: and :write: $N = N(w)$
     for its neighborhood in $G$ ::. :claim: $G[N]$ is $K_r$-free. ::
 
-    :p: A clique on $r$ vertices inside $N$ together with $w$ would be a
+    :pf: A clique on $r$ vertices inside $N$ together with $w$ would be a
     $K_{r+1}$ in $G$. :: ::
 
   :step: {:label: stp-erd-ih}
@@ -732,7 +735,7 @@ instead from the symmetrization proof.
     most $r-1$ parts :: and $\deg_{H'}(v) \ge \deg_{G[N]}(v)$ for every
     $v \in N$.
 
-    :p: The hypothesis applies because $G[N]$ is $K_r$-free by
+    :pf: The hypothesis applies because $G[N]$ is $K_r$-free by
     :ref:stp-erd-nbhd::. :: ::
 
   :step: {:label: stp-erd-construct}
@@ -742,21 +745,21 @@ instead from the symmetrization proof.
     $S$ and $N$ ::. Then $H$ is complete multipartite with at most $r$
     parts.
 
-    :p: The parts of $H$ are the parts of $H'$ plus the new part $S$. :: ::
+    :pf: The parts of $H$ are the parts of $H'$ plus the new part $S$. :: ::
 
   :step: {:label: stp-erd-degs}
 
     :claim: $\deg_H(v) \ge \deg_G(v)$ for every vertex $v$, completing
     the induction. ::
 
-    :p:
+    :pf:
 
       :step: {:label: stp-erd-degs-S}
 
         :claim: For $v \in S$, $\deg_H(v) = |N| = \Delta \ge \deg_G(v)$.
         ::
 
-        :p: In the graph $H$ of :ref:stp-erd-construct:: every vertex of
+        :pf: In the graph $H$ of :ref:stp-erd-construct:: every vertex of
         $S$ is joined to all of $N$, and $\Delta$ is the maximum degree
         of $G$ by :ref:stp-erd-nbhd::. :: ::
 
@@ -764,7 +767,7 @@ instead from the symmetrization proof.
 
         :claim: For $v \in N$, $\deg_H(v) \ge \deg_G(v)$. ::
 
-        :p: In $H$, $\deg_H(v) = \deg_{H'}(v) + |S| \ge \deg_{G[N]}(v) +
+        :pf: In $H$, $\deg_H(v) = \deg_{H'}(v) + |S| \ge \deg_{G[N]}(v) +
         |S|$ by :ref:stp-erd-ih::, and this is at least $\deg_G(v)$ since
         every neighbor of $v$ in $G$ lies in $N$ or in $S$. :: ::
 
@@ -818,13 +821,13 @@ clique of $G$. ::
     :write: $f(x) = 2 \sum_{\{i,j\} \in E} x_i x_j$ ::. :claim: The maximum of
     $f$ over $\Delta_n$ exists. ::
 
-    :p: $f$ is continuous and $\Delta_n$ is compact. :: ::
+    :pf: $f$ is continuous and $\Delta_n$ is compact. :: ::
 
   :step: {:label: stp-ms-lower}
 
     :claim: $\max_{x \in \Delta_n} f(x) \ge 1 - 1/\clq$. ::
 
-    :p: :pick: a clique $K$ on $\clq$ vertices :: and :write: $x_i =
+    :pf: :pick: a clique $K$ on $\clq$ vertices :: and :write: $x_i =
     1/\clq$ for $i \in K$ and $x_i = 0$ otherwise ::. All
     $\binom{\clq}{2}$ pairs inside $K$ are edges, so $f(x) = 2
     \binom{\clq}{2} / \clq^2 = 1 - 1/\clq$. :: ::
@@ -833,20 +836,20 @@ clique of $G$. ::
 
     :claim: $\max_{x \in \Delta_n} f(x) \le 1 - 1/\clq$. ::
 
-    :p:
+    :pf:
 
       :step: {:label: stp-ms-support}
 
         :claim: Some maximizer of $f$ has a clique as its support. ::
 
-        :p:
+        :pf:
 
           :step: {:label: stp-ms-pickmin}
 
             :pick: a maximizer $x^*$ :: :st: its support $P = \{i : x^*_i >
             0\}$ has the fewest elements among all maximizers ::.
 
-            :p: Maximizers exist by :ref:stp-ms-f::, and support sizes are
+            :pf: Maximizers exist by :ref:stp-ms-f::, and support sizes are
             positive integers, so a maximizer of minimum support exists. ::
             ::
 
@@ -859,7 +862,7 @@ clique of $G$. ::
             weight adjacent to vertex $k$ ::. :claim: Shifting an amount $t$ of weight from $i$
             to $j$ changes $f$ by exactly $t(s_j - s_i)$. ::
 
-            :p: $i$ and $j$ are non-adjacent by :ref:stp-ms-pick-non-adj::, thus the product $x_i x_j$ does not
+            :pf: $i$ and $j$ are non-adjacent by :ref:stp-ms-pick-non-adj::, thus the product $x_i x_j$ does not
             occur in $f$, so $f$ is linear in the shift. :: ::
 
           :step: :assume: $s_j \ge s_i$ without loss of generality::, and shift
@@ -874,27 +877,27 @@ clique of $G$. ::
         :claim: If the support of $x \in \Delta_n$ is a clique $K$ on $k$
         vertices, then $f(x) \le 1 - 1/k$. ::
 
-        :p:
+        :pf:
 
           :calc:
 
             :step: $f(x) = \left(\sum_{i \in K} x_i\right)^2 - \sum_{i \in K} x_i^2$
 
-              :p: Every pair within the clique $K$ is an edge and $x$ vanishes
+              :pf: Every pair within the clique $K$ is an edge and $x$ vanishes
               off $K$. ::
 
             ::
 
             :step: $= 1 - \sum_{i \in K} x_i^2$
 
-              :p: We have $\sum_{i \in K} x_i = 1$ because $x$ is an element of
+              :pf: We have $\sum_{i \in K} x_i = 1$ because $x$ is an element of
               the simplex. ::
 
             ::
 
             :step: $\le 1 - 1/k$
 
-              :p: By Cauchy-Schwarz, $k \sum_{i \in K} x_i^2 \ge \left(\sum_{i
+              :pf: By Cauchy-Schwarz, $k \sum_{i \in K} x_i^2 \ge \left(\sum_{i
               \in K} x_i\right)^2 = 1$, so $\sum_{i \in K} x_i^2 \ge 1/k$. ::
 
             ::
@@ -944,7 +947,7 @@ clique of $G$. ::
     :claim: Every graph $G$ has an independent set of size at least
     $\sum_v \frac{1}{\deg v + 1}$. ::
 
-    :p:
+    :pf:
 
       :step: {:label: stp-prob-order}
 
@@ -956,7 +959,7 @@ clique of $G$. ::
 
         :claim: $I_\sigma$ is an independent set. ::
 
-        :p: :pick: two adjacent vertices $v,w$ :: :st: $\sigma(w) > \sigma(v)$.::
+        :pf: :pick: two adjacent vertices $v,w$ :: :st: $\sigma(w) > \sigma(v)$.::
         Since $w$ does not precede all of its neighbors according to $\sigma$, $ w \notin I_\sigma$. ::
         ::
 
@@ -964,7 +967,7 @@ clique of $G$. ::
 
         :claim: $\mathbb{E}|I_\sigma| = \sum_v \frac{1}{\deg v + 1}$. ::
 
-        :p: Vertex $v$ lands in $I_\sigma$
+        :pf: Vertex $v$ lands in $I_\sigma$
         exactly when it comes first among the $\deg v + 1$ vertices
         consisting of $v$ and its neighbors, an event of probability
         $1/(\deg v + 1)$ by symmetry. Sum over $v$ by linearity of
@@ -980,7 +983,7 @@ clique of $G$. ::
     :claim: If $G$ is $K_{r+1}$-free with $m$ edges, then $r \ge \sum_v
     \frac{1}{n - \deg v}$. ::
 
-    :p: Apply :ref:stp-prob-cw:: to the complement graph
+    :pf: Apply :ref:stp-prob-cw:: to the complement graph
     $G^c$, in which $v$ has degree $n - 1 - \deg v$. An
     independent set of $G^c$ is a clique of $G$, so $r \ge
     \clq(G) \ge \sum_v \frac{1}{n - \deg v}$. :: ::
@@ -989,14 +992,14 @@ clique of $G$. ::
 
     :claim: $\sum_v \frac{1}{n - \deg v} \ge \frac{n^2}{n^2 - 2m}$. ::
 
-    :p: The function $t \mapsto \frac{1}{n - t}$ is convex on the
+    :pf: The function $t \mapsto \frac{1}{n - t}$ is convex on the
     relevant range, so by Jensen's inequality the sum is at least
     $\frac{n}{n - \bar{d}}$ where $\bar{d} = 2m/n$ is the average
     degree. :: ::
 
   :step: :claim: $m \le \left(1 -\frac{1}{r}\right)\frac{n^2}{2}$. ::
 
-    :p: Chain :ref:stp-prob-comp:: and :ref:stp-prob-convex:: and rearrange. :: ::
+    :pf: Chain :ref:stp-prob-comp:: and :ref:stp-prob-convex:: and rearrange. :: ::
 
 ::
 
@@ -1046,7 +1049,7 @@ already grows with the number of edges.
 
     $\specrad = \max_{x \neq 0} \frac{x^{\top} \mathbf{A} x}{x^{\top} x}$.
 
-    :p: The Rayleigh quotient characterization of the largest eigenvalue
+    :pf: The Rayleigh quotient characterization of the largest eigenvalue
     of a symmetric matrix. :: ::
 
   :step: Evaluate the quotient at the all-ones vector: $\mathbf{1}^{\top}
@@ -1084,7 +1087,7 @@ is Wilf's :cite:wilf1986::.
     $\sum_i x_i = 1$ ::, so that $x \in \Delta_n$. Then $\specrad \sum_i
     x_i^2 = 2 \sum_{\{i,j\} \in E} x_i x_j$.
 
-    :p: The adjacency matrix is symmetric with nonnegative entries, so
+    :pf: The adjacency matrix is symmetric with nonnegative entries, so
     $\specrad$ has a nonnegative eigenvector (extend a Perron eigenvector
     of a component attaining $\specrad$ by zeros); scale it to total
     weight one. Left-multiplying $\mathbf{A}x = \specrad x$ by $x^{\top}$
@@ -1095,7 +1098,7 @@ is Wilf's :cite:wilf1986::.
 
     :claim: $2 \sum_{\{i,j\} \in E} x_i x_j \le 1 - \frac{1}{\clq}$. ::
 
-    :p: :ref:thm-ms:: applied to $x \in \Delta_n$. :: ::
+    :pf: :ref:thm-ms:: applied to $x \in \Delta_n$. :: ::
 
   :step: By Cauchy-Schwarz $\sum_i x_i^2 \ge 1/n$, since $1 = \left(\sum_i
   x_i\right)^2 \le n \sum_i x_i^2$. With :ref:stp-wilf-perron:: and
@@ -1141,7 +1144,7 @@ $\clq$.
     $\sum_i x_i^2 = 1$ ::. Then $\specrad = 2 \sum_{\{i,j\} \in E} x_i
     x_j$.
 
-    :p: As in the proof of :ref:thm-wilf::, Perron-Frobenius provides a
+    :pf: As in the proof of :ref:thm-wilf::, Perron-Frobenius provides a
     nonnegative eigenvector, here scaled to unit norm; then $\specrad
     = x^{\top} \mathbf{A} x$. :: ::
 
@@ -1150,7 +1153,7 @@ $\clq$.
     :claim: $\specrad^2 \le 2m \cdot 2 \sum_{\{i,j\} \in E} x_i^2
     x_j^2$. ::
 
-    :p: Cauchy-Schwarz applied to the $m$ summands of
+    :pf: Cauchy-Schwarz applied to the $m$ summands of
     :ref:stp-nik-perron:: gives $\left(\sum_{\{i,j\} \in E} 2 x_i x_j
     \right)^2 \le m \sum_{\{i,j\} \in E} 4 x_i^2 x_j^2$. :: ::
 
@@ -1159,7 +1162,7 @@ $\clq$.
     :claim: $2 \sum_{\{i,j\} \in E} x_i^2 x_j^2 \le 1 -
     \frac{1}{\clq}$. ::
 
-    :p: The vector $y$ with $y_i = x_i^2$ lies on $\Delta_n$ by the
+    :pf: The vector $y$ with $y_i = x_i^2$ lies on $\Delta_n$ by the
     normalization of :ref:stp-nik-perron::, so :ref:thm-ms:: applies
     to $y$. :: ::
 
@@ -1172,15 +1175,17 @@ Both bounds are now in terms of $m$. The Rayleigh bound gives $2m/n \le
 \specrad$ and Nikiforov gives $\specrad \le \sqrt{2m(1 - 1/\clq)}$;
 eliminating $\specrad$ between them bounds $m$ on its own.
 
-:html: {
+:figure: {
   :label: wid-bounds
   :path: figs/spectral-bounds.html
 }
-:caption: The Rayleigh floor $2m/n \le \specrad$ and the Nikiforov ceiling
-$\specrad \le \sqrt{2m(1 - 1/\clq)}$, drawn against the number of edges $m$. They meet at the
-Turán bound, where the Turán graph sits; past it the floor is above the ceiling, and no graph
-without the forbidden clique has that many edges. The buttons choose the forbidden clique and the
-slider the number of vertices.
+
+  :caption: The Rayleigh floor $2m/n \le \specrad$ and the Nikiforov ceiling
+  $\specrad \le \sqrt{2m(1 - 1/\clq)}$, drawn against the number of edges $m$. They meet at the
+  Turán bound, where the Turán graph sits; past it the floor is above the ceiling, and no graph
+  without the forbidden clique has that many edges. The buttons choose the forbidden clique and the
+  slider the number of vertices.
+
 ::
 
 :corollary: {

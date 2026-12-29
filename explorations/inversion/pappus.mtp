@@ -11,12 +11,11 @@
 ; between the two lines at height k times the width of the gap; C_k is computed back from it.
 
 (import house paper ink soft terracotta teal indigo variable number)
-(import math norm)
-(import ease cubic-in-out cubic-out)
+(import eases cubic-in-out cubic-out)
 
-(func[point] inverse ((point x)) (or? (* x (/ 1 (* (norm x) (norm x)))) [0 0]))
-(point up [0 1] (const))
-(point right [1 0] (const))
+(func inverse ((point x)) (or? (* x (/ 1 (* x.mod x.mod))) [0 0]))
+(point up const@[0 1])
+(point right const@[1 0])
 
 ; The radius of the inner circle, which the drag sets.
 (real s 0.5 (>= 0.3) (<= 0.8))
@@ -24,15 +23,15 @@
 (real far (or? (/ 0.5 s) 1))
 (real gap (- far 0.5))
 (real image-r (* 0.5 gap))
-(point foot (* right (* 0.5 (+ 0.5 far))))
+(real foot-x (* 0.5 (+ 0.5 far)))
 ; The image of C_k, and C_k itself: center c / (|c|^2 - r^2) and radius r / (|c|^2 - r^2).
-(func[point] image-center ((real k)) (+ foot (* up (* gap k))))
-(func[real] power ((real k)) (or? (- (* (norm (image-center k)) (norm (image-center k))) (* image-r image-r)) 0.5))
-(func[point] chain-center ((real k)) (or? (* (image-center k) (/ 1 (power k))) foot))
+(func[point] image-center ((real k)) [foot-x (* gap k)])
+(func[real] power ((real k)) (or? (- (* (. (image-center k) 'mod') (. (image-center k) 'mod')) (* image-r image-r)) 0.5))
+(func[point] chain-center ((real k)) (or? (* (image-center k) (/ 1 (power k))) [foot-x 0]))
 (func[real] chain-radius ((real k)) (abs (or? (/ image-r (power k)) 0.5)))
 
 ; Subscripts for the labels in the figure and on the control below it.
-(list[string] subscripts ['₀' '₁' '₂' '₃' '₄' '₅'] (const))
+(list[string] subscripts const@{'₀' '₁' '₂' '₃' '₄' '₅'})
 
 ; Which circle of the chain is highlighted and measured.
 (int n 2 (>= 0) (<= 5))
@@ -42,7 +41,7 @@
 ; The images are drawn for the inversion that leaves C_n in place, as in the proof: the circle
 ; centered at T with radius rho, rho^2 being the power of T with respect to C_n, which meets C_n
 ; at right angles. Inversion in it is inversion in the unit circle scaled by rho^2.
-(real rho2 (or? (max 0.01 (- (* (norm cn) (norm cn)) (* (chain-radius n) (chain-radius n)))) 1))
+(real rho2 (or? (max 0.01 (- (* cn.mod cn.mod) (* (chain-radius n) (chain-radius n)))) 1))
 ; Whether the images under inversion are shown, by their toggle; off at first.
 (bool show-images false)
 ; The tour (the play under the figure): which step it is at, 0 before it starts, and what each step
@@ -102,8 +101,8 @@
 ; and Q is its image. Then a circle A and its image, a circle through bo and its image (a line), and
 ; a circle tangent to A and its image, tangent to the image of A. Each comes in by its own value.
 (bool basics false)
-(point bo [0.925 0.65] (const))
-(real br 0.55 (const))
+(point bo const@[0.925 0.65])
+(real br const@0.55)
 (real p-ang 0.5)
 (real p-dist 0.6 (>= 0.4) (<= 1.9))
 (point bdir [(cos p-ang) (sin p-ang)])
@@ -111,16 +110,16 @@
 (point bq (+ bo (* bdir (or? (/ br p-dist) br))))
 ; A circle with center c and radius r has as image the circle with center bo + (c - bo) br^2 / k and
 ; radius br^2 r / |k|, with k = |c - bo|^2 - r^2.
-(func[real] b-pow ((point c) (real r)) (or? (- (* (norm (- c bo)) (norm (- c bo))) (* r r)) 1))
+(func[real] b-pow ((point c) (real r)) (or? (- (* (dist c bo) (dist c bo)) (* r r)) 1))
 (func[point] b-img-c ((point c) (real r)) (or? (+ bo (* (- c bo) (/ (* br br) (b-pow c r)))) bo))
 (func[real] b-img-r ((point c) (real r)) (abs (or? (/ (* br br r) (b-pow c r)) 0.1)))
-(point ca [1.125 0.95] (const))
-(real ca-r 0.1 (const))
-(point ca2 [1.295 0.95] (const))
-(real ca2-r 0.07 (const))
+(point ca const@[1.125 0.95])
+(real ca-r const@0.1)
+(point ca2 const@[1.295 0.95])
+(real ca2-r const@0.07)
 ; The circle through bo, with center 0.2 below it; its image is the line 0.3025 / 0.4 below bo.
-(point co [0.925 0.45] (const))
-(real co-r 0.2 (const))
+(point co const@[0.925 0.45])
+(real co-r const@0.2)
 (real line-y (- 0.65 (or? (/ (* br br) (* 2 co-r)) 0.75)))
 (real a-bc 0 (>= 0) (<= 1))
 (real a-pq 0 (>= 0) (<= 1))
@@ -155,8 +154,8 @@
 
 (scene plane
   (group base
-    (group drawing (clip (rect_ (pos [0.925 0.65]) (width 2.35) (height 3.4))) (pointer-events false)
-        (defaults (stroke-width 1.5) (fill none))
+    (group drawing (clip (rect_ (pos [0.925 0.65]) (width 2.35) (height 3.4)))
+        (defaults (pointer-events false) (stroke-width 1.5) (fill none))
       ; The bands, under everything they highlight.
       (circle_ (pos [1 0]) (r 1) (stroke teal) (stroke-width 12) (stroke-opacity (* 0.22 glow-d1)))
       (circle_ (pos (* right s)) (r s) (stroke indigo) (stroke-width 12) (stroke-opacity (* 0.22 glow-d2)))
@@ -181,172 +180,170 @@
     ; transparent fill, so a click inside it counts.
     (group chain (clip (rect_ (pos [0.925 0.65]) (width 2.35) (height 3.4)))
       (foreach k 6
-        (circle #'chain-{k}' (pos (chain-center (coming k))) (r (chain-radius (coming k))) (stroke (if (and mark-cn (= k n)) terracotta ink))
+        (circle @'chain-{k}' (pos (chain-center (coming k))) (r (chain-radius (coming k))) (stroke (if (and mark-cn (= k n)) terracotta ink))
             (fill terracotta) (fill-opacity 0) (stroke-width (if (and mark-cn (= k n)) 2 1.25)) (opacity (min 1 (max 0 (- chain-a k))))))))
 
   ; The images under inversion, which the toggle shows and hides: the images of the two circles, the
   ; height and the diameter of the image of C_n in gray, and the stack, the image of the chain.
   (group images (clip (rect_ (pos [0.925 0.65]) (width 2.35) (height 3.4)))
-   (circle_ (r (or? (sqrt inv-used) 1)) (fill none) (stroke soft) (stroke-width 1.5) (dash [0.1 4]) (line-cap 'round') (pointer-events false))
-   ; Each image's number, quietly, matching the control below the figure. Outside the scaled group,
-   ; so that the numbers keep their size.
-   (foreach k 6
-     (group #'number-{k}' (translate (* (image-center k) inv-used)) (fixed-size true) (pointer-events false) (defaults (opacity (min 1 (max 0 (+ 1 (- (min n count-n) k))))))
-       (text_ f'{k}' (pos [-16 0]) (font number) (fill (if (= k n) terracotta soft)) (halign 'middle') (valign 'middle'))))
-   (group scaled (transform (scale inv-used))
-    (group image-lines (pointer-events false)
-        (defaults (stroke-width 1.5) (fill none) (opacity lines-a))
-      (line_ (from [0.5 -5]) (to [0.5 5]) (stroke teal) (dash [6 4]))
-      (line_ (from (+ (* right far) [0 -5])) (to (+ (* right far) [0 5])) (stroke indigo) (dash [6 4]))
-      (line_ (from foot) (to (image-center n)) (stroke terracotta) (dash [3 3]) (head-start 'bar') (head-end 'bar') (opacity (min 1 (max 0 (- stack-n n)))))
-      ; A notch at every multiple of the image's diameter, as on the height of C_n.
-      (foreach j 5
-        (line_ (from (+ foot [-0.03 0] (* up (* (+ j 1) gap)))) (to (+ foot [0.03 0] (* up (* (+ j 1) gap))))
-          (stroke terracotta) (opacity (if (< (+ j 1) n) (min 1 (max 0 (- stack-n n))) 0))))
-      (line_ (from (- (image-center n) [image-r 0])) (to (+ (image-center n) [image-r 0])) (stroke terracotta)
-          (dash [3 3]) (head-start 'bar') (head-end 'bar') (opacity (min 1 (max 0 (- stack-n n))))))
-    (group stack
-      (foreach k 6
-        (circle_ (pos (image-center k)) (r image-r) (fill none) (stroke terracotta) (stroke-width 12)
-            (stroke-opacity (* 0.22 (if (= k pair-k) pair-a 0))) (pointer-events false)))
-      (foreach k 6
-        (circle #'stack-{k}' (pos (image-center k)) (r image-r) (stroke (if (= k n) terracotta soft)) (dash [5 4])
-            (fill terracotta) (fill-opacity 0) (stroke-width (if (= k n) 2 1.25)) (opacity (min 1 (max 0 (- stack-n k)))))
-))))
+    (circle_ (r (or? (sqrt inv-used) 1)) (fill none) (stroke soft) (stroke-width 1.5) (dash {0.1 4}) (line-cap 'round') (pointer-events false))
+    ; Each image's number, quietly, matching the control below the figure. Outside the scaled group,
+    ; so that the numbers keep their size.
+    (foreach k 6
+      (group @'number-{k}' (shift (* (image-center k) inv-used)) (fixed-size true) (defaults (pointer-events false) (opacity (min 1 (max 0 (+ 1 (- (min n count-n) k))))))
+        (text_ f'{k}' (pos [-16 0]) (face number) (fill (if (= k n) terracotta soft)) (halign 'middle') (valign 'middle'))))
+    (group scaled (scale-x inv-used) (scale-y inv-used)
+      (group image-lines
+          (defaults (pointer-events false) (stroke-width 1.5) (fill none) (opacity lines-a))
+        (line_ (from [0.5 -5]) (to [0.5 5]) (stroke teal) (dash {6 4}))
+        (line_ (from [far -5]) (to [far 5]) (stroke indigo) (dash {6 4}))
+        (line_ (from [foot-x 0]) (to (image-center n)) (stroke terracotta) (dash {3 3}) (head-start 'bar') (head-end 'bar') (opacity (min 1 (max 0 (- stack-n n)))))
+        ; A notch at every multiple of the image's diameter, as on the height of C_n.
+        (foreach j 5
+          (line_ (from [(- foot-x 0.03) (* (+ j 1) gap)]) (to [(+ foot-x 0.03) (* (+ j 1) gap)])
+              (stroke terracotta) (opacity (if (< (+ j 1) n) (min 1 (max 0 (- stack-n n))) 0))))
+        (line_ (from (- (image-center n) [image-r 0])) (to (+ (image-center n) [image-r 0])) (stroke terracotta)
+            (dash {3 3}) (head-start 'bar') (head-end 'bar') (opacity (min 1 (max 0 (- stack-n n))))))
+      (group stack
+        (foreach k 6
+          (circle_ (pos (image-center k)) (r image-r) (fill none) (stroke terracotta) (stroke-width 12)
+              (stroke-opacity (* 0.22 (if (= k pair-k) pair-a 0))) (pointer-events false)))
+        (foreach k 6
+          (circle @'stack-{k}' (pos (image-center k)) (r image-r) (stroke (if (= k n) terracotta soft)) (dash {5 4})
+              (fill terracotta) (fill-opacity 0) (stroke-width (if (= k n) 2 1.25)) (opacity (min 1 (max 0 (- stack-n k)))))
+          ))))
 
   (group marks
     ; In step 4 of the hints, the disk on top of the circle of inversion, by which its radius is set:
     ; above T the figure is empty, and with the radius at most sqrt(5) the disk stays in the canvas.
     ; The page draws the arrows in the empty circle of radius 10.5.
-    (group inv-grip (translate (* up (or? (sqrt inv-used) 1))) (fixed-size true) (defaults (opacity (if (= stage 4) 1 0)))
+    (group inv-grip (shift (* up (or? (sqrt inv-used) 1))) (fixed-size true) (defaults (opacity (if (= stage 4) 1 0)))
       (circle_ (r 11) (fill soft) (stroke paper) (stroke-width 2))
       (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false)))
     ; The disk at five o'clock on the inner circle, by which its radius is set; the page draws a hand
     ; in the empty circle of radius 10.5.
-    (group grip (translate (* [1.5 -0.866] s)) (fixed-size true) (defaults (opacity (if (and show-grip (not in-hints) (not in-short)) 1 0)))
+    (group grip (shift (* [1.5 -0.866] s)) (fixed-size true) (defaults (opacity (if (and show-grip (not in-hints) (not in-short)) 1 0)))
       (circle_ (r 11) (fill indigo) (stroke paper) (stroke-width 2))
       (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false)))
     ; The names of the height and the diameter of the selected circle, beside their bars.
-    (group h-name (translate [cn.x (* 0.5 cn.y)]) (fixed-size true) (pointer-events false)
-      (text_ f'h{subscripts[n]}' (pos [-16 0]) (font variable) (fill terracotta) (opacity (if (> n 0) own-bars 0)) (halign 'middle') (valign 'middle')))
+    (group h-name (shift [cn.x (* 0.5 cn.y)]) (fixed-size true) (defaults (pointer-events false))
+      (text_ f'h{subscripts[n]}' (pos [-16 0]) (face variable) (fill terracotta) (opacity (if (> n 0) own-bars 0)) (halign 'middle') (valign 'middle')))
     ; d_n goes inside its circle, just above the diameter, when the circle is large enough to hold it
     ; on a phone-width canvas (about 125 pixels to a unit); otherwise above the circle.
-    (group d-name (translate (+ cn (* up (if d-inside 0 (chain-radius n))))) (fixed-size true) (pointer-events false)
-      (text_ f'd{subscripts[n]}' (pos (if d-inside [0 11] [0 13])) (font variable) (fill terracotta) (opacity own-d) (halign 'middle') (valign 'middle')))
+    (group d-name (shift (+ cn (* up (if d-inside 0 (chain-radius n))))) (fixed-size true) (defaults (pointer-events false))
+      (text_ f'd{subscripts[n]}' (pos (if d-inside [0 11] [0 13])) (face variable) (fill terracotta) (opacity own-d) (halign 'middle') (valign 'middle')))
     ; The names of the two circles and of the line through their centers, as in the theorem: D_1 the
     ; outer circle, D_2 the inner one.
-    (group d1-name (translate [1.707 -0.707]) (fixed-size true) (pointer-events false)
-      (text_ 'D₁' (pos [14 -14]) (font variable) (fill teal) (opacity (if in-short 0 a-d1)) (halign 'middle') (valign 'middle')))
-    (group d2-name (translate (* [0.293 -0.707] s)) (fixed-size true) (pointer-events false)
-      (text_ 'D₂' (pos [-12 -12]) (font variable) (fill indigo) (opacity (if in-short 0 a-d2)) (halign 'middle') (valign 'middle')))
-    (group l-name (translate [2.1 0]) (fixed-size true) (pointer-events false)
-      (text_ 'L' (pos [-5 -12]) (font variable) (fill soft) (opacity (if in-short 0 a-l)) (halign 'middle') (valign 'middle')))
-    (group t-dot (fixed-size true) (pointer-events false)
+    (group d1-name (shift [1.707 -0.707]) (fixed-size true) (defaults (pointer-events false))
+      (text_ 'D₁' (pos [14 -14]) (face variable) (fill teal) (opacity (if in-short 0 a-d1)) (halign 'middle') (valign 'middle')))
+    (group d2-name (shift (* [0.293 -0.707] s)) (fixed-size true) (defaults (pointer-events false))
+      (text_ 'D₂' (pos [-12 -12]) (face variable) (fill indigo) (opacity (if in-short 0 a-d2)) (halign 'middle') (valign 'middle')))
+    (group l-name (shift [2.1 0]) (fixed-size true) (defaults (pointer-events false))
+      (text_ 'L' (pos [-5 -12]) (face variable) (fill soft) (opacity (if in-short 0 a-l)) (halign 'middle') (valign 'middle')))
+    (group t-dot (fixed-size true) (defaults (pointer-events false))
       (circle_ (r 11) (fill ink) (stroke none) (opacity (* 0.18 glow-t a-t)))
       (circle_ (r 4) (fill ink) (stroke none) (opacity a-t))
-      (text_ 'T' (pos [-14 0]) (font variable) (fill ink) (opacity a-t) (halign 'middle') (valign 'middle')))
+      (text_ 'T' (pos [-14 0]) (face variable) (fill ink) (opacity a-t) (halign 'middle') (valign 'middle')))
     ; In the short: the names of C_0, C_1 and C_2 at their centers, and the centers of D_1 and D_2.
     (foreach k 3
-      (group #'c-name-{k}' (translate (chain-center k)) (fixed-size true) (pointer-events false)
-        (text_ f'C{subscripts[k]}' (font variable) (fill ink) (halign 'middle') (valign 'middle')
-          (opacity (* (- 1 cn-a) (if (= k 0) a-c0 (if (= k 1) a-c1 a-c2)))))))
-    (group d1-center (translate [1 0]) (fixed-size true) (pointer-events false)
+      (group @'c-name-{k}' (shift (chain-center k)) (fixed-size true) (defaults (pointer-events false))
+        (text_ f'C{subscripts[k]}' (face variable) (fill ink) (halign 'middle') (valign 'middle')
+            (opacity (* (- 1 cn-a) (if (= k 0) a-c0 (if (= k 1) a-c1 a-c2)))))))
+    (group d1-center (shift [1 0]) (fixed-size true) (defaults (pointer-events false))
       (circle_ (r 3) (fill teal) (stroke none) (opacity a-ctr)))
-    (group d2-center (translate (* right s)) (fixed-size true) (pointer-events false)
+    (group d2-center (shift (* right s)) (fixed-size true) (defaults (pointer-events false))
       (circle_ (r 3) (fill indigo) (stroke none) (opacity a-ctr))))
 
   ; The short's third beat, in place of the Pappus chain (the canvas short-view swaps them).
-  (group basics-fig (pointer-events false)
+  (group basics-fig (defaults (pointer-events false))
     (group basics-shapes (defaults (stroke-width 1.5) (fill none))
       (circle_ (pos bo) (r br) (stroke ink) (opacity a-bc))
       ; The ray from the center through P, out past the farther of P and Q.
       (line_ (from bo) (to (+ bo (* bdir (* 1.15 br (max p-dist (or? (/ 1 p-dist) 1)))))) (stroke soft) (stroke-width 1)
-          (dash [3 3]) (opacity (* a-ray a-pq)))
+          (dash {3 3}) (opacity (* a-ray a-pq)))
       ; Each image is dashed.
       (circle_ (pos ca) (r ca-r) (stroke teal) (opacity a-a))
-      (circle_ (pos (b-img-c ca ca-r)) (r (b-img-r ca ca-r)) (stroke teal) (dash [6 4]) (opacity a-a))
+      (circle_ (pos (b-img-c ca ca-r)) (r (b-img-r ca ca-r)) (stroke teal) (dash {6 4}) (opacity a-a))
       (circle_ (pos co) (r co-r) (stroke indigo) (opacity a-o))
-      (line_ (from [-1 line-y]) (to [3 line-y]) (stroke indigo) (dash [6 4]) (opacity a-o))
+      (line_ (from [-1 line-y]) (to [3 line-y]) (stroke indigo) (dash {6 4}) (opacity a-o))
       (circle_ (pos ca2) (r ca2-r) (stroke indigo) (opacity a-a2))
-      (circle_ (pos (b-img-c ca2 ca2-r)) (r (b-img-r ca2 ca2-r)) (stroke indigo) (dash [6 4]) (opacity a-a2)))
-    (group b-center (translate bo) (fixed-size true)
+      (circle_ (pos (b-img-c ca2 ca2-r)) (r (b-img-r ca2 ca2-r)) (stroke indigo) (dash {6 4}) (opacity a-a2)))
+    (group b-center (shift bo) (fixed-size true)
       (circle_ (r 3) (fill ink) (stroke none) (opacity a-bc)))
-    (group b-p (translate bp) (fixed-size true)
+    (group b-p (shift bp) (fixed-size true)
       (circle_ (r 6) (fill terracotta) (stroke none) (opacity a-pq))
-      (text_ 'P' (pos [-12 12]) (font variable) (fill ink) (opacity a-pq) (halign 'middle') (valign 'middle')))
-    (group b-q (translate bq) (fixed-size true)
-      (circle_ (r 6) (fill none) (stroke terracotta) (stroke-width 2) (dash [2 2]) (opacity a-pq))
-      (text_ 'Q' (pos [12 12]) (font variable) (fill ink) (opacity a-pq) (halign 'middle') (valign 'middle')))))
+      (text_ 'P' (pos [-12 12]) (face variable) (fill ink) (opacity a-pq) (halign 'middle') (valign 'middle')))
+    (group b-q (shift bq) (fixed-size true)
+      (circle_ (r 6) (fill none) (stroke terracotta) (stroke-width 2) (dash {2 2}) (opacity a-pq))
+      (text_ 'Q' (pos [12 12]) (face variable) (fill ink) (opacity a-pq) (halign 'middle') (valign 'middle')))))
 
 ; With the images hidden the view holds only the two circles; shown, it grows upward to hold the
 ; stack too, by the toggle's animation.
-(canvas view (x -0.25) (y -1.05) (width 2.35) (height 2.2) (pan false) (zoom false)
-    (toggle-duration 0.35) (toggle-ease cubic-in-out)
+(canvas figure (x -0.25) (y -1.05) (width 2.35) (height 2.2)
   doc@'A Pappus chain between two circles tangent at T, and its image, a stack of congruent circles.'
   base (when show-images images) marks
   ; The inner circle is set to the circle through T and the pointer with its center on the line:
   ; its radius is |p|^2 / (2 p.x).
-  (on-drag grip (move s (to (or? (/ (* (norm pointer) (norm pointer)) (* 2 (. pointer x))) 0.5))) (active (and (not in-hints) (not in-short)))
+  (on-drag grip (as pointer) (move s (to (or? (/ (* pointer.mod pointer.mod) (* 2 pointer.x)) 0.5))) (active (and (not in-hints) (not in-short)))
     doc@'Sets the radius of the inner circle; the chain and its image follow.')
   (foreach k 6
-    (on-click #'chain-{k}' (animation (move n (to k) (duration 0))) (active picks)
+    (on-click @'chain-{k}' (jump n k) (active picks)
       doc@'Picks this circle of the chain to measure.')
-    (on-click #'stack-{k}' (animation (move n (to k) (duration 0))) (active picks)
+    (on-click @'stack-{k}' (jump n k) (active picks)
       doc@'Picks the circle of the chain whose image this is.'))
   ; Once, when the figure first comes into view, the highlight steps along the chain and back.
-  (on-view (animation (wait 0.6)
-                  (move n (to 4) (duration 0.6)) (move n (to 0) (duration 0.8)) (move n (to 2) (duration 0.4)))
+  (on-view (in-order (wait 0.6)
+             (move n (to 4) (duration 0.6)) (move n (to 0) (duration 0.8)) (move n (to 2) (duration 0.4)))
     doc@'Steps the highlighted circle along the chain once, to show that it can be chosen.')
   ; It snaps to the circle that leaves C_n in place once within a small distance of it.
-  (on-drag inv-grip (move inv-k (to (let ((k (or? (* (norm pointer) (norm pointer)) 1)))
-                                       (if (< (abs (- (sqrt k) (sqrt rho2))) 0.08) rho2 k))))
+  (on-drag inv-grip (as pointer) (move inv-k (to (let ((k (or? (* pointer.mod pointer.mod) 1)))
+                                                   (if (< (abs (- (sqrt k) (sqrt rho2))) 0.08) rho2 k))))
       (active (= stage 4))
     doc@'Sets the radius of the circle of inversion; the images grow and shrink with it.'))
-(canvas hints-view (x -0.25) (y -1.05) (width 2.35) (height 2.2) (pan false) (zoom false)
+(canvas hints-view (x -0.25) (y -1.05) (width 2.35) (height 2.2)
   doc@'The same figure, in the hints.'
   base (when show-images images) marks
-  (on-view (animation (move in-hints (to true) (duration 0)) (move stage (to 1) (duration 0)) (move show-images (to true) (duration 0))
-                         (at-once (move glow-d1 (to 1) (duration 0.4)) (move glow-d2 (to 1) (duration 0.4))))
+  (on-view (in-order (jump in-hints true) (jump stage 1) (jump show-images true)
+             (at-once (move glow-d1 (to 1) (duration 0.4)) (move glow-d2 (to 1) (duration 0.4))))
     doc@'Marks this copy of the figure as the one in the hints, and sets it up for the first hint.')
   ; The inner circle is set to the circle through T and the pointer with its center on the line:
   ; its radius is |p|^2 / (2 p.x).
-  (on-drag grip (move s (to (or? (/ (* (norm pointer) (norm pointer)) (* 2 (. pointer x))) 0.5))) (active (and (not in-hints) (not in-short)))
+  (on-drag grip (as pointer) (move s (to (or? (/ (* pointer.mod pointer.mod) (* 2 pointer.x)) 0.5))) (active (and (not in-hints) (not in-short)))
     doc@'Sets the radius of the inner circle; the chain and its image follow.')
   (foreach k 6
-    (on-click #'chain-{k}' (animation (move n (to k) (duration 0))) (active picks)
+    (on-click @'chain-{k}' (jump n k) (active picks)
       doc@'Picks this circle of the chain to measure.')
-    (on-click #'stack-{k}' (animation (move n (to k) (duration 0))) (active picks)
+    (on-click @'stack-{k}' (jump n k) (active picks)
       doc@'Picks the circle of the chain whose image this is.'))
   ; It snaps to the circle that leaves C_n in place once within a small distance of it.
-  (on-drag inv-grip (move inv-k (to (let ((k (or? (* (norm pointer) (norm pointer)) 1)))
-                                       (if (< (abs (- (sqrt k) (sqrt rho2))) 0.08) rho2 k))))
+  (on-drag inv-grip (as pointer) (move inv-k (to (let ((k (or? (* pointer.mod pointer.mod) 1)))
+                                                   (if (< (abs (- (sqrt k) (sqrt rho2))) 0.08) rho2 k))))
       (active (= stage 4))
     doc@'Sets the radius of the circle of inversion; the images grow and shrink with it.'))
-(canvas short-view (x -0.25) (y -1.05) (width 2.35) (height 3.4) (pan false) (zoom false)
-    (toggle-duration 0.6) (toggle-ease cubic-in-out)
+(canvas short-view (x -0.25) (y -1.05) (width 2.35) (height 3.4)
   doc@'The same figure, as recorded for the short.'
   (when (not basics) base) (when (and show-images (not basics)) images) (when (not basics) marks) (when basics basics-fig)
-  (on-view (animation (move in-short (to true) (duration 0)) (move a-d1 (to 0) (duration 0)) (move a-d2 (to 0) (duration 0))
-                         (move a-t (to 0) (duration 0)) (move a-l (to 0) (duration 0)) (move chain-a (to 0) (duration 0)))
+  (on-view (in-order (jump in-short true) (jump a-d1 0) (jump a-d2 0)
+             (jump a-t 0) (jump a-l 0) (jump chain-a 0))
     doc@'Marks this copy of the figure as the one recorded for the short.')
   ; The inner circle is set to the circle through T and the pointer with its center on the line:
   ; its radius is |p|^2 / (2 p.x).
-  (on-drag grip (move s (to (or? (/ (* (norm pointer) (norm pointer)) (* 2 (. pointer x))) 0.5))) (active (and (not in-hints) (not in-short)))
+  (on-drag grip (as pointer) (move s (to (or? (/ (* pointer.mod pointer.mod) (* 2 pointer.x)) 0.5))) (active (and (not in-hints) (not in-short)))
     doc@'Sets the radius of the inner circle; the chain and its image follow.')
   (foreach k 6
-    (on-click #'chain-{k}' (animation (move n (to k) (duration 0))) (active picks)
+    (on-click @'chain-{k}' (jump n k) (active picks)
       doc@'Picks this circle of the chain to measure.')
-    (on-click #'stack-{k}' (animation (move n (to k) (duration 0))) (active picks)
+    (on-click @'stack-{k}' (jump n k) (active picks)
       doc@'Picks the circle of the chain whose image this is.'))
   ; It snaps to the circle that leaves C_n in place once within a small distance of it.
-  (on-drag inv-grip (move inv-k (to (let ((k (or? (* (norm pointer) (norm pointer)) 1)))
-                                       (if (< (abs (- (sqrt k) (sqrt rho2))) 0.08) rho2 k))))
+  (on-drag inv-grip (as pointer) (move inv-k (to (let ((k (or? (* pointer.mod pointer.mod) 1)))
+                                                   (if (< (abs (- (sqrt k) (sqrt rho2))) 0.08) rho2 k))))
       (active (= stage 4))
     doc@'Sets the radius of the circle of inversion; the images grow and shrink with it.'))
 
 ; Under the figure: the height of C_n's center over its diameter, which is n.
 (formula pappus
-  $'\term{hl}{} / \term{dl}{} = \term{h}{} / \term{d}{} = \term{r}{}'
+    $'\term{hl}{} / \term{dl}{} = \term{h}{} / \term{d}{} = \term{r}{}'
   (term hl f'h_{n}' (fill terracotta))
   (term dl f'd_{n}' (fill terracotta))
   (term h f'{cn.y:.3f}' (fill terracotta))
@@ -357,109 +354,108 @@
 
 ; The hints: one question per step, moved through by the reader. Each step first shows the answer
 ; to the step before.
-(stepper hints (label 'hints')
-  (animation
-    (in-order (move stage (to 2) (duration 0))
-      (at-once (move glow-d1 (to 0) (duration 0.4)) (move glow-d2 (to 0) (duration 0.4)) (move lines-a (to 1) (duration 0.8))))
-    ; Each circle of the chain lit up with its image, in turn.
-    (in-order (move stage (to 3) (duration 0)) (move hints-view.height (to 3.4) (duration 0.5) (ease cubic-in-out))
-      (move pair-a (to 1) (duration 0))
-      (move pair-k (to 0) (duration 0)) (move stack-n (to 1) (duration 0)) (wait 0.55)
-      (move pair-k (to 1) (duration 0)) (move stack-n (to 2) (duration 0)) (wait 0.55)
-      (move pair-k (to 2) (duration 0)) (move stack-n (to 3) (duration 0)) (wait 0.55)
-      (move pair-k (to 3) (duration 0)) (move stack-n (to 4) (duration 0)) (wait 0.55)
-      (move pair-k (to 4) (duration 0)) (move stack-n (to 5) (duration 0)) (wait 0.55)
-      (move pair-k (to 5) (duration 0)) (move stack-n (to 6) (duration 0)) (wait 0.55)
-      (move pair-a (to 0) (duration 0.3)))
-    ; The images numbered up to the image of C_n, as the answer to hint 3; the circle of inversion
-    ; can be dragged.
-    (in-order (move stage (to 4) (duration 0)) (move count-n (to n) (duration 1.2)) (move count-n (to 5) (duration 0)))
-    ; The circle that leaves C_n in place, followed from then on.
-    (in-order (move stage (to 5) (duration 0)) (move lock (to 1) (duration 1.2) (ease cubic-in-out))))
+(stepper hints (in-order
+                 (in-order (jump stage 2)
+                   (at-once (move glow-d1 (to 0) (duration 0.4)) (move glow-d2 (to 0) (duration 0.4)) (move lines-a (to 1) (duration 0.8))))
+                 ; Each circle of the chain lit up with its image, in turn.
+                 (in-order (jump stage 3) (move hints-view.height (to 3.4) (duration 0.5) (ease cubic-in-out))
+                   (jump pair-a 1)
+                   (jump pair-k 0) (jump stack-n 1) (wait 0.55)
+                   (jump pair-k 1) (jump stack-n 2) (wait 0.55)
+                   (jump pair-k 2) (jump stack-n 3) (wait 0.55)
+                   (jump pair-k 3) (jump stack-n 4) (wait 0.55)
+                   (jump pair-k 4) (jump stack-n 5) (wait 0.55)
+                   (jump pair-k 5) (jump stack-n 6) (wait 0.55)
+                   (move pair-a (to 0) (duration 0.3)))
+                 ; The images numbered up to the image of C_n, as the answer to hint 3; the circle of inversion
+                 ; can be dragged.
+                 (in-order (jump stage 4) (move count-n (to n) (duration 1.2)) (jump count-n 5))
+                 ; The circle that leaves C_n in place, followed from then on.
+                 (in-order (jump stage 5) (move lock (to 1) (duration 1.2) (ease cubic-in-out))))
+    (label 'hints')
   doc@'Each step answers the hint before it and asks the next one, about why the ratio is n.')
 
 ; The short's tour, one step per phrase of its script (site/dev/short-inversion.html), moved
 ; through by the arrow keys while the script is read.
-(stepper short (label 'short')
-  (animation
-    ; "Consider two circles, one inside the other,"
-    (in-order (move phrase (to 1) (duration 0)) (in-order (move a-d1 (to 1) (duration 0.6)) (move a-d2 (to 1) (duration 0.6))))
-    ; "tangent at a point T."
-    (in-order (move phrase (to 2) (duration 0)) (in-order (move a-t (to 1) (duration 0.4)) (move glow-t (to 1) (duration 0.3)) (move glow-t (to 0) (duration 0.4))))
-    ; "Between them lies a chain of circles,"
-    (in-order (move phrase (to 3) (duration 0)) (move chain-a (to 7.5) (duration 3)))
-    ; "C₀,"
-    (in-order (move phrase (to 4) (duration 0)) (move a-c0 (to 1) (duration 0.3)))
-    ; "C₁,"
-    (in-order (move phrase (to 5) (duration 0)) (move a-c1 (to 1) (duration 0.3)))
-    ; "C₂, and so on,"
-    (in-order (move phrase (to 6) (duration 0)) (move a-c2 (to 1) (duration 0.3)))
-    ; "each tangent to the two original circles and the next circle in the chain."
-    (in-order (move phrase (to 7) (duration 0)) (in-order (at-once (move glow-d1 (to 1) (duration 0.3)) (move glow-d2 (to 1) (duration 0.3)))
-      (move pair-a (to 1) (duration 0))
-      (move pair-k (to 0) (duration 0)) (wait 0.45) (move pair-k (to 1) (duration 0)) (wait 0.45)
-      (move pair-k (to 2) (duration 0)) (wait 0.45) (move pair-k (to 3) (duration 0)) (wait 0.45)
-      (move pair-k (to 4) (duration 0)) (wait 0.45) (move pair-k (to 5) (duration 0)) (wait 0.45)
-      (at-once (move pair-a (to 0) (duration 0.3)) (move glow-d1 (to 0) (duration 0.3)) (move glow-d2 (to 0) (duration 0.3)))))
-    ; "Write hₙ for the distance from the center of the n'th circle"
-    (in-order (move phrase (to 8) (duration 0)) (move cn-a (to 1) (duration 0.5)))
-    ; "to the line through T and the centers of the two original circles."
-    (in-order (move phrase (to 9) (duration 0)) (at-once (move a-l (to 1) (duration 0.6)) (move a-ctr (to 1) (duration 0.6))))
-    ; "Pappus of Alexandria proved, some 1,700 years ago, that hₙ is exactly n times"
-    (move phrase (to 10) (duration 0))
-    ; "the diameter of Cₙ,"
-    (in-order (move phrase (to 11) (duration 0)) (move dn-a (to 1) (duration 0.5)))
-    ; "regardless of the relative sizes of the two original circles."
-    (in-order (move phrase (to 12) (duration 0)) (in-order (move s (to 0.36) (duration 1.2) (ease cubic-in-out)) (move s (to 0.66) (duration 1.6) (ease cubic-in-out))
-      (move s (to 0.5) (duration 1) (ease cubic-in-out))))
-    ; "To see this, we need a construction called inversion." The canvas fades the chain out and
-    ; this figure in.
-    (in-order (move phrase (to 13) (duration 0)) (in-order (move basics (to true) (duration 0)) (wait 0.4)
-      (move a-bc (to 1) (duration 0.5)) (move a-pq (to 1) (duration 0.4))))
-    ; "Inversion through a circle of unit radius sends a point P to the point on the ray from the
-    ; center through P whose distance from the center is one over the distance from P to the
-    ; center." P goes around, inside and outside, with Q following; then P and Q give way to a
-    ; circle and its image.
-    (in-order (move phrase (to 14) (duration 0)) (in-order (move a-ray (to 1) (duration 0.4))
-      (at-once (move p-dist (to 1.5) (duration 2.2) (ease cubic-in-out)) (move p-ang (to 1.4) (duration 2.2) (ease cubic-in-out)))
-      (at-once (move p-dist (to 0.7) (duration 2.2) (ease cubic-in-out)) (move p-ang (to 2.6) (duration 2.2) (ease cubic-in-out)))
-      (at-once (move p-dist (to 1.3) (duration 2.2) (ease cubic-in-out)) (move p-ang (to 3.8) (duration 2.2) (ease cubic-in-out)))
-      (at-once (move p-dist (to 0.6) (duration 2.2) (ease cubic-in-out)) (move p-ang (to 6.8) (duration 2.2) (ease cubic-in-out)))
-      (at-once (move a-pq (to 0) (duration 0.4)) (move a-ray (to 0) (duration 0.4)))
-      (move a-a (to 1) (duration 0.6))))
-    ; "Inversion turns circles through the center into straight lines,"
-    (in-order (move phrase (to 15) (duration 0)) (move a-o (to 1) (duration 0.6)))
-    ; "and it keeps tangent circles tangent."
-    (in-order (move phrase (to 16) (duration 0)) (in-order (move a-o (to 0) (duration 0.4)) (move a-a2 (to 1) (duration 0.6))))
-    ; Beats 4 and 5 below are still the first draft's.
-    ; "Since D_1 and D_2 pass through T, they become two parallel lines,"
-    (in-order (move phrase (to 17) (duration 0)) (in-order (move basics (to false) (duration 0)) (at-once (move cn-a (to 0) (duration 0)) (move dn-a (to 0) (duration 0))
-        (move a-c0 (to 0) (duration 0)) (move a-c1 (to 0) (duration 0)) (move a-c2 (to 0) (duration 0)))
-      (move show-images (to true) (duration 0)) (move lines-a (to 1) (duration 0.8))))
-    ; "and the chain becomes a stack of equal circles between them, each touching the next."
-    (in-order (move phrase (to 18) (duration 0)) (in-order (move pair-a (to 1) (duration 0))
-      (move pair-k (to 0) (duration 0)) (move stack-n (to 1) (duration 0.5))
-      (move pair-k (to 1) (duration 0)) (move stack-n (to 2) (duration 0.5))
-      (move pair-k (to 2) (duration 0)) (move stack-n (to 3) (duration 0.5))
-      (move pair-k (to 3) (duration 0)) (move stack-n (to 4) (duration 0.5))
-      (move pair-k (to 4) (duration 0)) (move stack-n (to 5) (duration 0.5))
-      (move pair-k (to 5) (duration 0)) (move stack-n (to 6) (duration 0.5))
-      (move pair-a (to 0) (duration 0.3))))
-    ; "The image of C_n therefore lies n diameters above L."
-    (in-order (move phrase (to 19) (duration 0)) (in-order (move count-n (to n) (duration 1.2)) (move count-n (to 5) (duration 0))))
-    ; "When the circle of inversion crosses C_n at right angles, C_n is its own image,"
-    (in-order (move phrase (to 20) (duration 0)) (move lock (to 1) (duration 1.2) (ease cubic-in-out)))
-    ; "so C_n itself lies n of its own diameters above L."
-    (in-order (move phrase (to 21) (duration 0)) (at-once (move cn-a (to 1) (duration 0.5)) (move dn-a (to 1) (duration 0.5))))
-    ; "The figure is at firsthandmath.com/inversion." The figure stays as it is, under the address.
-    (in-order (move phrase (to 22) (duration 0)) (wait 0.3)))
+(stepper short (in-order
+                 ; "Consider two circles, one inside the other,"
+                 (in-order (jump phrase 1) (in-order (move a-d1 (to 1) (duration 0.6)) (move a-d2 (to 1) (duration 0.6))))
+                 ; "tangent at a point T."
+                 (in-order (jump phrase 2) (in-order (move a-t (to 1) (duration 0.4)) (move glow-t (to 1) (duration 0.3)) (move glow-t (to 0) (duration 0.4))))
+                 ; "Between them lies a chain of circles,"
+                 (in-order (jump phrase 3) (move chain-a (to 7.5) (duration 3)))
+                 ; "C₀,"
+                 (in-order (jump phrase 4) (move a-c0 (to 1) (duration 0.3)))
+                 ; "C₁,"
+                 (in-order (jump phrase 5) (move a-c1 (to 1) (duration 0.3)))
+                 ; "C₂, and so on,"
+                 (in-order (jump phrase 6) (move a-c2 (to 1) (duration 0.3)))
+                 ; "each tangent to the two original circles and the next circle in the chain."
+                 (in-order (jump phrase 7) (in-order (at-once (move glow-d1 (to 1) (duration 0.3)) (move glow-d2 (to 1) (duration 0.3)))
+                                             (jump pair-a 1)
+                                             (jump pair-k 0) (wait 0.45) (jump pair-k 1) (wait 0.45)
+                                             (jump pair-k 2) (wait 0.45) (jump pair-k 3) (wait 0.45)
+                                             (jump pair-k 4) (wait 0.45) (jump pair-k 5) (wait 0.45)
+                                             (at-once (move pair-a (to 0) (duration 0.3)) (move glow-d1 (to 0) (duration 0.3)) (move glow-d2 (to 0) (duration 0.3)))))
+                 ; "Write hₙ for the distance from the center of the n'th circle"
+                 (in-order (jump phrase 8) (move cn-a (to 1) (duration 0.5)))
+                 ; "to the line through T and the centers of the two original circles."
+                 (in-order (jump phrase 9) (at-once (move a-l (to 1) (duration 0.6)) (move a-ctr (to 1) (duration 0.6))))
+                 ; "Pappus of Alexandria proved, some 1,700 years ago, that hₙ is exactly n times"
+                 (jump phrase 10)
+                 ; "the diameter of Cₙ,"
+                 (in-order (jump phrase 11) (move dn-a (to 1) (duration 0.5)))
+                 ; "regardless of the relative sizes of the two original circles."
+                 (in-order (jump phrase 12) (in-order (move s (to 0.36) (duration 1.2) (ease cubic-in-out)) (move s (to 0.66) (duration 1.6) (ease cubic-in-out))
+                                              (move s (to 0.5) (duration 1) (ease cubic-in-out))))
+                 ; "To see this, we need a construction called inversion." The canvas fades the chain out and
+                 ; this figure in.
+                 (in-order (jump phrase 13) (in-order (jump basics true) (wait 0.4)
+                                              (move a-bc (to 1) (duration 0.5)) (move a-pq (to 1) (duration 0.4))))
+                 ; "Inversion through a circle of unit radius sends a point P to the point on the ray from the
+                 ; center through P whose distance from the center is one over the distance from P to the
+                 ; center." P goes around, inside and outside, with Q following; then P and Q give way to a
+                 ; circle and its image.
+                 (in-order (jump phrase 14) (in-order (move a-ray (to 1) (duration 0.4))
+                                              (at-once (move p-dist (to 1.5) (duration 2.2) (ease cubic-in-out)) (move p-ang (to 1.4) (duration 2.2) (ease cubic-in-out)))
+                                              (at-once (move p-dist (to 0.7) (duration 2.2) (ease cubic-in-out)) (move p-ang (to 2.6) (duration 2.2) (ease cubic-in-out)))
+                                              (at-once (move p-dist (to 1.3) (duration 2.2) (ease cubic-in-out)) (move p-ang (to 3.8) (duration 2.2) (ease cubic-in-out)))
+                                              (at-once (move p-dist (to 0.6) (duration 2.2) (ease cubic-in-out)) (move p-ang (to 6.8) (duration 2.2) (ease cubic-in-out)))
+                                              (at-once (move a-pq (to 0) (duration 0.4)) (move a-ray (to 0) (duration 0.4)))
+                                              (move a-a (to 1) (duration 0.6))))
+                 ; "Inversion turns circles through the center into straight lines,"
+                 (in-order (jump phrase 15) (move a-o (to 1) (duration 0.6)))
+                 ; "and it keeps tangent circles tangent."
+                 (in-order (jump phrase 16) (in-order (move a-o (to 0) (duration 0.4)) (move a-a2 (to 1) (duration 0.6))))
+                 ; Beats 4 and 5 below are still the first draft's.
+                 ; "Since D_1 and D_2 pass through T, they become two parallel lines,"
+                 (in-order (jump phrase 17) (in-order (jump basics false) (at-once (jump cn-a 0) (jump dn-a 0)
+                                                                            (jump a-c0 0) (jump a-c1 0) (jump a-c2 0))
+                                              (jump show-images true) (move lines-a (to 1) (duration 0.8))))
+                 ; "and the chain becomes a stack of equal circles between them, each touching the next."
+                 (in-order (jump phrase 18) (in-order (jump pair-a 1)
+                                              (jump pair-k 0) (move stack-n (to 1) (duration 0.5))
+                                              (jump pair-k 1) (move stack-n (to 2) (duration 0.5))
+                                              (jump pair-k 2) (move stack-n (to 3) (duration 0.5))
+                                              (jump pair-k 3) (move stack-n (to 4) (duration 0.5))
+                                              (jump pair-k 4) (move stack-n (to 5) (duration 0.5))
+                                              (jump pair-k 5) (move stack-n (to 6) (duration 0.5))
+                                              (move pair-a (to 0) (duration 0.3))))
+                 ; "The image of C_n therefore lies n diameters above L."
+                 (in-order (jump phrase 19) (in-order (move count-n (to n) (duration 1.2)) (jump count-n 5)))
+                 ; "When the circle of inversion crosses C_n at right angles, C_n is its own image,"
+                 (in-order (jump phrase 20) (move lock (to 1) (duration 1.2) (ease cubic-in-out)))
+                 ; "so C_n itself lies n of its own diameters above L."
+                 (in-order (jump phrase 21) (at-once (move cn-a (to 1) (duration 0.5)) (move dn-a (to 1) (duration 0.5))))
+                 ; "The figure is at firsthandmath.com/inversion." The figure stays as it is, under the address.
+                 (in-order (jump phrase 22) (wait 0.3)))
+    (label 'short')
   doc@'Steps through the short, one phrase of its script at a time.')
 
-; The control under the figure: one button for each circle of the chain, the selected one filled.
-(foreach k 6
-  (button #'pick-{k}' (label f'C_{k}') (animation (move n (to k) (duration 0)))
-      (selected (= n k))
-    doc@'Picks this circle of the chain to measure.'))
+; The control under the figure: one segment for each circle of the chain, the chosen one marked.
+(select pick n (kind 'buttons') (label 'Circle')
+  doc@'Picks the circle of the chain to measure.'
+    (opt 0 'C₀') (opt 1 'C₁') (opt 2 'C₂') (opt 3 'C₃') (opt 4 'C₄') (opt 5 'C₅'))
 
 ; The symbols of the theorem's statement, each set inline in its sentence. Hovering one highlights
 ; what it names in the figure; tapping one (on a phone, where nothing hovers) highlights it for a
@@ -468,99 +464,99 @@
 (formula sym-d1 $'\term{s}{D_1}'
   (term s (fill teal)))
 (display d1-inline sym-d1 (kind 'inline')
-  (on-enter sym-d1.s (animation (move glow-d1 (to 1) (duration 0.2)))
+  (on-enter sym-d1.s (move glow-d1 (to 1) (duration 0.2))
     doc@'Highlights the circle D_1 in the figure.')
-  (on-leave sym-d1.s (animation (move glow-d1 (to 0) (duration 0.3)))
+  (on-leave sym-d1.s (move glow-d1 (to 0) (duration 0.3))
     doc@'Takes the highlight away.')
-  (on-click sym-d1.s (animation (move glow-d1 (to 1) (duration 0.25)) (wait 1) (move glow-d1 (to 0) (duration 0.25)))
+  (on-click sym-d1.s (in-order (move glow-d1 (to 1) (duration 0.25)) (wait 1) (move glow-d1 (to 0) (duration 0.25)))
     doc@'Highlights the circle D_1 for a moment.'))
 
 (formula sym-d2 $'\term{s}{D_2}'
   (term s (fill indigo)))
 (display d2-inline sym-d2 (kind 'inline')
-  (on-enter sym-d2.s (animation (move glow-d2 (to 1) (duration 0.2)))
+  (on-enter sym-d2.s (move glow-d2 (to 1) (duration 0.2))
     doc@'Highlights the circle D_2 in the figure.')
-  (on-leave sym-d2.s (animation (move glow-d2 (to 0) (duration 0.3)))
+  (on-leave sym-d2.s (move glow-d2 (to 0) (duration 0.3))
     doc@'Takes the highlight away.')
-  (on-click sym-d2.s (animation (move glow-d2 (to 1) (duration 0.25)) (wait 1) (move glow-d2 (to 0) (duration 0.25)))
+  (on-click sym-d2.s (in-order (move glow-d2 (to 1) (duration 0.25)) (wait 1) (move glow-d2 (to 0) (duration 0.25)))
     doc@'Highlights the circle D_2 for a moment.'))
 
 (formula sym-t $'\term{s}{T}'
   (term s (fill ink)))
 (display t-inline sym-t (kind 'inline')
-  (on-enter sym-t.s (animation (move glow-t (to 1) (duration 0.2)))
+  (on-enter sym-t.s (move glow-t (to 1) (duration 0.2))
     doc@'Highlights the point T in the figure.')
-  (on-leave sym-t.s (animation (move glow-t (to 0) (duration 0.3)))
+  (on-leave sym-t.s (move glow-t (to 0) (duration 0.3))
     doc@'Takes the highlight away.')
-  (on-click sym-t.s (animation (move glow-t (to 1) (duration 0.25)) (wait 1) (move glow-t (to 0) (duration 0.25)))
+  (on-click sym-t.s (in-order (move glow-t (to 1) (duration 0.25)) (wait 1) (move glow-t (to 0) (duration 0.25)))
     doc@'Highlights the point T for a moment.'))
 
 (formula sym-l $'\term{s}{L}'
   (term s (fill soft)))
 (display l-inline sym-l (kind 'inline')
-  (on-enter sym-l.s (animation (move glow-l (to 1) (duration 0.2)))
+  (on-enter sym-l.s (move glow-l (to 1) (duration 0.2))
     doc@'Highlights the line L in the figure.')
-  (on-leave sym-l.s (animation (move glow-l (to 0) (duration 0.3)))
+  (on-leave sym-l.s (move glow-l (to 0) (duration 0.3))
     doc@'Takes the highlight away.')
-  (on-click sym-l.s (animation (move glow-l (to 1) (duration 0.25)) (wait 1) (move glow-l (to 0) (duration 0.25)))
+  (on-click sym-l.s (in-order (move glow-l (to 1) (duration 0.25)) (wait 1) (move glow-l (to 0) (duration 0.25)))
     doc@'Highlights the line L for a moment.'))
 
 (formula sym-c0 $'\term{s}{C_0}'
   (term s (fill (if (= n 0) terracotta ink))))
 (display c0-inline sym-c0 (kind 'inline')
-  (on-enter sym-c0.s (animation (move glow-c0 (to 1) (duration 0.2)))
+  (on-enter sym-c0.s (move glow-c0 (to 1) (duration 0.2))
     doc@'Highlights the circle C_0 in the figure.')
-  (on-leave sym-c0.s (animation (move glow-c0 (to 0) (duration 0.3)))
+  (on-leave sym-c0.s (move glow-c0 (to 0) (duration 0.3))
     doc@'Takes the highlight away.')
-  (on-click sym-c0.s (animation (move n (to 0) (duration 0)) (move glow-c0 (to 1) (duration 0.25)) (wait 1) (move glow-c0 (to 0) (duration 0.25)))
+  (on-click sym-c0.s (in-order (jump n 0) (move glow-c0 (to 1) (duration 0.25)) (wait 1) (move glow-c0 (to 0) (duration 0.25)))
     doc@'Highlights the circle C_0 for a moment, and selects it.'))
 
 (formula sym-c1 $'\term{s}{C_1}'
   (term s (fill (if (= n 1) terracotta ink))))
 (display c1-inline sym-c1 (kind 'inline')
-  (on-enter sym-c1.s (animation (move glow-c1 (to 1) (duration 0.2)))
+  (on-enter sym-c1.s (move glow-c1 (to 1) (duration 0.2))
     doc@'Highlights the circle C_1 in the figure.')
-  (on-leave sym-c1.s (animation (move glow-c1 (to 0) (duration 0.3)))
+  (on-leave sym-c1.s (move glow-c1 (to 0) (duration 0.3))
     doc@'Takes the highlight away.')
-  (on-click sym-c1.s (animation (move n (to 1) (duration 0)) (move glow-c1 (to 1) (duration 0.25)) (wait 1) (move glow-c1 (to 0) (duration 0.25)))
+  (on-click sym-c1.s (in-order (jump n 1) (move glow-c1 (to 1) (duration 0.25)) (wait 1) (move glow-c1 (to 0) (duration 0.25)))
     doc@'Highlights the circle C_1 for a moment, and selects it.'))
 
 (formula sym-cn $'\term{s}{C_n}'
   (term s (fill terracotta)))
 (display cn-inline sym-cn (kind 'inline')
-  (on-enter sym-cn.s (animation (move glow-cn (to 1) (duration 0.2)))
+  (on-enter sym-cn.s (move glow-cn (to 1) (duration 0.2))
     doc@'Highlights the selected circle C_n in the figure.')
-  (on-leave sym-cn.s (animation (move glow-cn (to 0) (duration 0.3)))
+  (on-leave sym-cn.s (move glow-cn (to 0) (duration 0.3))
     doc@'Takes the highlight away.')
-  (on-click sym-cn.s (animation (move glow-cn (to 1) (duration 0.25)) (wait 1) (move glow-cn (to 0) (duration 0.25)))
+  (on-click sym-cn.s (in-order (move glow-cn (to 1) (duration 0.25)) (wait 1) (move glow-cn (to 0) (duration 0.25)))
     doc@'Highlights the selected circle C_n for a moment.'))
 
 (formula sym-dn $'\term{s}{d_n}'
   (term s (fill terracotta)))
 (display dn-inline sym-dn (kind 'inline')
-  (on-enter sym-dn.s (animation (move glow-d (to 1) (duration 0.2)))
+  (on-enter sym-dn.s (move glow-d (to 1) (duration 0.2))
     doc@'Highlights the diameter of C_n in the figure.')
-  (on-leave sym-dn.s (animation (move glow-d (to 0) (duration 0.3)))
+  (on-leave sym-dn.s (move glow-d (to 0) (duration 0.3))
     doc@'Takes the highlight away.')
-  (on-click sym-dn.s (animation (move glow-d (to 1) (duration 0.25)) (wait 1) (move glow-d (to 0) (duration 0.25)))
+  (on-click sym-dn.s (in-order (move glow-d (to 1) (duration 0.25)) (wait 1) (move glow-d (to 0) (duration 0.25)))
     doc@'Highlights the diameter of C_n for a moment.'))
 
 (formula sym-hn $'\term{s}{h_n}'
   (term s (fill terracotta)))
 (display hn-inline sym-hn (kind 'inline')
-  (on-enter sym-hn.s (animation (move glow-h (to 1) (duration 0.2)))
+  (on-enter sym-hn.s (move glow-h (to 1) (duration 0.2))
     doc@'Highlights the height of the center of C_n in the figure.')
-  (on-leave sym-hn.s (animation (move glow-h (to 0) (duration 0.3)))
+  (on-leave sym-hn.s (move glow-h (to 0) (duration 0.3))
     doc@'Takes the highlight away.')
-  (on-click sym-hn.s (animation (move glow-h (to 1) (duration 0.25)) (wait 1) (move glow-h (to 0) (duration 0.25)))
+  (on-click sym-hn.s (in-order (move glow-h (to 1) (duration 0.25)) (wait 1) (move glow-h (to 0) (duration 0.25)))
     doc@'Highlights the height of the center of C_n for a moment.'))
 
 (formula sym-ratio $'\term{s}{h_n / d_n = n}'
   (term s (fill terracotta)))
 (display ratio-inline sym-ratio (kind 'inline')
-  (on-enter sym-ratio.s (animation (at-once (move glow-h (to 1) (duration 0.2)) (move glow-d (to 1) (duration 0.2))))
+  (on-enter sym-ratio.s (at-once (move glow-h (to 1) (duration 0.2)) (move glow-d (to 1) (duration 0.2)))
     doc@'Highlights the height and the diameter of C_n in the figure.')
-  (on-leave sym-ratio.s (animation (at-once (move glow-h (to 0) (duration 0.3)) (move glow-d (to 0) (duration 0.3))))
+  (on-leave sym-ratio.s (at-once (move glow-h (to 0) (duration 0.3)) (move glow-d (to 0) (duration 0.3)))
     doc@'Takes the highlight away.')
-  (on-click sym-ratio.s (animation (at-once (move glow-h (to 1) (duration 0.25)) (move glow-d (to 1) (duration 0.25))) (wait 1) (at-once (move glow-h (to 0) (duration 0.25)) (move glow-d (to 0) (duration 0.25))))
+  (on-click sym-ratio.s (in-order (at-once (move glow-h (to 1) (duration 0.25)) (move glow-d (to 1) (duration 0.25))) (wait 1) (at-once (move glow-h (to 0) (duration 0.25)) (move glow-d (to 0) (duration 0.25))))
     doc@'Highlights the height and the diameter of C_n for a moment.'))

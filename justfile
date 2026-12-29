@@ -46,7 +46,7 @@ build name:
     done
     # RSM writes the page, its assets and its own copy of static/ into the build folder. Only the
     # page's assets go to the site; static/ is served once, at /rsm-static/ (just site).
-    (cd "$stage" && uv run --project {{rsm}} rsm build {{name}}.rsm --sidebar --css ../../theme/page.css -o out/index.html)
+    (cd "$stage" && uv run --project {{rsm}} rsm build {{name}}.rsm --css ../../theme/page.css -o out/index.html)
     mkdir -p "_site/{{name}}/assets"
     cp -R "$stage"/out/assets/. "_site/{{name}}/assets/"
     uv run --no-project python site/compose.py site/content-page.html "$dir"/page.json "$stage"/out/index.html "_site/{{name}}/index.html"

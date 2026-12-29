@@ -22,8 +22,6 @@
   --border-primary: var(--fm-rule);
   --text-action: var(--fm-ink);
   --text-action-hover: var(--fm-terracotta);
-  --link-default: var(--fm-ink);
-  --link-hover: var(--fm-terracotta);
   --mtp-control-rest: var(--fm-soft);
   --mtp-control-active: var(--fm-ink);
 }
@@ -77,7 +75,12 @@
   --blue-950: light-dark(#231429, #f8f6f8);
 }
 /* Keywords one step brighter than BRAIID's default, so they stand out from the text. */
-body[data-accent] { --text-keyword: var(--primary-600); }
+:root, [data-accent] { --text-keyword: var(--primary-600); }
+/* RSM draws keywords in the color of the text. Here they are plum (BRAND.md). */
+.manuscriptwrapper .keyword { color: var(--text-keyword); }
+/* RSM sets the size of the page on a body that holds the manuscript directly, and its margin column
+   for captions and notes depends on it. The frame of this site has one more element in between. */
+body:has(main.manuscriptwrapper) { container: rsm-page / inline-size; }
 
 /* The page title, as on the home page: Source Sans 3 semibold, in ink. */
 .manuscriptwrapper h1 {
@@ -105,7 +108,7 @@ body[data-accent] { --text-keyword: var(--primary-600); }
    formulas on the right, marked by a stroke in the pair's color (--fm-swatch on the row). On a
    phone each row stacks, the name above the formulas. */
 .fm-fig-rows { display: grid; gap: var(--chunk-sixth); max-width: calc(var(--chunk) * 14); margin: var(--chunk-sixth) auto 0; }
-.fm-fig-row { display: grid; grid-template-columns: calc(var(--chunk) * 5) 1fr; align-items: center; column-gap: var(--chunk-third); }
+.fm-fig-row { display: grid; grid-template-columns: calc(var(--chunk) * 4) 1fr; align-items: center; column-gap: var(--chunk-third); }
 .fm-fig-row-head { display: flex; }
 .fm-fig-row-body { border-left: var(--border-thin) solid var(--fm-swatch, var(--fm-ink)); padding-left: var(--chunk-quarter); }
 /* A row whose formulas belong to no colored pair has no stroke. */
@@ -121,26 +124,32 @@ body[data-accent] { --text-keyword: var(--primary-600); }
 }
 .fm-fig-key::before { content: ""; width: var(--chunk-sixth); height: var(--chunk-sixth); border-radius: var(--radius-full); background: var(--fm-swatch, var(--fm-ink)); }
 @media (max-width: 600px) {
-  .fm-fig-row { grid-template-columns: 1fr; row-gap: var(--chunk-twelfth); }
+  .fm-fig-row { grid-template-columns: minmax(0, 1fr); row-gap: var(--chunk-twelfth); }
+  /* The longest formula is a little wider than a phone at the size of the text. */
+  .fm-fig-row-body mtp-display { font-size: 0.82em; }
   .fm-fig-row + .fm-fig-row { margin-top: var(--chunk-twelfth); }
 }
 
 /* A choice of one value, as tabs: a quiet label, then plain buttons, the chosen one in ink and
-   underlined in terracotta. Centered under its figure. Our own markup (.fm-seg around mtp-buttons,
-   with .fm-seg-label). */
+   underlined in terracotta. Centered under its figure. Our own markup (.fm-seg around an
+   mtp-select whose kind is 'buttons'). */
 .fm-fig-row:has(.fm-seg) { display: flex; justify-content: center; }
 .fm-fig-row-head:has(.fm-seg) { width: auto; }
 .fm-seg { display: inline-flex; align-items: center; gap: var(--chunk-twelfth); }
-.fm-seg-label { font-family: var(--fm-sans); font-weight: 500; font-size: 0.875rem; color: var(--fm-quiet); margin-right: var(--chunk-sixth); }
+.fm-seg mtp-select .mtp-choice { display: inline-flex; flex-direction: row; align-items: center; gap: var(--chunk-sixth); }
+.fm-seg mtp-select .mtp-label { font-family: var(--fm-sans); font-weight: 500; font-size: 0.875rem; color: var(--fm-quiet); }
+.fm-seg mtp-select .mtp-segments { align-self: center; gap: var(--chunk-twelfth); }
 /* A button's touch area reaches 6px past it, as do a stepper's buttons and dots, which would make
    the figure's box scroll by a few pixels; the figure leaves room for them. */
 .fm-fig:has(.fm-seg), .fm-fig:has(mtp-stepper) { padding-bottom: var(--chunk-sixth); }
-.fm-seg mtp-button button, .fm-seg mtp-button button:hover {
-  border: none; border-radius: 0; background: none; color: var(--fm-quiet);
+.fm-seg mtp-select .mtp-segment, .fm-seg mtp-select .mtp-segment:hover:not(:disabled) {
+  border: none; border-radius: 0; margin: 0; background: none; color: var(--fm-quiet);
   border-bottom: var(--border-thin) solid transparent;
 }
-.fm-seg mtp-button button:hover { color: var(--fm-ink); }
-.fm-seg mtp-button button[aria-pressed="true"], .fm-seg mtp-button button[aria-pressed="true"]:hover {
+.fm-seg mtp-select .mtp-segment:hover:not(:disabled) { color: var(--fm-ink); }
+/* The options are names of circles, set as the names in the figure are. */
+.fm-seg mtp-select .mtp-segment { font: italic 500 1.05rem/1.2 "Source Serif 4", serif; }
+.fm-seg mtp-select .mtp-segment[aria-checked="true"], .fm-seg mtp-select .mtp-segment[aria-checked="true"]:hover:not(:disabled) {
   color: var(--fm-ink); background: none; box-shadow: none; border-bottom-color: var(--fm-terracotta);
 }
 
@@ -148,33 +157,27 @@ body[data-accent] { --text-keyword: var(--primary-600); }
    outlined in soft with round corners, and the step dots as short bars. Ink marks a control in use,
    and soft and a light track mark it at rest. These rules only override the runtime's own styles. */
 :root { --fm-track: light-dark(#e4e2dc, #2c2e34); }
-.fm-fig mtp-slider input[type="range"]::-webkit-slider-runnable-track {
-  height: 6px;
-  background: linear-gradient(to right,
-    var(--fm-ink) calc(12px + var(--u) * (100% - 24px)),
-    var(--fm-track) calc(12px + var(--u) * (100% - 24px)));
-}
-.fm-fig mtp-slider input[type="range"]::-webkit-slider-thumb {
-  width: 24px; height: 14px; margin-top: -4px; border-radius: 999px;
+.fm-fig mtp-slider .mtp-track::before { left: 0; right: 0; height: 6px; border-radius: 999px; background: var(--fm-track); }
+.fm-fig mtp-slider .mtp-fill { left: 0; width: calc(12px + var(--b) * (100% - 24px)); height: 6px; border-radius: 999px; background: var(--fm-ink); }
+.fm-fig mtp-slider .mtp-thumb {
+  left: calc(12px + var(--u, 0) * (100% - 24px)); width: 24px; height: 14px; border-radius: 999px;
   background: var(--fm-paper); border: 1.5px solid var(--fm-ink); box-shadow: none;
 }
-.fm-fig mtp-slider input[type="range"]::-moz-range-track { height: 6px; background: var(--fm-track); }
-.fm-fig mtp-slider input[type="range"]::-moz-range-progress { height: 6px; background: var(--fm-ink); }
-.fm-fig mtp-slider input[type="range"]::-moz-range-thumb {
-  width: 24px; height: 14px; border-radius: 999px;
-  background: var(--fm-paper); border: 1.5px solid var(--fm-ink); box-shadow: none;
-}
+.fm-fig mtp-slider .mtp-thumb::after { display: none; }
 /* The ticks stand where the thumb's center stands, half a thumb in from each end. */
-.fm-fig mtp-slider .mtp-ticks [data-value] { left: calc(12px + var(--u) * (100% - 24px)); }
-.fm-fig mtp-slider label { color: var(--fm-ink); }
+.fm-fig mtp-slider div.mtp-ticks [data-value] { left: calc(12px + var(--u) * (100% - 24px)); }
+.fm-fig mtp-slider .mtp-label { color: var(--fm-ink); }
 
-.fm-fig mtp-button:not(.fm-seg *) button {
+.fm-fig mtp-button button {
   color: var(--fm-ink); background: transparent;
   border: 1.5px solid var(--fm-soft); border-radius: 10px;
 }
-.fm-fig mtp-button:not(.fm-seg *) button:hover { background: transparent; border-color: var(--fm-ink); }
-.fm-fig mtp-button:not(.fm-seg *) button:active,
-.fm-fig mtp-button:not(.fm-seg *) button[aria-pressed="true"] { background: var(--fm-ink); border-color: var(--fm-ink); color: var(--fm-paper); }
+.fm-fig mtp-button button:hover { background: transparent; border-color: var(--fm-ink); }
+/* In a row of choices (.fm-choice), the button of the current choice is not active. */
+.fm-choice { display: contents; }
+.fm-fig .fm-choice mtp-button button:disabled { opacity: 1; }
+.fm-fig mtp-button button:active,
+.fm-fig .fm-choice mtp-button button:disabled { background: var(--fm-ink); border-color: var(--fm-ink); color: var(--fm-paper); }
 
 .fm-fig mtp-play { --mtp-bar-track: var(--fm-track); }
 .fm-fig mtp-play .mtp-bar { height: 6px; }
