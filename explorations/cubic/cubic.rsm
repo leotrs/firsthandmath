@@ -1,0 +1,196 @@
+# Stretching a cubic onto itself {
+  :label: cubic
+  :eyebrow: Morsel · 6 minute read
+}
+
+:config: {
+  :citation-style: author-parens-year
+  :override-date: 2026-12-29
+}
+::
+
+An affine map of the plane is a linear map followed by a translation, that is, a map of the form $T(x) = Mx + t$, where $M$ is an invertible $2 \times 2$ matrix and $t$ is a point. Rotations, reflections and scalings are affine maps, and so are the maps that stretch the plane by different factors in two directions, and those that slant it. An affine map is :aside:three-points,determined by the images:: of any three points that do not lie on one line, and these images can be any other three such points. In :ref:fig-affine::, the map is given by the images $U'$, $V'$ and $W'$ of the vertices of an equilateral triangle.
+
+:figure: {
+  :label: fig-affine
+  :path: figs/affine.html
+  :alt: An equilateral triangle with its medians and its inscribed circle, and their images under an affine map.
+}
+
+  :caption: An equilateral triangle $UVW$ with its medians and its inscribed circle, and their images under an affine map, dashed. The image of the circle is an ellipse.
+
+::
+
+:aside: {:label: three-points} A linear map of the plane is determined by the images of two independent vectors. The differences $V - U$ and $W - U$ are two such vectors, and the image of $U$ then fixes the translation. ::
+
+In general, an affine map preserves neither lengths nor angles, and this is why the image of the circle in :ref:fig-affine:: is an ellipse. However, lines are mapped to lines, and a line tangent to a curve is mapped to a line tangent to the image of that curve. The ellipse is therefore tangent to the three sides of $U'V'W'$. Areas are not preserved either, though they change in the simplest possible way, namely, they are all multiplied by the same number.
+
+:theorem: {
+  :label: thm-area
+  :nonum:
+  :title: Affine maps and areas
+}
+
+  :let: $T(x) = Mx + t$ be an affine map ::. The area of the image of any region under $T$ is $|\det M|$ times the area of the region.
+
+::
+
+:proof:
+
+  :step: {:label: stp-square} :claim: The image of every square of side $\varepsilon$ with sides parallel to the axes is a parallelogram of area $\varepsilon^2 |\det M|$ ::.
+
+    :pf: The sides of the image are the vectors $\varepsilon M e_1$ and $\varepsilon M e_2$, where $e_1$ and $e_2$ are the unit vectors along the axes. The area of the parallelogram that they span is $|\det(\varepsilon M)| = \varepsilon^2 |\det M|$. :: ::
+
+  :step: :qed:
+
+    :pf: Cover the plane with a grid of such squares. The squares contained in the region have a total area as close as desired to the area of the region, once $\varepsilon$ is small enough, and the same holds for their images and the image of the region. By :ref:stp-square::, the two totals differ by the factor $|\det M|$. :: ::
+
+::
+
+In particular, the ratio of two areas is the same before and after any affine map. In :ref:fig-affine::, the triangle and the circle are always multiplied by the same number, although neither the shape nor the size of their images is fixed.
+
+## Proving a statement for one member of a family {
+  :label: family
+  :nonum:
+}
+
+Consider a statement that involves only lines, tangents and ratios of areas. If it is true for one figure, it is true for every image of that figure under an affine map. For example, the three medians of an equilateral triangle meet in one point, by symmetry, and they divide the triangle into six smaller ones of equal area. Every triangle is the image of an equilateral triangle under some affine map, and affine maps send midpoints to midpoints. Therefore the medians of every triangle meet in one point and divide it into six triangles of equal area, even though a general triangle has no symmetry at all.
+
+Many results of plane geometry can be proved in this way, by choosing the most convenient member of a family of figures. Several examples can be found in chapter 2 of :cite:brannan:: and in chapter 13 of :cite:coxeter::.
+
+## Try your hand first {
+  :label: try
+  :nonum:
+}
+
+:paragraph: {:label: cubic-setup} The same idea can be applied to the graphs of functions. Let $f$ be a cubic polynomial, and let $P$ be a point on its graph other than the inflection point. The tangent at $P$ meets the graph again at exactly one other point $Q$, and the tangent at $Q$ meets the graph again at a point $R$. Write $A$ for the region enclosed by the graph and the line $PQ$, and $B$ for the region enclosed by the graph and the line $QR$. See :ref:fig-cubic::.
+
+:figure: {
+  :label: fig-cubic
+  :path: figs/cubic.html
+  :alt: The graph of a cubic with its tangents at $P$ and at $Q$, and the two regions $A$ and $B$ that they enclose.
+}
+
+  :caption: The graph of a cubic, its tangents at $P$ and at $Q$, and the regions $A$ and $B$ that they enclose. An arrow at the edge of the frame stands for a point outside it.
+
+::
+
+:problem: {
+  :nonum:
+}
+
+  What is the area of $B$ divided by the area of $A$? Does it depend on the point $P$, or on the cubic? If so, how? If not, why?
+
+::
+
+:remark: {
+  :blockname: Hints
+  :nonum:
+  :collapsed:
+}
+
+  An affine map preserves everything in the problem except the areas themselves, and it multiplies those by a known number. The question can therefore be answered without any integral, provided that some affine map sends $A$ exactly onto $B$.
+
+  In the following figure, $I$ is the inflection point, and the copy of $A$ is the image of $A$ under the affine map that fixes $I$ and sends $P$ and $Q$ to two other points. Is there a choice of these two points for which the copy is all of $B$?
+
+  :figure: {
+    :label: fig-fit
+    :as-paragraph:
+    :path: figs/cubic-fit.html
+    :alt: The regions $A$ and $B$, and a copy of $A$ that is its image under an affine map that fixes $I$.
+  }
+  ::
+
+  Such a map also sends the graph to itself. The graph of $y = x^3$ is the simplest one with this property. Which affine maps send it to itself?
+
+::
+
+:remark: {
+  :blockname: Solution
+  :nonum:
+  :collapsed:
+}
+
+  :theorem: {
+    :label: thm-sixteen
+    :nonum:
+    :title: Tangents to a cubic
+  }
+
+    :let: $f$ be a cubic polynomial ::, :let: $P$ be a point on its graph other than the inflection point ::, and :let: $Q$, $R$, $A$ and $B$ be as in :ref:cubic-setup,the setup of the problem:: ::. The area of $B$ is 16 times the area of $A$.
+
+  ::
+
+  :proof:
+
+    :step: {:label: stp-normal} It :suffices: to prove the theorem for $f(x) = x^3$ ::.
+
+      :pf:
+
+        :step: {:label: stp-taylor} :write: $f(x) = ax^3 + bx^2 + cx + d$ and $h = -b/(3a)$ ::. Then $f(h + s) = f(h) + f'(h)\,s + a s^3$ for every $s$.
+
+          :pf: This is the Taylor expansion of $f$ at $h$, whose quadratic term vanishes, since $f''(h) = 6ah + 2b = 0$. :: ::
+
+        :step: {:label: stp-image} :claim: The affine map $T(s, y) = (h + s,\; f(h) + f'(h)\,s + a y)$ sends the graph of $y = x^3$ to the graph of $f$ ::.
+
+          :pf: By :ref:stp-taylor::, the image of the point $(s, s^3)$ is $(h + s,\, f(h + s))$. The determinant of $T$ is $a$, which is not zero. :: ::
+
+        :step: :qed:
+
+          :pf: By :ref:stp-image::, the figure for $f$ is the image of a figure for $x^3$ under $T$. Tangents are mapped to tangents, and both areas are multiplied by $|a|$, by :ref:thm-area, the theorem on areas::. :: ::
+
+      :: ::
+
+    :step: {:label: stp-points} :let: $P = (u, u^3)$ be a point on the graph of $x^3$ with $u \neq 0$ ::. Then $Q$ is the point with $x = -2u$, and $R$ is the point with $x = 4u$.
+
+      :pf: The tangent at $P$ is the line $y = 3u^2 x - 2u^3$. Since $x^3 - 3u^2 x + 2u^3 = (x - u)^2 (x + 2u)$, it meets the graph again only at $x = -2u$. The same computation with $-2u$ in place of $u$ gives $x = 4u$. :: ::
+
+    :step: {:label: stp-map} :claim: The affine map $S(x, y) = (-2x, -8y)$ sends $A$ onto $B$ ::.
+
+      :pf: Since $(-2x)^3 = -8x^3$, the map $S$ sends :aside:onto-itself,the graph of $x^3$ to itself::. By :ref:stp-points::, it sends $P$ to $Q$ and $Q$ to $R$. Hence it sends the tangent at $P$ to the tangent at $Q$, and the region that the first encloses to the region that the second encloses. :: ::
+
+    :step: :qed:
+
+      :pf: The determinant of $S$ is $(-2)(-8) = 16$, and so the area of $B$ is 16 times the area of $A$, by :ref:thm-area, the theorem on areas::. :: ::
+
+  ::
+
+  :aside: {:label: onto-itself} For every number $k$ other than 0, the affine map $(x, y) \mapsto (kx, k^3 y)$ sends the graph of $x^3$ to itself and multiplies areas by $k^4$. Here $k = -2$. ::
+
+  The construction can be continued. The tangent at $R$ meets the graph again at a fourth point, and the region that it encloses is 16 times as large as $B$, by the same argument. Each region of the sequence is the image of the one before it under a single affine map, which stretches the cubic onto itself. This property of the tangents to a cubic appears in :cite:honsberger::, and the ratio of the areas is also described in :cite:ballew::.
+
+::
+
+:references:
+
+@book{brannan,
+  title={Geometry},
+  author={Brannan, David A. and Esplen, Matthew F. and Gray, Jeremy J.},
+  year={2012},
+  publisher={Cambridge University Press},
+  edition={2nd},
+}
+
+@book{coxeter,
+  title={Introduction to Geometry},
+  author={Coxeter, H. S. M.},
+  year={1969},
+  publisher={Wiley},
+  edition={2nd},
+}
+
+@book{honsberger,
+  title={More Mathematical Morsels},
+  author={Honsberger, Ross},
+  year={1991},
+  publisher={Mathematical Association of America},
+}
+
+@webpage{ballew,
+  title={Tangent Sequences of a Cubic},
+  author={Ballew, Pat},
+  year={2011},
+  url={https://pballew.blogspot.com/2011/05/tangent-sequences-of-cubic.html},
+}
+
+::

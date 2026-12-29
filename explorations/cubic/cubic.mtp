@@ -1,0 +1,135 @@
+; Tangents to a cubic. The tangent at P crosses the curve again at Q, and the tangent at Q crosses it
+; again at R. The region B between the curve and the second tangent has 16 times the area of the
+; region A between the curve and the first one, for every cubic and every P.
+;
+; For f(x) = x^3 + b x^2 + c x, the inflection point is at x = -b/3. With P at distance u from it, Q is
+; at -2u and R at 4u, and the area of A is 27/4 u^4.
+
+(import house paper ink soft terracotta teal indigo variable)
+(import eases cubic-in-out)
+(import math clamped)
+
+(real b 0.5 (>= -1) (<= 1))
+(real c -3 (>= -5) (<= 1))
+(real middle (/ b -3))
+
+(func f ((real x)) (+ (^ x 3) (* b x x) (* c x)))
+; A point of the curve in the figure, whose vertical unit is shorter than its horizontal one.
+(real tall const@0.28)
+(func at ((real x)) [x (* tall (f x))])
+
+; Where the curve leaves the frame, to the left and to the right: beyond its two turns it only rises,
+; so halving the interval 26 times finds the place.
+(real turn-at (/ (sqrt (max 0 (- (* b b) (* 3 c)))) 3))
+(real edge const@2.7)
+(func[real] crossing ((real low) (real high) (real goal))
+  (let ((s (reduce (range 0 26) [low high]
+             (fn ((point s) (int i))
+               (let ((m (/ (+ s.x s.y) 2)))
+                 (if (< (* tall (f m)) goal) [m s.y] [s.x m]))))))
+    s.x))
+(real leftmost (crossing -3.6 (- middle turn-at) (- edge)))
+(real rightmost (crossing (+ middle turn-at) 3.6 edge))
+
+; How far P is from the inflection point: as far as the reader pulls it, but always in the frame.
+(real pull 0.55)
+(real u (clamped pull (- leftmost middle) (- rightmost middle)))
+
+(real qx (- middle (* 2 u)))
+(real rx (+ middle (* 4 u)))
+(point p (at (+ middle u)))
+(point q (at qx))
+(point r (at rx))
+(func[bool] out ((real x)) (or (< x (- leftmost 0.05)) (> x (+ rightmost 0.05))))
+(bool q-out (out qx))
+(bool r-out (out rx))
+; Q and R where they are named: at their places, or at the end of the curve where they left the frame.
+(point q-seen (at (clamped qx leftmost rightmost)))
+(point r-seen (at (clamped rx leftmost rightmost)))
+(real way (if (> u 0) 1 -1))
+
+(real area-a (* 27/4 (^ u 4)))
+(real area-b (* 27/4 (^ (* 2 u) 4)))
+; At the inflection point the tangent does not cross the curve again, so there are no regions.
+(bool flat (< (abs u) 0.03))
+
+; The points of the curve from x = s to x = t. Outside the frame only the two ends count.
+(func[list[point]] along ((real s) (real t))
+  (joined {(at s)}
+          (map (range 0 1 (num 90)) (fn k (at (lerp (clamped s -3.5 3.5) (clamped t -3.5 3.5) k))))
+          {(at t)}))
+; The widest place of each region, for its name.
+(point a-place (* 0.5 (+ (at (- middle u)) (lerp q p 1/3))))
+(point b-place (* 0.5 (+ (at (+ middle (* 2 u))) (lerp q r 2/3))))
+(func[bool] inside ((point s)) (and (< (abs s.x) 3.1) (< (abs s.y) 2.6)))
+
+(scene plane
+  (group axes (defaults (stroke soft) (stroke-width 1) (stroke-opacity 0.5) (pointer-events false))
+    (line_ (from [-3.4 0]) (to [3.4 0]))
+    (line_ (from [0 -3]) (to [0 3])))
+  (group drawing (clip (rect_ (pos [0 0]) (width 6.8) (height 6)))
+      (defaults (pointer-events false) (fill none))
+    (polygon region-b (points (along qx rx)) (fill indigo) (fill-opacity 0.2) (stroke none)
+        (opacity (if flat 0 1)))
+    (polygon region-a (points (along qx p.x)) (fill teal) (fill-opacity 0.45) (stroke none)
+        (opacity (if flat 0 1)))
+    (line second (from (lerp q r -0.2)) (to (lerp q r 1.06)) (stroke indigo) (stroke-width 1.75)
+        (opacity (if flat 0 1)))
+    (line first (from (lerp q p -0.12)) (to (lerp q p 1.45)) (stroke teal) (stroke-width 1.75)
+        (opacity (if flat 0 1)))
+    (polyline graph (points (along -3.5 3.5)) (stroke ink) (stroke-width 2)))
+  ; When Q or R is out of the frame, an arrow at the end of the curve points to where it went.
+  (group arrows (defaults (stroke terracotta) (stroke-width 2) (head-end 'dart') (pointer-events false))
+    (line_ (from (+ q-seen [(* 0.22 way) (* 0.2 way)])) (to (+ q-seen [(* 0.22 way) (* -0.22 way)]))
+        (opacity (if q-out 1 0)))
+    (line_ (from (+ r-seen [(* -0.22 way) (* -0.2 way)])) (to (+ r-seen [(* -0.22 way) (* 0.22 way)]))
+        (opacity (if r-out 1 0))))
+  (group names (defaults (face variable) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
+    (group q-name (shift q-seen) (fixed-size true)
+      (text_ 'Q' (pos (if q-out (if (> u 0) [34 0] [-34 0]) (if (> u 0) [-16 12] [16 -12])))
+          (opacity (if flat 0 1))))
+    (group r-name (shift r-seen) (fixed-size true)
+      (text_ 'R' (pos (if r-out (if (> u 0) [-34 0] [34 0]) (if (> u 0) [-18 6] [18 -6])))
+          (opacity (if flat 0 1))))
+    (group p-name (shift p) (fixed-size true) (text_ 'P' (pos (if (> u 0) [-8 -23] [8 23]))))
+    (group a-name (shift a-place) (fixed-size true)
+      (text_ 'A' (fill teal) (opacity (if (and (> (abs u) 0.42) (inside a-place)) 1 0))))
+    (group b-name (shift b-place) (fixed-size true)
+      (text_ 'B' (fill indigo) (opacity (if (and (> (abs u) 0.42) (inside b-place)) 1 0)))))
+  (group dots (defaults (fill paper) (stroke terracotta) (stroke-width 2.5) (pointer-events false))
+    (group q-dot (shift q-seen) (fixed-size true) (circle_ (r 5) (opacity (if (or flat q-out) 0 1))))
+    (group r-dot (shift r-seen) (fixed-size true) (circle_ (r 5) (opacity (if (or flat r-out) 0 1)))))
+  ; P, by which the figure is moved; the page draws a hand in the empty circle of radius 10.5.
+  (group p-dot (shift p) (fixed-size true)
+    (circle_ (r 11) (fill terracotta) (stroke paper) (stroke-width 2))
+    (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false))))
+
+(canvas figure (x -3.4) (y -3) (width 6.8) (height 6)
+    doc@'A cubic, its tangent at P, its tangent at Q, and the two regions that they enclose.'
+  plane
+  ; P follows the pointer from left to right, and stays on the curve.
+  (on-drag p-dot (as pointer) (move pull (to (- pointer.x middle)))
+    doc@'Moves P along the curve.')
+  (on-view (in-order (wait 0.6)
+             (move pull (to 0.4) (duration 0.7) (ease cubic-in-out))
+             (move pull (to 0.62) (duration 0.9) (ease cubic-in-out))
+             (move pull (to 0.55) (duration 0.5) (ease cubic-in-out)))
+    doc@'Moves P along the curve and back once, to show that it moves.'))
+
+(slider b-slider b (from -1) (to 1) (label $'b') doc@'Sets the coefficient b of the cubic.')
+(slider c-slider c (from -5) (to 1) (label $'c') doc@'Sets the coefficient c of the cubic.')
+
+(formula cubic
+    $'f(x) = x^3 \term{tb}{}\,x^2 \term{tc}{}\,x'
+  (term tb f'{b:+.1f}')
+  (term tc f'{c:+.1f}'))
+(display cubic-display cubic)
+
+(formula areas
+    $'\frac{\text{area of } \term{bn}{B}}{\text{area of } \term{an}{A}} = \frac{\term{vb}{}}{\term{va}{}} = \term{vr}{}'
+  (term bn (fill indigo))
+  (term an (fill teal))
+  (term vb (if (< area-b 100) f'{area-b:.3f}' f'{area-b:.1f}') (fill indigo))
+  (term va (if (< area-b 100) f'{area-a:.3f}' f'{area-a:.1f}') (fill teal))
+  (term vr (if flat '?' (or? f'{(/ area-b area-a):.2f}' '?')) (fill terracotta)))
+(display ratio-display areas)
