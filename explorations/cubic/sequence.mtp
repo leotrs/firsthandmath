@@ -1,0 +1,80 @@
+; The regions that the tangents to y = x^3 enclose, one after the other, without end. The tangent at the
+; point with x = s meets the graph again at x = -2s, so the points are at u, -2u, 4u, -8u and so on, and
+; also at -u/2, u/4 and so on. Each region is 16 times as large as the one before it.
+;
+; The zoom stretches the plane by k horizontally and by k^3 vertically. Every such map sends the graph
+; to itself, so the graph does not move, and the points and the regions move along it.
+
+(import house paper ink soft terracotta teal indigo variable)
+(import eases cubic-in-out)
+
+; The zoom: k is 2 to this power. At 2 the picture is the one at 0, with other regions.
+(real zoom 0 (>= -4) (<= 4))
+(real scale (^ 2 zoom))
+; One unit of x^3 is this high in the picture.
+(real tall const@0.16)
+(func at ((real s)) [s (* tall (^ s 3))])
+; The x of point number n: P is number 0, Q number 1 and R number 2.
+(func[real] place ((int n)) (* 0.55 scale (^ 2 n) (if (= (mod n 2) 0) 1 -1)))
+; The end of a region, or where the region leaves the frame, a little outside it.
+(func[real] near ((real s)) (max -3 (min 3 s)))
+; The point of the tangent at x = s that has the given x.
+(func[point] tangent ((real s) (real x)) [x (* tall (- (* 3 s s x) (* 2 s s s)))])
+
+; Region number n, between the graph and the tangent at point number n.
+(func[list[point]] region ((real s))
+  (joined (map (range 0 1 (num 70)) (fn k (at (lerp (near s) (near (* -2 s)) k))))
+          {(tangent s (near (* -2 s))) (tangent s (near s))}))
+; A region pales as it outgrows the frame. Each region contains the one two places before it, so without
+; this the colors would add up, and the picture would not be the same after a zoom by 4.
+(func[real] shade ((real s)) (* 0.26 (max 0 (min 1 (/ (- 2.9 (abs s)) 1.8)))))
+; The name of region number j - 4.
+(list[string] names const@{'A/16⁴' 'A/16³' 'A/16²' 'A/16' 'A' 'B' '16²A' '16³A' '16⁴A' '16⁵A'})
+
+(scene plane
+  (group axes (defaults (stroke soft) (stroke-width 1) (stroke-opacity 0.5) (pointer-events false))
+    (line_ (from [-3 0]) (to [3 0]))
+    (line_ (from [0 -3]) (to [0 3])))
+  (group drawing (clip (rect_ (pos [0 0]) (width 5.5) (height 5.5))) (defaults (pointer-events false) (fill none))
+    ; From the largest to the smallest.
+    (foreach j 14
+      (polygon_ (points (region (place (- 7 j)))) (fill (if (= (mod j 2) 1) teal indigo))
+          (fill-opacity (shade (place (- 7 j)))) (stroke none)))
+    (foreach j 14
+      (line_ (from (tangent (place (- 7 j)) (near (* -2.12 (place (- 7 j)))))) (to (tangent (place (- 7 j)) (near (* 1.25 (place (- 7 j))))))
+          (stroke (if (= (mod j 2) 1) teal indigo)) (stroke-width 1.5)
+          ; The tangent at a point far outside the frame would cross only a corner of it.
+          (opacity (max 0 (min 1 (/ (- 4.2 (abs (place (- 7 j)))) 1.2))))))
+    (polyline graph (points (map (range -2.9 2.9 (num 140)) at)) (stroke ink) (stroke-width 2)))
+  (group dots (defaults (fill paper) (stroke ink) (stroke-width 1.75) (pointer-events false))
+    (foreach j 14
+      (group @'dot-{j}' (shift (at (near (place (- 7 j))))) (fixed-size true)
+        (circle_ (r (max 1.5 (min 4.5 (* 9 (abs (place (- 7 j)))))))
+            (opacity (if (and (< (abs (place (- 7 j))) 2.6) (> (abs (place (- 7 j))) 0.1)) 1 0))))))
+  (group point-names (defaults (face variable) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
+    (foreach j 3
+      (group @'point-{j}' (shift (at (near (place j)))) (fixed-size true)
+        (text_ (or? {'P' 'Q' 'R'}[j] '') (pos (if (> (place j) 0) [15 -9] [-15 9]))
+            (opacity (if (and (< (abs (place j)) 2.35) (> (abs (place j)) 0.32)) 1 0))))))
+  ; A region has its name where it is widest, and beside it while it is thin.
+  (group region-names (defaults (face variable) (halign 'middle') (valign 'middle') (pointer-events false))
+    (foreach j 10
+      (let ((s (place (- j 4))))
+        (group @'region-{j}'
+            (shift (* 0.5 (+ (at (near (* -1 s))) (tangent s (near (* -1 s))))))
+            (fixed-size true)
+          (text_ (or? names[j] '')
+              (pos (if (< (abs s) 1.05) (if (> s 0) [0 -24] [0 24]) (if (> s 0) [2 -2] [-2 2])))
+              (fill (if (= (mod j 2) 0) teal indigo))
+              (opacity (if (and (< (abs s) 2.2) (> (abs s) 0.5)) 1 0))))))))
+
+(canvas figure (x -2.75) (y -2.75) (width 5.5) (height 5.5)
+    doc@'The graph of x^3 and the regions that its tangents enclose, each 16 times as large as the one before it.'
+  plane
+  (on-view (in-order (wait 0.6)
+             (move zoom (to -2) (duration 2.4) (ease cubic-in-out))
+             (wait 0.4)
+             (move zoom (to 0) (duration 1.8) (ease cubic-in-out)))
+    doc@'Zooms out until the picture is the same again, and back.'))
+
+(slider zoom-slider zoom (from -4) (to 4) (label 'Zoom') doc@'Stretches the plane by k horizontally and by k^3 vertically.')

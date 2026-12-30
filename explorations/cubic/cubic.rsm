@@ -1,0 +1,232 @@
+# Stretching a cubic onto itself {
+  :label: cubic
+  :eyebrow: Morsel · 11 minute read
+}
+
+:config: {
+  :citation-style: author-parens-year
+  :override-date: 2026-12-30
+}
+::
+
+An affine map of the plane is a linear map followed by a translation, that is, a map of the form $T(x) = Mx + t$, where $M$ is an invertible $2 \times 2$ matrix and $t$ is a point. Rotations, reflections and scalings are affine maps, and so are the maps that stretch the plane by different factors in two directions, and those that slant it.
+
+Three points and their images are enough to describe an affine map. More precisely, let $U$, $V$ and $W$ be three points that do not lie on one line, that is, the vertices of a triangle. Then an affine map is :aside:three-points,determined by the images:: $U'$, $V'$ and $W'$, and these can be the vertices of any other triangle. An affine map can therefore be thought of as a triangle together with its image.
+
+:aside: {:label: three-points} The vectors $V - U$ and $W - U$ are linearly independent, so their images determine the matrix $M$. The image of $U$ then determines $t$. ::
+
+In general, an affine map preserves neither lengths nor angles, and so the image of a circle is an ellipse. However, lines are mapped to lines, midpoints to midpoints, and a line tangent to a curve is mapped to a line tangent to the image of that curve. Areas are not preserved either, though they change in the simplest possible way, namely, they are all multiplied by the same number, $|\det M|$. In :ref:fig-affine::, the map is given by a triangle and its image. The inscribed circle of the triangle is mapped too, so that the areas of two different shapes can be compared.
+
+:figure: {
+  :label: fig-affine
+  :path: figs/affine.html
+  :static: figs/affine-static.png
+  :dark: figs/affine-static-dark.png
+  :alt: An equilateral triangle with its inscribed circle, and their images under an affine map.
+}
+
+  :caption: An equilateral triangle $UVW$ with its inscribed circle, and their images under an affine map, dashed.
+
+::
+
+:remark: {
+  :blockname: Why areas are multiplied by $|\det M|$
+  :label: areas
+  :nonum:
+  :collapsed:
+}
+
+  Consider first a square with sides $\varepsilon e_1$ and $\varepsilon e_2$, where $e_1$ and $e_2$ are the unit vectors along the axes. Its image is the parallelogram with sides $\varepsilon M e_1$ and $\varepsilon M e_2$, which are the columns of the matrix $\varepsilon M$. The area of a parallelogram whose sides are the columns of a matrix is the absolute value of its determinant. Hence the area of the image is $|\det(\varepsilon M)| = \varepsilon^2 |\det M|$, namely, $|\det M|$ times the area of the square.
+
+  :figure: {
+    :label: fig-square
+    :as-paragraph:
+    :path: figs/square.html
+    :static: figs/square-static.png
+    :dark: figs/square-static-dark.png
+    :alt: A square, and its image under an affine map, a parallelogram.
+  }
+  ::
+
+  Now let $D$ be any region, and consider the squares of a grid that are contained in $D$. Their images are parallelograms contained in $T(D)$, and the total area of the parallelograms is $|\det M|$ times the total area of the squares. As $\varepsilon$ tends to 0, the total area of the squares tends to the area of $D$, and the total area of the parallelograms tends to the area of $T(D)$. Therefore the area of $T(D)$ is $|\det M|$ times the area of $D$.
+
+  :figure: {
+    :label: fig-grid
+    :as-paragraph:
+    :path: figs/grid.html
+    :static: figs/grid-static.png
+    :dark: figs/grid-static-dark.png
+    :alt: A region covered by the squares of a grid, and the images of the region and of the squares under an affine map.
+  }
+  ::
+
+::
+
+In particular, the ratio of two areas is the same before and after any affine map.
+
+## The medians of a triangle {
+  :label: medians
+  :nonum:
+}
+
+The three medians of an equilateral triangle lie on its axes of symmetry, and they meet at its center. They divide the triangle into six smaller ones, and every one of these is sent to every other by a rotation or a reflection, so that the six triangles have the same area.
+
+A triangle whose sides have different lengths, such as $UVW$ in :ref:fig-medians::, has no such symmetries. Nevertheless, its three medians also meet in one point, and the six triangles between them also have the same area, though they no longer have the same shape.
+
+:figure: {
+  :label: fig-medians
+  :path: figs/medians.html
+  :static: figs/medians-static.png
+  :dark: figs/medians-static-dark.png
+  :alt: A triangle with its three medians, which meet in one point, and the equal areas of the six triangles between them.
+}
+
+  :caption: A triangle $UVW$, its three medians, and the areas of the six triangles between them.
+
+::
+
+The reason is that $UVW$ is the image of an equilateral triangle under an affine map. Midpoints are mapped to midpoints, and so the medians of $UVW$ are the images of the medians of the equilateral triangle. Since these meet in one point, so do their images. Furthermore, the six triangles in $UVW$ are the images of six triangles of equal area, and all areas are multiplied by the same number.
+
+The position of the common point follows in the same way. In an equilateral triangle, the center divides each median in the ratio 2 to 1, the longer part being the one next to the vertex. An affine map preserves the ratio of two lengths along the same line, so the medians of every triangle divide each other in the ratio 2 to 1.
+
+Other results of plane geometry can also be deduced from their most symmetric case. Affine maps are the subject of chapter 2 of :cite:brannan:: and of chapter 13 of :cite:coxeter::.
+
+## Try your hand first {
+  :label: try
+  :nonum:
+}
+
+:paragraph: {:label: cubic-setup} The same idea can be applied to the graphs of functions. Let $f$ be a cubic polynomial, and let $P$ be a point on its graph other than the :aside:inflection,inflection point::. The tangent at $P$ meets the graph again at :aside:one-other,exactly one other point:: $Q$, and the tangent at $Q$ meets the graph again at a point $R$. Write $A$ for the region enclosed by the graph and the line $PQ$, and $B$ for the region enclosed by the graph and the line $QR$. See :ref:fig-cubic::.
+
+:aside: {:label: inflection} An inflection point is a point where a graph changes the side to which it bends, and the graph of a cubic polynomial has exactly one. ::
+
+:aside: {:label: one-other} The difference between $f$ and its tangent at $P$ is a cubic polynomial with a double root at $P$, so it has exactly one other root. That root is again $P$ only when $P$ is the inflection point. ::
+
+:figure: {
+  :label: fig-cubic
+  :path: figs/cubic.html
+  :static: figs/cubic-static.png
+  :dark: figs/cubic-static-dark.png
+  :alt: The graph of a cubic with its tangents at $P$ and at $Q$, and the two regions $A$ and $B$ that they enclose.
+}
+
+  :caption: The graph of a cubic, its tangents at $P$ and at $Q$, and the regions $A$ and $B$ that they enclose. An arrow at the edge of the frame stands for a point outside it.
+
+::
+
+:problem: {
+  :nonum:
+}
+
+  What is the area of $B$ divided by the area of $A$? Does it depend on the point $P$, or on the cubic? If so, how? If not, why?
+
+::
+
+### Hints {
+  :nonum:
+  :collapsed:
+}
+
+:figure: {
+  :label: fig-hints
+  :as-paragraph:
+  :path: figs/cubic-hints.html
+  :static: figs/cubic-hints-static.png
+  :dark: figs/cubic-hints-static-dark.png
+  :alt: The regions $A$ and $B$ of a cubic, with questions that lead to an affine map that sends $A$ onto $B$.
+}
+::
+
+### Solution {
+  :nonum:
+  :collapsed:
+}
+
+The area of $B$ is 16 times the area of $A$, for every cubic and for every point $P$. This can be verified with two integrals, which give $\frac{27}{4}u^4$ and $\frac{27}{4}(2u)^4$ for the graph of $x^3$ and the point $P = (u, u^3)$. However, the integrals confirm the number without giving a reason for it. The reason is that some affine map sends $A$ onto $B$.
+
+:theorem: {
+  :label: thm-sixteen
+  :nonum:
+  :title: Tangents to a cubic
+}
+
+  :let: $f$ be a cubic polynomial ::, :let: $P$ be a point on its graph other than the inflection point ::, and :let: $Q$, $R$, $A$ and $B$ be as in :ref:cubic-setup,the setup of the problem:: ::. The area of $B$ is 16 times the area of $A$.
+
+::
+
+:sketch:
+
+  It is enough to consider $f(x) = x^3$, since the graph of every cubic polynomial is the image of this one under some affine map, which multiplies both areas by the same number. Now, the map $(x, y) \mapsto (-2x, -8y)$ sends the graph of $x^3$ to itself, since $(-2x)^3 = -8x^3$. The tangent at the point with $x = u$ meets this graph again at $x = -2u$, so the map sends $P$ to $Q$ and $Q$ to $R$, and hence $A$ onto $B$. It multiplies all areas by $2 \cdot 8 = 16$.
+
+::
+
+:proof: {:collapsed:}
+
+  :step: {:label: stp-normal} It :suffices: to prove the theorem for $f(x) = x^3$ ::.
+
+    :pf: Write $f(x) = ax^3 + bx^2 + cx + d$ and $h = -b/(3a)$. Since $f''(h) = 0$, the Taylor expansion of $f$ at $h$ is $f(h + s) = f(h) + f'(h)\,s + as^3$. Hence the affine map $(s, y) \mapsto (h + s,\; f(h) + f'(h)\,s + ay)$ sends the graph of $x^3$ to the graph of $f$, and tangents to tangents. It multiplies the areas of $A$ and $B$ by the same number, $|a|$. :: ::
+
+  :step: {:label: stp-points} :let: $P = (u, u^3)$ be a point on the graph of $x^3$ with $u \neq 0$ ::. Then $Q$ is the point with $x = -2u$, and $R$ is the point with $x = 4u$.
+
+    :pf: The tangent at $P$ is the line $y = 3u^2 x - 2u^3$. Since $x^3 - 3u^2 x + 2u^3 = (x - u)^2 (x + 2u)$, it meets the graph again only at $x = -2u$. The same computation with $-2u$ in place of $u$ gives $x = 4u$. :: ::
+
+  :step: {:label: stp-map} :claim: The affine map $S(x, y) = (-2x, -8y)$ sends $A$ onto $B$ ::.
+
+    :pf: Since $(-2x)^3 = -8x^3$, the map $S$ sends the graph of $x^3$ to itself. By :ref:stp-points::, it sends $P$ to $Q$ and $Q$ to $R$. Hence it sends the tangent at $P$ to the tangent at $Q$, and the region that the first encloses to the region that the second encloses. :: ::
+
+  :step: :claim: The map $S$ multiplies every area by 16 ::.
+
+    :pf: By :ref:areas,the factor for areas::, since the determinant of $S$ is $(-2)(-8) = 16$. :: ::
+
+::
+
+The construction can be continued without end, in both directions. The tangent at $R$ meets the graph again at a fourth point, and $P$ itself lies on the tangent at another point, closer to the inflection point. For the graph of $x^3$, each region is the image of the one before it under the same map, so it is 16 times as large.
+
+:figure: {
+  :label: fig-sequence
+  :as-paragraph:
+  :path: figs/sequence.html
+  :static: figs/sequence-static.png
+  :dark: figs/sequence-static-dark.png
+  :alt: The graph of $x^3$ and the regions enclosed by its tangents, each 16 times as large as the one before it.
+}
+::
+
+The ratio of the areas is described in :cite:ballew::, together with a property of the tangents to a cubic from :cite:honsberger::.
+
+:references:
+
+@book{brannan,
+  title={Geometry},
+  author={Brannan, David A. and Esplen, Matthew F. and Gray, Jeremy J.},
+  year={2012},
+  publisher={Cambridge University Press},
+  edition={2nd},
+  doi={10.1017/CBO9781139003001},
+}
+
+@book{coxeter,
+  title={Introduction to Geometry},
+  author={Coxeter, H. S. M.},
+  year={1969},
+  publisher={Wiley},
+  edition={2nd},
+  url={https://archive.org/details/introductiontoge0000coxe},
+}
+
+@book{honsberger,
+  title={More Mathematical Morsels},
+  author={Honsberger, Ross},
+  year={1991},
+  publisher={Mathematical Association of America},
+  doi={10.1090/dol/010},
+}
+
+@webpage{ballew,
+  title={Tangent Sequences of a Cubic},
+  author={Ballew, Pat},
+  year={2011},
+  url={https://pballew.blogspot.com/2011/05/tangent-sequences-of-cubic.html},
+}
+
+::

@@ -1,0 +1,84 @@
+; An affine map, fixed by the images of the three corners of a triangle. On the left, an equilateral
+; triangle UVW with the circle that touches its sides. On the right, the image of both: the circle
+; becomes an ellipse, and both areas are multiplied by the same number.
+
+(import house paper ink terracotta teal indigo variable)
+(import eases cubic-in-out)
+(import geometry cross)
+
+(real side const@2.1)
+(real high const@(* side (/ (sqrt 3) 2)))
+(point a const@[-3.05 (- (/ high -3) 0.1)])
+(point b const@(+ a [side 0]))
+(point c const@(+ a [(/ side 2) high]))
+(point g const@(/ (+ a b c) 3))
+(real inner const@(/ high 3))
+
+(point a-to [0.55 -0.95])
+(point b-to [2.9 -0.55])
+(point c-to [1.35 1.05])
+
+(real whole const@(cross (- b a) (- c a)))
+; The image of a point s.
+(func image ((point s))
+  (+ a-to (* (or? (/ (cross (- s a) (- c a)) whole) 0) (- b-to a-to))
+     (* (or? (/ (cross (- b a) (- s a)) whole) 0) (- c-to a-to))))
+(real factor (abs (or? (/ (cross (- b-to a-to) (- c-to a-to)) whole) 0)))
+(real triangle-area const@(/ whole 2))
+(real circle-area const@(* pi inner inner))
+(func rim ((real t)) (+ g (polar inner t)))
+
+(scene plane
+  (group original (defaults (pointer-events false) (fill none))
+    (triangle_ (a a) (b b) (c c) (stroke indigo) (stroke-width 1.75) (fill indigo) (fill-opacity 0.1))
+    (circle_ (pos g) (r inner) (stroke teal) (stroke-width 1.75) (fill teal) (fill-opacity 0.25)))
+  (group moved (defaults (pointer-events false) (fill none))
+    (triangle_ (a a-to) (b b-to) (c c-to) (stroke indigo) (stroke-width 1.75) (fill indigo) (fill-opacity 0.1)
+        (dash {6 4}))
+    (polygon_ (points (map (range 0 360 (num 91)) (fn t (image (rim t))))) (stroke teal) (stroke-width 1.75)
+        (fill teal) (fill-opacity 0.25) (dash {6 4})))
+  (group names (defaults (face variable) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
+    (group a-name (shift a) (fixed-size true) (text_ 'U' (pos [0 -15])))
+    (group b-name (shift b) (fixed-size true) (text_ 'V' (pos [0 -15])))
+    (group c-name (shift c) (fixed-size true) (text_ 'W' (pos [0 15])))
+    (group a-to-name (shift a-to) (fixed-size true) (text_ 'U′' (pos [0 -23])))
+    (group b-to-name (shift b-to) (fixed-size true) (text_ 'V′' (pos [0 -23])))
+    (group c-to-name (shift c-to) (fixed-size true) (text_ 'W′' (pos [0 24]))))
+  ; The three corners of the image, which fix the map; the page draws a hand in each empty circle of
+  ; radius 10.5.
+  (foreach k 3
+    (group @'grip-{k}' (shift (if (= k 0) a-to (if (= k 1) b-to c-to))) (fixed-size true)
+      (circle_ (r 11) (fill terracotta) (stroke paper) (stroke-width 2))
+      (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false)))))
+
+; A corner stays inside the right half of the frame.
+(func[point] kept ((point s)) [(max 0.15 (min 3.15 s.x)) (max -1.45 (min 1.5 s.y))])
+
+(canvas figure (x -3.4) (y -1.75) (width 6.8) (height 3.55)
+    doc@'A triangle with its inscribed circle, and its image under an affine map.'
+  plane
+  (on-drag grip-0 (as s) (move a-to (to (kept s))) doc@'Moves the image of U.')
+  (on-drag grip-1 (as s) (move b-to (to (kept s))) doc@'Moves the image of V.')
+  (on-drag grip-2 (as s) (move c-to (to (kept s))) doc@'Moves the image of W.')
+  (on-view (in-order (wait 0.6)
+             (move c-to (to [2.3 1.35]) (duration 0.8) (ease cubic-in-out))
+             (move c-to (to [1.35 1.05]) (duration 0.8) (ease cubic-in-out)))
+    doc@'Moves the image of W and back once, to show that it moves.'))
+
+(formula triangles
+    $'\frac{\text{area of } U^{\prime}V^{\prime}W^{\prime}}{\text{area of } UVW} = \frac{\term{tn}{}}{\term{td}{}} = \term{tk}{}'
+  (term tn f'{(* factor triangle-area):.2f}' (fill indigo))
+  (term td f'{triangle-area:.2f}' (fill indigo))
+  (term tk f'{factor:.2f}' (fill terracotta)))
+(display triangles-display triangles)
+
+(formula circles
+    $'\frac{\text{area of the ellipse}}{\text{area of the circle}} = \frac{\term{en}{}}{\term{ed}{}} = \term{ek}{}'
+  (term en f'{(* factor circle-area):.2f}' (fill teal))
+  (term ed f'{circle-area:.2f}' (fill teal))
+  (term ek f'{factor:.2f}' (fill terracotta)))
+(display circles-display circles)
+
+(formula determinant $'|\det M| = \term{dk}{}'
+  (term dk f'{factor:.2f}' (fill terracotta)))
+(display determinant-display determinant)
