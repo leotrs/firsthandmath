@@ -9,11 +9,13 @@
 }
 ::
 
-It is often said that one of the hardest problems in computer science is :aside:two-hard-things,naming things::. Mathematics has the same problem, though it is discussed much less. A name is usually chosen once, in the setting in which an idea first appears, and it is then kept in every other setting to which the idea is carried. A good name describes the idea, so that a reader who forgets the definition can recover it from the name. A bad one has to be learned in addition to the idea. An example of a bad name is *linear independence*.
+It is often said that one of the hardest problems in computer science is :aside:two-hard-things,naming things::. Mathematics has the same problem, though it is discussed much less. A name is usually chosen once, in the setting in which an idea first appears, and it is then kept in every other setting in which the idea appears. A good name describes the idea, or is reminiscent of it, so that a reader who forgets the definition can recover or remember it from the name. A bad name has to be learned in addition to the idea.
+
+An example of a bad name is *linear independence*. Hear me out.
 
 :aside: {:label: two-hard-things} The remark is attributed to Phil Karlton: "There are only two hard things in Computer Science: cache invalidation and naming things." See :cite:fowler::. ::
 
-The definition itself is short. Vectors $v_1, \ldots, v_k$ are linearly independent if the equation $a_1 v_1 + \cdots + a_k v_k = 0$ holds only when all the coefficients $a_1, \ldots, a_k$ are 0. Otherwise, they are linearly dependent.
+The definition itself is short. In a vector space $V$, vectors $v_1, \ldots, v_k \in V$ are *linearly independent* if the equation $a_1 v_1 + \cdots + a_k v_k = 0$ holds only when all the coefficients $a_1, \ldots, a_k$ are 0. Otherwise, they are *linearly dependent*.
 
 ## Equations {
   :label: equations
@@ -30,16 +32,16 @@ x - y &= 0, \\
 \end{aligned}
 $$
 
-The third equation is the sum of the first two, so it depends on them: every solution of the first two is also a solution of the third, which could be left out. The first two, however, do not follow from each other, and neither of them can be left out. To call them independent is to describe them.
+The third equation is the sum of the first two, so it *depends* on them: every solution of the first two is also a solution of the third, which could be left out. The first two, however, do not follow from each other, and neither of them can be left out; that is, they are *independent* of one another.
 
 ## Arrows {
   :label: arrows
   :nonum:
 }
 
-Now consider vectors as arrows in the plane, all of which start at the origin. The definition remains the same, but the name no longer describes anything in the picture. Two arrows that do not lie on one line are called independent, although nothing about an arrow suggests what it could depend on.
+Now consider vectors in $V$ as arrows in the plane, with the tail at the origin. The definition remains the same, but the name no longer describes anything in the picture. Two arrows that do not lie on one line are called independent, although nothing about an arrow suggests what it could depend on.
 
-The opposite name is worse, since it is misleading. In :ref:fig-three::, the arrows $u$ and $v$ lie on one line, and $w$ does not. The three vectors are linearly dependent, and they remain so wherever $w$ is, even though $w$ depends on neither $u$ nor $v$. The equation under the figure is a reason for this, and in it the coefficient of $w$ is 0. It is true that the definition is about the three vectors together and not about each of them, but this cannot be learned from the name.
+In this setting, the opposite name, *linearly dependent*, is worse, since it is misleading. In :ref:fig-three::, the arrows $u$ and $v$ lie on one line, and $w$ does not. The three vectors are linearly dependent, and they remain so wherever $w$ is, even though $w$ depends on neither $u$ nor $v$. The equation under the figure is a reason for this, and in it the coefficient of $w$ is 0. It is true that the definition is about the three vectors together and not about each of them, but this cannot be learned from the name.
 
 :figure: {
   :label: fig-three
@@ -58,7 +60,9 @@ The opposite name is worse, since it is misleading. In :ref:fig-three::, the arr
   :nonum:
 }
 
-The definition does have a simple meaning for arrows. A linear combination $a_1 v_1 + \cdots + a_k v_k$ is a walk that starts at the origin. It goes along $v_1$ for $a_1$ times the length of the arrow, and in the opposite direction if $a_1$ is negative. It then goes along $v_2$ in the same way, and so on. The sum is the point at which the walk ends, and the equation $a_1 v_1 + \cdots + a_k v_k = 0$ holds when the walk ends where it started. Thus, vectors are linearly independent when no walk along them leads back to the origin, except for the one that never sets out. This suggests a different name.
+The definition does have a simple meaning for arrows, but it leads not to the name *linear independence*. My purpose with this short opinion is to convince you that there is a better name in this setting.
+
+Graphically, a linear combination $a_1 v_1 + \cdots + a_k v_k$ is a walk that starts at the origin. It goes along $v_1$ for $a_1$ times the length of the arrow (or in the opposite direction if $a_1$ is negative). It then goes along $v_2$ in the same way, and so on. The sum is the point at which the walk ends, and the equation $a_1 v_1 + \cdots + a_k v_k = 0$ holds when the walk ends where it started: at the origin $0$. Thus, vectors are linearly independent when no walk along them leads back to the origin, except for the one that never sets out. This suggests a different name.
 
 :definition: {
   :label: def-avoiding
@@ -70,7 +74,9 @@ The definition does have a simple meaning for arrows. A linear combination $a_1 
 
 ::
 
-In :ref:fig-walk::, a walk goes along $u$ and then along $v$. When the two arrows do not lie on one line, the second part of the walk cannot undo the first one, and hence the set is origin avoiding. When they do lie on one line, it can. A reader who has never seen the definition, and who knows only that these arrows avoid the origin and those do not, may well guess it from the pictures.
+A set that is not origin avoiding is *origin reaching*, that is, at least one walk along its vectors sets out and arrives back at the origin. Unlike *linearly dependent*, this name implies nothing false about the vectors in :ref:fig-three::. Their set reaches the origin by a walk along $u$ and $v$ alone, and $w$ plays no part in it.
+
+In :ref:fig-walk::, a walk goes along $u$ and then along $v$. When the two arrows do not lie on one line, the second part of the walk cannot undo the first one, and hence the set is *origin avoiding*. When they do lie on one line, it can. A reader who has never seen the definition, and who knows only that these arrows avoid the origin and those do not, may well guess it from the pictures.
 
 :figure: {
   :label: fig-walk
@@ -84,7 +90,7 @@ In :ref:fig-walk::, a walk goes along $u$ and then along $v$. When the two arrow
 
 ::
 
-The name also makes it easier to see why such sets are useful. Suppose that two walks along the same vectors arrive at the same point $p$, as in :ref:fig-loop::. The first walk, followed by the second one backwards, leads from the origin to $p$ and then back to the origin. If the set is origin avoiding, then all the coefficients of this round trip are 0, so the two walks have the same coefficients. In other words, at most one walk leads to each point, and its coefficients can serve as the coordinates of that point. The vectors $u$, $v$ and $w$ in the figure are not origin avoiding, and no three vectors in the plane are.
+The name also makes it easier to see why such sets are useful. Suppose that two walks along the same vectors arrive at the same point $p$, as in :ref:fig-loop::. The first walk, followed by the second one backwards, leads from the origin to $p$ and then back to the origin. If the set is origin avoiding, then all the coefficients of this round trip are 0, so the two walks have the same coefficients. In other words, at most one walk leads to each point, and its coefficients can serve as the coordinates of that point. The vectors $u$, $v$ and $w$ in the figure are origin reaching, and so are any three vectors in the plane.
 
 :figure: {
   :label: fig-loop
