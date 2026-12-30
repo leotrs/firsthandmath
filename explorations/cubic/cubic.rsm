@@ -146,7 +146,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
   :collapsed:
 }
 
-  The area of $B$ is 16 times the area of $A$, for every cubic and for every point $P$. This can be verified with two integrals, which give $\frac{27}{4}u^4$ and $\frac{27}{4}(2u)^4$ for the graph of $x^3$ and the point $P = (u, u^3)$. However, the integrals confirm the number without giving a reason for it. The reason is that some affine map sends $A$ onto $B$. For the graph of $x^3$, it is a half turn about the inflection point, which does not change areas, followed by a stretch by 2 horizontally and by 8 vertically, which multiplies them by $2 \cdot 8 = 16$.
+  The area of $B$ is 16 times the area of $A$, for every cubic and for every point $P$. This can be verified with two integrals, which give $\frac{27}{4}u^4$ and $\frac{27}{4}(2u)^4$ for the graph of $x^3$ and the point $P = (u, u^3)$. However, the integrals confirm the number without giving a reason for it. The reason is that some affine map sends $A$ onto $B$.
 
   :theorem: {
     :label: thm-sixteen
@@ -160,9 +160,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
 
   :sketch:
 
-    The graph of every cubic polynomial is the image of the graph of $x^3$ under some affine map. This map sends tangents to tangents, and it multiplies the areas of $A$ and $B$ by the same number, so it is enough to consider $f(x) = x^3$.
-
-    For every number $k$ other than 0, the affine map $(x, y) \mapsto (kx, k^3 y)$ sends the graph of $x^3$ to itself, since $(kx)^3 = k^3 x^3$. Now, the tangent at the point with $x = u$ meets the graph again at $x = -2u$, whatever $u$ is. Therefore the map with $k = -2$, which is half a turn about the inflection point followed by the two stretches, sends $P$ to $Q$, and for the same reason it sends $Q$ to $R$. It then sends the tangent at $P$ to the tangent at $Q$, and the region $A$ onto the region $B$. Since it multiplies all areas by $|k \cdot k^3| = 16$, the theorem follows.
+    It is enough to consider $f(x) = x^3$, since the graph of every cubic polynomial is the image of this one under some affine map, which multiplies both areas by the same number. Now, the map $(x, y) \mapsto (-2x, -8y)$ sends the graph of $x^3$ to itself, since $(-2x)^3 = -8x^3$. The tangent at the point with $x = u$ meets this graph again at $x = -2u$, so the map sends $P$ to $Q$ and $Q$ to $R$, and hence $A$ onto $B$. It multiplies all areas by $2 \cdot 8 = 16$.
 
   ::
 
@@ -170,25 +168,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
 
     :step: {:label: stp-normal} It :suffices: to prove the theorem for $f(x) = x^3$ ::.
 
-      :pf:
-
-        :step: {:label: stp-taylor} :write: $f(x) = ax^3 + bx^2 + cx + d$ and $h = -b/(3a)$ ::. Then $f(h + s) = f(h) + f'(h)\,s + a s^3$ for every $s$.
-
-          :pf: This is the Taylor expansion of $f$ at $h$, whose quadratic term vanishes, since $f''(h) = 6ah + 2b = 0$. :: ::
-
-        :step: {:label: stp-image} :claim: The affine map $T(s, y) = (h + s,\; f(h) + f'(h)\,s + a y)$ sends the graph of $y = x^3$ to the graph of $f$ ::.
-
-          :pf: By :ref:stp-taylor::, the image of the point $(s, s^3)$ is $(h + s,\, f(h + s))$. The determinant of $T$ is $a$, which is not zero. :: ::
-
-        :step: {:label: stp-regions} :claim: The map $T$ sends the regions $A$ and $B$ of a point on the graph of $x^3$ to the regions $A$ and $B$ of its image on the graph of $f$ ::.
-
-          :pf: By :ref:stp-image::, and since tangents are mapped to tangents. The inflection point of $x^3$ is mapped to the inflection point of $f$, so every other point on the graph of $f$ is the image of a point with $s \neq 0$. :: ::
-
-        :step: :claim: The area of $B$ divided by the area of $A$ is the same for $f$ and for $x^3$ ::.
-
-          :pf: By :ref:areas,the factor for areas::, applied to the regions in :ref:stp-regions::. :: ::
-
-      :: ::
+      :pf: Write $f(x) = ax^3 + bx^2 + cx + d$ and $h = -b/(3a)$. Since $f''(h) = 0$, the Taylor expansion of $f$ at $h$ is $f(h + s) = f(h) + f'(h)\,s + as^3$. Hence the affine map $(s, y) \mapsto (h + s,\; f(h) + f'(h)\,s + ay)$ sends the graph of $x^3$ to the graph of $f$, and tangents to tangents. It multiplies the areas of $A$ and $B$ by the same number, $|a|$. :: ::
 
     :step: {:label: stp-points} :let: $P = (u, u^3)$ be a point on the graph of $x^3$ with $u \neq 0$ ::. Then $Q$ is the point with $x = -2u$, and $R$ is the point with $x = 4u$.
 
@@ -204,7 +184,19 @@ Other results of plane geometry can also be deduced from their most symmetric ca
 
   ::
 
-  The construction can be continued without end. The tangent at $R$ meets the graph again at a fourth point, and the region that it encloses is the image of $B$ under the same map, so it is 16 times as large as $B$. Each region of this sequence is the image of the one before it, and the map that stretches the cubic onto itself is the same at every step.
+  The construction can be continued without end, in both directions. The tangent at $R$ meets the graph again at a fourth point, and $P$ itself lies on the tangent at another point, closer to the inflection point. For the graph of $x^3$, each region is the image of the one before it under the same map, so it is 16 times as large.
+
+  In the following figure, the zoom stretches the plane by $k$ horizontally and by $k^3$ vertically. Every such map sends the graph of $x^3$ to itself, so the graph does not move, while the regions move along it. For $k = 4$, the picture is the same as at the start, except that each region has taken the place of a region 256 times as large.
+
+  :figure: {
+    :label: fig-sequence
+    :as-paragraph:
+    :path: figs/sequence.html
+    :static: figs/sequence-static.png
+    :dark: figs/sequence-static-dark.png
+    :alt: The graph of $x^3$ and the regions enclosed by its tangents, each 16 times as large as the one before it.
+  }
+  ::
 
   The ratio of the areas is described in :cite:ballew::, together with a property of the tangents to a cubic from :cite:honsberger::.
 
