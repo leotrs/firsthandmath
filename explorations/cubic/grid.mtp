@@ -1,0 +1,89 @@
+; A region D covered by the squares of a grid, and the images of D and of the squares under an affine
+; map. The total area of the parallelograms is |det M| times the total area of the squares, and as the
+; squares get smaller both totals tend to the areas of the two regions.
+;
+; D is made of four quarters of ellipses that meet at its center, which is a corner of the grid. Every
+; square then lies in one quarter, and it is contained in D when its corner farthest from the center is.
+
+(import house paper ink soft terracotta teal indigo variable)
+(import eases cubic-in-out)
+
+; How far D reaches from its center: to the left, to the right, up and down.
+(real west const@1)
+(real east const@1.35)
+(real north const@1.2)
+(real south const@0.95)
+(point center const@[-1.95 -0.1])
+(point center-to const@[1.6 -0.12])
+(point first const@[1.05 0.3])
+(point second const@[-0.45 1.05])
+(real factor const@(- (* first.x second.y) (* first.y second.x)))
+
+(func original ((point s)) (+ center s))
+(func image ((point s)) (+ center-to (* s.x first) (* s.y second)))
+(func rim ((real t)) (let ((s (polar 1 t))) [(* s.x (if (> s.x 0) east west)) (* s.y (if (> s.y 0) north south))]))
+(list[point] edge const@(map (range 0 360 (num 121)) rim))
+
+; The side of a square is 1/n.
+(int n 4 (>= 2) (<= 12))
+(real side (/ 1 n))
+
+; How many squares fit in D in one direction from the center, in the row or column number j.
+(func fitting ((int j) (real ahead) (real up) (real down))
+  (let ((far (or? (/ (* side (if (>= j 0) (+ j 1) (- 0 j))) (if (>= j 0) up down)) 1)))
+    (floor (+ 0.000001 (* n ahead (sqrt (max 0 (- 1 (* far far)))))))))
+(func box ((real x0) (real x1) (real y0) (real y1)) {[x0 y0] [x1 y0] [x1 y1] [x0 y1]})
+(func row-of ((int j))
+  (box (* -1 side (fitting j west north south)) (* side (fitting j east north south)) (* side j) (* side (+ j 1))))
+(func column-of ((int j))
+  (box (* side j) (* side (+ j 1)) (* -1 side (fitting j south east west)) (* side (fitting j north east west))))
+(int count (reduce (range -12 15) 0
+             (fn ((int sum) (int j)) (+ sum (fitting j west north south) (fitting j east north south)))))
+(real squares-area (* count side side))
+(real region-area const@(* (/ pi 4) (+ west east) (+ north south)))
+
+(scene plane
+  (group regions (defaults (pointer-events false) (stroke teal) (stroke-width 1.75) (fill teal) (fill-opacity 0.12))
+    (polygon_ (points (map edge original)))
+    (polygon_ (points (map edge image)) (dash {6 4})))
+  ; The squares, drawn as rows and as columns: together the outlines of both are the grid.
+  (group rows (defaults (pointer-events false) (stroke indigo) (stroke-width 1) (fill indigo) (fill-opacity 0.18))
+    (foreach k 27
+      (polygon_ (points (map (row-of (- k 12)) original))
+          (opacity (if (> (+ (fitting (- k 12) west north south) (fitting (- k 12) east north south)) 0) 1 0)))
+      (polygon_ (points (map (row-of (- k 12)) image))
+          (opacity (if (> (+ (fitting (- k 12) west north south) (fitting (- k 12) east north south)) 0) 1 0)))))
+  (group columns (defaults (pointer-events false) (stroke indigo) (stroke-width 1) (fill none))
+    (foreach k 29
+      (polygon_ (points (map (column-of (- k 12)) original))
+          (opacity (if (> (+ (fitting (- k 12) south east west) (fitting (- k 12) north east west)) 0) 1 0)))
+      (polygon_ (points (map (column-of (- k 12)) image))
+          (opacity (if (> (+ (fitting (- k 12) south east west) (fitting (- k 12) north east west)) 0) 1 0)))))
+  (group names (defaults (face variable) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
+    (group d-name (shift (original (rim 135))) (fixed-size true) (text_ 'D' (pos [-14 12])))
+    (group d-to-name (shift (image (rim 135))) (fixed-size true) (text_ 'T(D)' (pos [-24 14])))))
+
+(canvas figure (x -3.4) (y -1.5) (width 6.8) (height 3)
+    doc@'A region covered by the squares of a grid, and the image of both under an affine map.'
+  plane
+  (on-view (in-order (wait 0.6)
+             (move n (to 9) (duration 1.4) (ease cubic-in-out))
+             (wait 0.4)
+             (move n (to 4) (duration 1) (ease cubic-in-out)))
+    doc@'Makes the squares smaller and larger again once.'))
+
+(slider n-slider n (from 2) (to 12) (step 1) (label '1/ε') doc@'Sets how many squares fit along a segment of length 1.')
+
+(formula totals
+    $'\frac{\text{area of parallelograms}}{\text{area of squares}} = \frac{\term{gn}{}}{\term{gd}{}} = \term{gk}{}'
+  (term gn f'{(* factor squares-area):.2f}' (fill indigo))
+  (term gd f'{squares-area:.2f}' (fill indigo))
+  (term gk f'{factor:.2f}' (fill terracotta)))
+(display totals-display totals)
+
+(formula regions-ratio
+    $'\frac{\text{area of }T(D)}{\text{area of }D} = \frac{\term{rn}{}}{\term{rd}{}} = \term{rk}{}'
+  (term rn f'{(* factor region-area):.2f}' (fill teal))
+  (term rd f'{region-area:.2f}' (fill teal))
+  (term rk f'{factor:.2f}' (fill terracotta)))
+(display regions-display regions-ratio)
