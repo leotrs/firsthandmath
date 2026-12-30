@@ -15,16 +15,18 @@
   (let ((x (max -1 (min 1 (half s.x)))) (y (max -1 (min 1 (half s.y)))))
     (if (and (= x 0) (= y 0)) [0 0.5] [x y])))
 
-; Where the name of v is, in pixels from its tip: further out along v.
+; Where the name of v is, in pixels from its tip: to the left of the arrow, as seen from the origin.
 (real v-length (sqrt (max 0 (+ (* v.x v.x) (* v.y v.y)))))
-(real name-x (or? (/ (* 24 v.x) v-length) 0))
-(real name-y (or? (/ (* 24 v.y) v-length) 24))
+(real name-x (or? (/ (* -23 v.y) v-length) 0))
+(real name-y (or? (/ (* 23 v.x) v-length) 24))
 
 (bool one-line (= (cross u v) 0))
-; On one line the two legs would cover each other, so each is drawn a little to its side of the line.
-(point aside (if one-line [-0.022 0.044] [0 0]))
 (point turn (* a u))
 (point end (+ turn (* b v)))
+; When the second leg goes back over the first one, it starts a little to the side, so that both are
+; seen. It always ends at the end of the walk.
+(bool back (and one-line (< (* a b (+ (* u.x v.x) (* u.y v.y))) 0)))
+(point second-start (if back (+ turn [0.036 -0.072]) turn))
 (bool stays (and (= a 0) (= b 0)))
 (bool home (and (not stays) (< (abs end.x) 0.001) (< (abs end.y) 0.001)))
 
@@ -37,15 +39,17 @@
     (line_ (to v) (stroke teal)))
   ; The walk: a leg along u, then one along v.
   (group walk (defaults (stroke-width 4.5) (line-cap 'round') (pointer-events false))
-    (line_ (from aside) (to (+ turn aside)) (stroke indigo))
-    (line_ (from (- turn aside)) (to (- end aside)) (stroke teal)))
+    (line_ (to turn) (stroke indigo))
+    (polyline_ (points {turn second-start end}) (stroke teal) (fill none) (line-join 'round')))
   (group names (defaults (face variable) (halign 'middle') (valign 'middle') (pointer-events false))
-    (group u-name (shift u) (fixed-size true) (text_ 'u' (pos [12 -13]) (fill indigo)))
-    (group v-name (shift v) (fixed-size true) (text_ 'v' (pos [name-x name-y]) (fill teal))))
-  (group origin (fixed-size true) (circle_ (r 4) (fill ink) (pointer-events false)))
+    (group u-name (shift u) (fixed-size true)
+      (circle_ (pos [12 -13]) (r 9) (fill paper)) (text_ 'u' (pos [12 -13]) (fill indigo)))
+    (group v-name (shift v) (fixed-size true)
+      (circle_ (pos [name-x name-y]) (r 9) (fill paper)) (text_ 'v' (pos [name-x name-y]) (fill teal))))
   ; Where the walk ends.
   (group end-mark (shift end) (fixed-size true)
-    (circle_ (r (if home 11 7)) (fill none) (stroke terracotta) (stroke-width 2.5) (pointer-events false)))
+    (circle_ (r (if home 11 7)) (fill paper) (stroke terracotta) (stroke-width 2.5) (pointer-events false)))
+  (group origin (fixed-size true) (circle_ (r 4) (fill ink) (pointer-events false)))
   (group v-grip (shift v) (fixed-size true)
     (circle_ (r 11) (fill teal) (stroke paper) (stroke-width 2))
     (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false))))
