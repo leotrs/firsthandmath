@@ -1,0 +1,60 @@
+; Two walks to one point p, the first along u and v, the second along w and u. The first one followed by
+; the second one backwards leads from the origin to p and back to the origin.
+
+(import house paper ink soft terracotta teal indigo variable)
+(import eases cubic-in-out)
+(import geometry cross)
+
+(point u const@[1.2 0.2])
+(point v const@[0.35 1])
+(point w const@[-0.9 0.75])
+(point p [1.9 1.5])
+
+; p = a u + b v, and p = c w + d u.
+(real a (or? (/ (cross p v) (cross u v)) 0))
+(real b (or? (/ (cross u p) (cross u v)) 0))
+(real c (or? (/ (cross p u) (cross w u)) 0))
+(real d (or? (/ (cross w p) (cross w u)) 0))
+(point first-turn (* a u))
+(point second-turn (* c w))
+
+(scene plane
+  (group axes (defaults (stroke soft) (stroke-width 1) (stroke-opacity 0.5) (pointer-events false))
+    (line_ (from [-3.6 0]) (to [3.6 0]))
+    (line_ (from [0 -0.9]) (to [0 2.9])))
+  (group walks (defaults (stroke-width 3.5) (line-cap 'round') (pointer-events false))
+    (line_ (to first-turn) (stroke indigo))
+    (line_ (from first-turn) (to p) (stroke indigo))
+    (line_ (to second-turn) (stroke teal) (dash {8 7}))
+    (line_ (from second-turn) (to p) (stroke teal) (dash {8 7})))
+  (group vectors (defaults (stroke ink) (stroke-width 1.5) (head-end 'dart') (pointer-events false))
+    (line_ (to u))
+    (line_ (to v))
+    (line_ (to w)))
+  (group names (defaults (face variable) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
+    (group u-name (shift u) (fixed-size true) (text_ 'u' (pos [2 -17])))
+    (group v-name (shift v) (fixed-size true) (text_ 'v' (pos [15 6])))
+    (group w-name (shift w) (fixed-size true) (text_ 'w' (pos [-14 -12])))
+    (group p-name (shift p) (fixed-size true) (text_ 'p' (pos [22 10]) (fill terracotta))))
+  (group origin (fixed-size true) (circle_ (r 4) (fill ink) (pointer-events false)))
+  (group p-grip (shift p) (fixed-size true)
+    (circle_ (r 11) (fill terracotta) (stroke paper) (stroke-width 2))
+    (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false))))
+
+(canvas figure (x -3.6) (y -0.9) (width 7.2) (height 3.8)
+    doc@'Three vectors in the plane, a point p, and two walks from the origin to p.'
+  plane
+  (on-drag p-grip (as s) (move p (to [(max -1.2 (min 3 s.x)) (max 0.3 (min 2.5 s.y))])) doc@'Moves p.')
+  (on-view (in-order (wait 0.6)
+             (move p (to [1.3 1.9]) (duration 0.8) (ease cubic-in-out))
+             (move p (to [1.9 1.5]) (duration 0.8) (ease cubic-in-out)))
+    doc@'Moves p and back once, to show that it moves.'))
+
+(formula first-walk $'p = \term{ta}{}\,u + \term{tb}{}\,v'
+  (term ta f'{a:.2f}' (fill indigo))
+  (term tb (if (< b 0) f'({b:.2f})' f'{b:.2f}') (fill indigo)))
+(display first-display first-walk)
+(formula second-walk $'p = \term{tc}{}\,w + \term{td}{}\,u'
+  (term tc f'{c:.2f}' (fill teal))
+  (term td (if (< d 0) f'({d:.2f})' f'{d:.2f}') (fill teal)))
+(display second-display second-walk)

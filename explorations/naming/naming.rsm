@@ -1,0 +1,119 @@
+# Mathematics has a naming problem {
+  :label: naming
+  :eyebrow: Opinion · 5 minute read
+}
+
+:config: {
+  :citation-style: author-parens-year
+  :override-date: 2026-12-30
+}
+::
+
+It is often said that one of the hardest problems in computer science is :aside:two-hard-things,naming things::. Mathematics has the same problem, though it is discussed much less. A name is usually chosen once, in the setting in which an idea first appears, and it is then kept in every other setting to which the idea is carried. A good name describes the idea, so that a reader who forgets the definition can recover it from the name. A bad one has to be learned in addition to the idea. An example of a bad name is *linear independence*.
+
+:aside: {:label: two-hard-things} The remark is attributed to Phil Karlton: "There are only two hard things in Computer Science: cache invalidation and naming things." See :cite:fowler::. ::
+
+The definition itself is short. Vectors $v_1, \ldots, v_k$ are linearly independent if the equation $a_1 v_1 + \cdots + a_k v_k = 0$ holds only when all the coefficients $a_1, \ldots, a_k$ are 0. Otherwise, they are linearly dependent.
+
+## Equations {
+  :label: equations
+  :nonum:
+}
+
+The name comes from systems of linear equations, and there it is a good one. Consider the system
+
+$$ {:nonum:}
+\begin{aligned}
+x + y &= 2, \\
+x - y &= 0, \\
+2x &= 2.
+\end{aligned}
+$$
+
+The third equation is the sum of the first two, so it depends on them: every solution of the first two is also a solution of the third, which could be left out. The first two, however, do not follow from each other, and neither of them can be left out. To call them independent is to describe them.
+
+## Arrows {
+  :label: arrows
+  :nonum:
+}
+
+Now consider vectors as arrows in the plane, all of which start at the origin. The definition remains the same, but the name no longer describes anything in the picture. Two arrows that do not lie on one line are called independent, although nothing about an arrow suggests what it could depend on.
+
+The opposite name is worse, since it is misleading. In :ref:fig-three::, the arrows $u$ and $v$ lie on one line, and $w$ does not. The three vectors are linearly dependent, and they remain so wherever $w$ is, even though $w$ depends on neither $u$ nor $v$. The equation under the figure is a reason for this, and in it the coefficient of $w$ is 0. It is true that the definition is about the three vectors together and not about each of them, but this cannot be learned from the name.
+
+:figure: {
+  :label: fig-three
+  :path: figs/three.html
+  :static: figs/three-static.png
+  :dark: figs/three-static-dark.png
+  :alt: Three arrows from the origin. The arrows $u$ and $v$ lie on one line, and $w$ does not.
+}
+
+  :caption: Three linearly dependent vectors, of which $w$ depends on neither of the others.
+
+::
+
+## Walks from the origin {
+  :label: walks
+  :nonum:
+}
+
+The definition does have a simple meaning for arrows. A linear combination $a_1 v_1 + \cdots + a_k v_k$ is a walk that starts at the origin. It goes along $v_1$ for $a_1$ times the length of the arrow, and in the opposite direction if $a_1$ is negative. It then goes along $v_2$ in the same way, and so on. The sum is the point at which the walk ends, and the equation $a_1 v_1 + \cdots + a_k v_k = 0$ holds when the walk ends where it started. Thus, vectors are linearly independent when no walk along them leads back to the origin, except for the one that never sets out. This suggests a different name.
+
+:definition: {
+  :label: def-avoiding
+  :nonum:
+  :title: Origin avoiding
+}
+
+  A set of vectors is *origin avoiding* if the only linear combination that arrives at the origin has all coefficients equal to 0.
+
+::
+
+In :ref:fig-walk::, a walk goes along $u$ and then along $v$. When the two arrows do not lie on one line, the second part of the walk cannot undo the first one, and hence the set is origin avoiding. When they do lie on one line, it can. A reader who has never seen the definition, and who knows only that these arrows avoid the origin and those do not, may well guess it from the pictures.
+
+:figure: {
+  :label: fig-walk
+  :path: figs/walk.html
+  :static: figs/walk-static.png
+  :dark: figs/walk-static-dark.png
+  :alt: Two arrows $u$ and $v$ from the origin, and a walk that goes along $u$ and then along $v$.
+}
+
+  :caption: A walk along $u$ and then along $v$. The ring is the point at which it ends.
+
+::
+
+The name also makes it easier to see why such sets are useful. Suppose that two walks along the same vectors arrive at the same point $p$, as in :ref:fig-loop::. The first walk, followed by the second one backwards, leads from the origin to $p$ and then back to the origin. If the set is origin avoiding, then all the coefficients of this round trip are 0, so the two walks have the same coefficients. In other words, at most one walk leads to each point, and its coefficients can serve as the coordinates of that point. The vectors $u$, $v$ and $w$ in the figure are not origin avoiding, and no three vectors in the plane are.
+
+:figure: {
+  :label: fig-loop
+  :path: figs/loop.html
+  :static: figs/loop-static.png
+  :dark: figs/loop-static-dark.png
+  :alt: Three arrows $u$, $v$ and $w$ from the origin, and two different walks from the origin to a point $p$.
+}
+
+  :caption: Two walks from the origin to $p$, one along $u$ and $v$, the other, dashed, along $w$ and $u$.
+
+::
+
+## Neither name is perfect {
+  :label: neither
+  :nonum:
+}
+
+The new name has a defect of its own. The walk that never sets out ends at the origin, whatever the vectors are, so that strictly speaking no set avoids it. The exception has to be stated in the definition, and nobody could guess it from the name. Furthermore, the new name is of no use for equations, for which the old one remains the better choice.
+
+This need not be a problem. One definition can have two names, each of them for the setting in which it describes something. What matters is the question behind them, which can be asked of any name in mathematics: what would someone who has not yet seen the definition learn from it?
+
+:references:
+
+@misc{fowler,
+  title={Two Hard Things},
+  author={Fowler, Martin},
+  year={2009},
+  url={https://martinfowler.com/bliki/TwoHardThings.html},
+}
+
+::

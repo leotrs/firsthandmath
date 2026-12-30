@@ -1,0 +1,72 @@
+; A linear combination of two vectors as a walk from the origin: first a times u, then b times v. The
+; walk leads back to the origin, with a and b not both 0, only when u and v lie on one line.
+
+(import house paper ink soft terracotta teal indigo variable)
+(import eases cubic-in-out)
+(import geometry cross)
+
+(real a 1 (>= -1.5) (<= 1.5))
+(real b 1 (>= -1.5) (<= 1.5))
+(point u const@[1 0.5])
+; The tip of v stays on a grid with steps of 1/2, so that v can lie exactly on the line of u.
+(point v [-0.5 1])
+(func half ((real x)) (/ (round (* 2 x)) 2))
+(func[point] placed ((point s))
+  (let ((x (max -1 (min 1 (half s.x)))) (y (max -1 (min 1 (half s.y)))))
+    (if (and (= x 0) (= y 0)) [0 0.5] [x y])))
+
+; Where the name of v is, in pixels from its tip: further out along v.
+(real v-length (sqrt (+ (* v.x v.x) (* v.y v.y))))
+(real name-x (or? (/ (* 24 v.x) v-length) 0))
+(real name-y (or? (/ (* 24 v.y) v-length) 24))
+
+(bool one-line (= (cross u v) 0))
+; On one line the two legs would cover each other, so each is drawn a little to its side of the line.
+(point aside (if one-line [-0.022 0.044] [0 0]))
+(point turn (* a u))
+(point end (+ turn (* b v)))
+(bool stays (and (= a 0) (= b 0)))
+(bool home (and (not stays) (< (abs end.x) 0.001) (< (abs end.y) 0.001)))
+
+(scene plane
+  (group grid (defaults (stroke soft) (stroke-width 1) (stroke-opacity 0.22) (pointer-events false))
+    (foreach i 13 (line_ (from [(- (/ i 2) 3) -2.4]) (to [(- (/ i 2) 3) 2.4])))
+    (foreach j 9 (line_ (from [-3.3 (- (/ j 2) 2)]) (to [3.3 (- (/ j 2) 2)]))))
+  (group vectors (defaults (stroke-width 1.5) (head-end 'dart') (stroke-opacity 0.6) (pointer-events false))
+    (line_ (to u) (stroke indigo))
+    (line_ (to v) (stroke teal)))
+  ; The walk: a leg along u, then one along v.
+  (group walk (defaults (stroke-width 4.5) (line-cap 'round') (pointer-events false))
+    (line_ (from aside) (to (+ turn aside)) (stroke indigo))
+    (line_ (from (- turn aside)) (to (- end aside)) (stroke teal)))
+  (group names (defaults (face variable) (halign 'middle') (valign 'middle') (pointer-events false))
+    (group u-name (shift u) (fixed-size true) (text_ 'u' (pos [12 -13]) (fill indigo)))
+    (group v-name (shift v) (fixed-size true) (text_ 'v' (pos [name-x name-y]) (fill teal))))
+  (group origin (fixed-size true) (circle_ (r 4) (fill ink) (pointer-events false)))
+  ; Where the walk ends.
+  (group end-mark (shift end) (fixed-size true)
+    (circle_ (r (if home 11 7)) (fill none) (stroke terracotta) (stroke-width 2.5) (pointer-events false)))
+  (group v-grip (shift v) (fixed-size true)
+    (circle_ (r 11) (fill teal) (stroke paper) (stroke-width 2))
+    (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false))))
+
+(canvas figure (x -3.3) (y -2.4) (width 6.6) (height 4.8)
+    doc@'Two vectors u and v, and a walk from the origin along the first and then along the second.'
+  plane
+  (on-drag v-grip (as s) (move v (to (placed s))) doc@'Moves the tip of v.')
+  (on-view (in-order (wait 0.6)
+             (move b (to 0.4) (duration 0.8) (ease cubic-in-out))
+             (move b (to 1) (duration 0.8) (ease cubic-in-out)))
+    doc@'Shortens the second leg of the walk and back once, to show that it changes.'))
+
+(slider a-slider a (from -1.5) (to 1.5) (step 0.5) (label $'a') doc@'Sets how far the walk goes along u.')
+(slider b-slider b (from -1.5) (to 1.5) (step 0.5) (label $'b') doc@'Sets how far the walk goes along v.')
+
+(formula combination
+    $'\term{ta}{}\,\term{fu}{u} + \term{tb}{}\,\term{fv}{v} = \term{te}{}'
+  (term ta f'{a:.1f}')
+  (term tb (if (< b 0) f'({b:.1f})' f'{b:.1f}'))
+  (term te (if home '0' (if stays '0' f'({end.x:.2f},\\ {end.y:.2f})')) (fill terracotta))
+  (term fu (fill indigo))
+  (term fv (fill teal)))
+(display combination-display combination)

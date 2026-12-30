@@ -46,9 +46,9 @@ build name:
     done
     # RSM writes the page, its assets and its own copy of static/ into the build folder. Only the
     # page's assets go to the site; static/ is served once, at /rsm-static/ (just site).
-    # A morsel is too short for RSM's sidebar (BRAND.md). A digestion keeps it.
+    # A morsel or an opinion is too short for RSM's sidebar (BRAND.md). A digestion keeps it.
     bar=
-    if grep -q '^  :eyebrow: Morsel' "$dir/{{name}}.rsm"; then bar=--no-sidebar; fi
+    if grep -qE '^  :eyebrow: (Morsel|Opinion)' "$dir/{{name}}.rsm"; then bar=--no-sidebar; fi
     (cd "$stage" && uv run --project {{rsm}} rsm build {{name}}.rsm $bar --css ../../theme/page.css -o out/index.html)
     mkdir -p "_site/{{name}}/assets"
     cp -R "$stage"/out/assets/. "_site/{{name}}/assets/"

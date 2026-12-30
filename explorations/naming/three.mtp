@@ -1,0 +1,45 @@
+; Three vectors, drawn as arrows from the origin: u and v on one line, and w anywhere. The set is
+; linearly dependent wherever w is, and the combination that shows it leaves w out.
+
+(import house paper ink soft terracotta teal indigo variable)
+(import eases cubic-in-out)
+
+(point u const@[1.3 0.55])
+; v is u, turned around and 1.5 times as long.
+(point v const@(* u -1.5))
+(point w [0.9 -1.35])
+(real w-side (if (> w.x 0) 1 -1))
+
+(scene plane
+  (group axes (defaults (stroke soft) (stroke-width 1) (stroke-opacity 0.5) (pointer-events false))
+    (line_ (from [-3.4 0]) (to [3.4 0]))
+    (line_ (from [0 -1.9]) (to [0 1.9]))
+    (line_ (from (* u -4)) (to (* u 4)) (dash {1 5}) (stroke-opacity 1)))
+  (group arrows (defaults (stroke-width 2.5) (head-end 'dart') (pointer-events false))
+    (line_ (to u) (stroke indigo))
+    (line_ (to v) (stroke teal))
+    (line_ (to w) (stroke terracotta)))
+  (group names (defaults (face variable) (halign 'middle') (valign 'middle') (pointer-events false))
+    (group u-name (shift u) (fixed-size true) (text_ 'u' (pos [4 18]) (fill indigo)))
+    (group v-name (shift v) (fixed-size true) (text_ 'v' (pos [-4 -18]) (fill teal)))
+    (group w-name (shift w) (fixed-size true) (text_ 'w' (pos [(* 24 w-side) 3]) (fill terracotta))))
+  (group origin (fixed-size true) (circle_ (r 3.5) (fill ink) (pointer-events false)))
+  ; The tip of w, which can be anywhere; the page draws a hand in the empty circle of radius 10.5.
+  (group w-grip (shift w) (fixed-size true)
+    (circle_ (r 11) (fill terracotta) (stroke paper) (stroke-width 2))
+    (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false))))
+
+(canvas figure (x -3.4) (y -1.9) (width 6.8) (height 3.8)
+    doc@'Three arrows from the origin: u and v lie on one line, and w does not.'
+  plane
+  (on-drag w-grip (as s) (move w (to [(max -3 (min 3 s.x)) (max -1.55 (min 1.55 s.y))])) doc@'Moves w.')
+  (on-view (in-order (wait 0.6)
+             (move w (to [1.7 -1.0]) (duration 0.8) (ease cubic-in-out))
+             (move w (to [0.9 -1.35]) (duration 0.8) (ease cubic-in-out)))
+    doc@'Moves w and back once, to show that it moves.'))
+
+(formula relation $'1.5\,\term{fu}{u} + 1\,\term{fv}{v} + 0\,\term{fw}{w} = 0'
+  (term fu (fill indigo))
+  (term fv (fill teal))
+  (term fw (fill terracotta)))
+(display relation-display relation)
