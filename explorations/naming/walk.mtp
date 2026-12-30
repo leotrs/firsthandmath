@@ -16,7 +16,7 @@
     (if (and (= x 0) (= y 0)) [0 0.5] [x y])))
 
 ; Where the name of v is, in pixels from its tip: further out along v.
-(real v-length (sqrt (+ (* v.x v.x) (* v.y v.y))))
+(real v-length (sqrt (max 0 (+ (* v.x v.x) (* v.y v.y)))))
 (real name-x (or? (/ (* 24 v.x) v-length) 0))
 (real name-y (or? (/ (* 24 v.y) v-length) 24))
 
