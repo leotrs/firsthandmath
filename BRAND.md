@@ -30,7 +30,8 @@ page: a mathematician writing for a curious reader, in full, connected sentences
   clauses introduced by "that". Write "the circle shown in the figure has radius 1", or, shorter,
   "the circle in the figure has radius 1".
 - **No first person,** neither "I" nor "we", and the reader is not addressed or given
-  instructions ("drag p", "now turn on").
+  instructions ("drag p", "now turn on"). Opinions are the exception (the author, 2026-12-30): there the
+  author may write "I" and address the reader.
 - **Nothing that is not a person acts as one.** A figure, a readout, a proof or a page does not
   say, show, want, cost or know anything. Write "the product shown under the figure", not "the
   readout says".
