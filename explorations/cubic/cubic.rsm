@@ -71,16 +71,6 @@ In particular, the ratio of two areas is the same before and after any affine ma
 
 The three medians of an equilateral triangle lie on its axes of symmetry, and they meet at its center. They divide the triangle into six smaller ones, and every one of these is sent to every other by a rotation or a reflection, so that the six triangles have the same area.
 
-:remark: {
-  :blockname: What a median is
-  :nonum:
-  :collapsed:
-}
-
-  A median of a triangle is the segment from a vertex to the midpoint of the opposite side. Every triangle has three medians, one from each vertex. A median divides the triangle into two triangles of equal area, since their sides on the divided side have the same length and their heights over it are the same.
-
-::
-
 A triangle whose sides have different lengths, such as $UVW$ in :ref:fig-medians::, has no such symmetries. Nevertheless, its three medians also meet in one point, and the six triangles between them also have the same area, though they no longer have the same shape.
 
 :figure: {
@@ -106,19 +96,11 @@ Other results of plane geometry can also be deduced from their most symmetric ca
   :nonum:
 }
 
-:paragraph: {:label: cubic-setup} The same idea can be applied to the graphs of functions. Let $f$ be a cubic polynomial, and let $P$ be a point on its graph other than the inflection point. The tangent at $P$ meets the graph again at :aside:one-other,exactly one other point:: $Q$, and the tangent at $Q$ meets the graph again at a point $R$. Write $A$ for the region enclosed by the graph and the line $PQ$, and $B$ for the region enclosed by the graph and the line $QR$. See :ref:fig-cubic::.
+:paragraph: {:label: cubic-setup} The same idea can be applied to the graphs of functions. Let $f$ be a cubic polynomial, and let $P$ be a point on its graph other than the :aside:inflection,inflection point::. The tangent at $P$ meets the graph again at :aside:one-other,exactly one other point:: $Q$, and the tangent at $Q$ meets the graph again at a point $R$. Write $A$ for the region enclosed by the graph and the line $PQ$, and $B$ for the region enclosed by the graph and the line $QR$. See :ref:fig-cubic::.
+
+:aside: {:label: inflection} An inflection point is a point where a graph changes the side to which it bends, and the graph of a cubic polynomial has exactly one. ::
 
 :aside: {:label: one-other} The difference between $f$ and its tangent at $P$ is a cubic polynomial with a double root at $P$, so it has exactly one other root. That root is again $P$ only when $P$ is the inflection point. ::
-
-:remark: {
-  :blockname: What an inflection point is
-  :nonum:
-  :collapsed:
-}
-
-  An inflection point of a graph is a point where the graph changes the side to which it bends, that is, where the second derivative changes its sign. For the cubic polynomial $f(x) = ax^3 + bx^2 + cx + d$, the second derivative is $6ax + 2b$. It changes its sign only at $x = -b/(3a)$, so the graph has exactly one inflection point.
-
-::
 
 :figure: {
   :label: fig-cubic
@@ -232,6 +214,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
   year={2012},
   publisher={Cambridge University Press},
   edition={2nd},
+  doi={10.1017/CBO9781139003001},
 }
 
 @book{coxeter,
@@ -240,6 +223,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
   year={1969},
   publisher={Wiley},
   edition={2nd},
+  url={https://archive.org/details/introductiontoge0000coxe},
 }
 
 @book{honsberger,
@@ -247,6 +231,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
   author={Honsberger, Ross},
   year={1991},
   publisher={Mathematical Association of America},
+  doi={10.1090/dol/010},
 }
 
 @webpage{ballew,
