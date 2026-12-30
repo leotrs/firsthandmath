@@ -9,7 +9,13 @@
 }
 ::
 
-An affine map of the plane is a linear map followed by a translation, that is, a map of the form $T(x) = Mx + t$, where $M$ is an invertible $2 \times 2$ matrix and $t$ is a point. Rotations, reflections and scalings are affine maps, and so are the maps that stretch the plane by different factors in two directions, and those that slant it. An affine map is :aside:three-points,determined by the images:: of any three points that do not lie on one line, and these images can be any other three such points. In :ref:fig-affine::, the map is given by the images $U'$, $V'$ and $W'$ of the vertices of an equilateral triangle.
+An affine map of the plane is a linear map followed by a translation, that is, a map of the form $T(x) = Mx + t$, where $M$ is an invertible $2 \times 2$ matrix and $t$ is a point. Rotations, reflections and scalings are affine maps, and so are the maps that stretch the plane by different factors in two directions, and those that slant it.
+
+Three points and their images are enough to describe an affine map. More precisely, let $U$, $V$ and $W$ be three points that do not lie on one line, that is, the vertices of a triangle. Then an affine map is :aside:three-points,determined by the images:: $U'$, $V'$ and $W'$, and these can be the vertices of any other triangle. We may therefore think of an affine map as a triangle together with its image.
+
+:aside: {:label: three-points} The vectors $V - U$ and $W - U$ are linearly independent, so their images determine the matrix $M$. The image of $U$ then determines $t$. ::
+
+In general, an affine map preserves neither lengths nor angles, and so the image of a circle is an ellipse. However, lines are mapped to lines, midpoints to midpoints, and a line tangent to a curve is mapped to a line tangent to the image of that curve. Areas are not preserved either, though they change in the simplest possible way, namely, they are all multiplied by the same number. In :ref:fig-affine::, the map is given by a triangle and its image. The medians of the triangle and its inscribed circle are mapped too, so that the areas of two different shapes can be compared.
 
 :figure: {
   :label: fig-affine
@@ -17,13 +23,9 @@ An affine map of the plane is a linear map followed by a translation, that is, a
   :alt: An equilateral triangle with its medians and its inscribed circle, and their images under an affine map.
 }
 
-  :caption: An equilateral triangle $UVW$ with its medians and its inscribed circle, and their images under an affine map, dashed. The image of the circle is an ellipse.
+  :caption: An equilateral triangle $UVW$ with its medians and its inscribed circle, and their images under an affine map, dashed.
 
 ::
-
-:aside: {:label: three-points} A linear map of the plane is determined by the images of two independent vectors. The differences $V - U$ and $W - U$ are two such vectors, and the image of $U$ then fixes the translation. ::
-
-In general, an affine map preserves neither lengths nor angles, and this is why the image of the circle in :ref:fig-affine:: is an ellipse. However, lines are mapped to lines, and a line tangent to a curve is mapped to a line tangent to the image of that curve. The ellipse is therefore tangent to the three sides of $U'V'W'$. Areas are not preserved either, though they change in the simplest possible way, namely, they are all multiplied by the same number.
 
 :theorem: {
   :label: thm-area
@@ -41,20 +43,24 @@ In general, an affine map preserves neither lengths nor angles, and this is why 
 
     :pf: The sides of the image are the vectors $\varepsilon M e_1$ and $\varepsilon M e_2$, where $e_1$ and $e_2$ are the unit vectors along the axes. The area of the parallelogram that they span is $|\det(\varepsilon M)| = \varepsilon^2 |\det M|$. :: ::
 
+  :step: {:label: stp-grid} :claim: Cover the plane with a grid of such squares. As $\varepsilon$ tends to 0, the total area of the squares contained in the region tends to the area of the region, and the total area of their images tends to the area of the image ::.
+
+    :pf: The part of the region outside these squares is covered by the squares that meet its boundary, whose total area tends to 0. By :ref:stp-square::, the total area of the images of those squares tends to 0 as well. :: ::
+
   :step: :qed:
 
-    :pf: Cover the plane with a grid of such squares. The squares contained in the region have a total area as close as desired to the area of the region, once $\varepsilon$ is small enough, and the same holds for their images and the image of the region. By :ref:stp-square::, the two totals differ by the factor $|\det M|$. :: ::
+    :pf: :ref:stp-square:: applies to each of the squares in :ref:stp-grid::, for every $\varepsilon$. :: ::
 
 ::
 
-In particular, the ratio of two areas is the same before and after any affine map. In :ref:fig-affine::, the triangle and the circle are always multiplied by the same number, although neither the shape nor the size of their images is fixed.
+In particular, the ratio of two areas is the same before and after any affine map.
 
 ## Proving a statement for one member of a family {
   :label: family
   :nonum:
 }
 
-Consider a statement that involves only lines, tangents and ratios of areas. If it is true for one figure, it is true for every image of that figure under an affine map. For example, the three medians of an equilateral triangle meet in one point, by symmetry, and they divide the triangle into six smaller ones of equal area. Every triangle is the image of an equilateral triangle under some affine map, and affine maps send midpoints to midpoints. Therefore the medians of every triangle meet in one point and divide it into six triangles of equal area, even though a general triangle has no symmetry at all.
+Consider a statement that involves only lines, tangents and ratios of areas. If it is true for one figure, it is true for every image of that figure under an affine map. For example, the three medians of the equilateral triangle in :ref:fig-affine:: meet in one point, by symmetry, and they divide the triangle into six smaller ones of equal area. Every triangle is the image of an equilateral triangle under some affine map, and affine maps send midpoints to midpoints. Therefore the medians of every triangle meet in one point and divide it into six triangles of equal area, even though a general triangle has no symmetry at all.
 
 Many results of plane geometry can be proved in this way, by choosing the most convenient member of a family of figures. Several examples can be found in chapter 2 of :cite:brannan:: and in chapter 13 of :cite:coxeter::.
 
@@ -135,9 +141,13 @@ Many results of plane geometry can be proved in this way, by choosing the most c
 
           :pf: By :ref:stp-taylor::, the image of the point $(s, s^3)$ is $(h + s,\, f(h + s))$. The determinant of $T$ is $a$, which is not zero. :: ::
 
-        :step: :qed:
+        :step: {:label: stp-regions} :claim: The map $T$ sends the regions $A$ and $B$ of a point on the graph of $x^3$ to the regions $A$ and $B$ of its image on the graph of $f$ ::.
 
-          :pf: By :ref:stp-image::, the figure for $f$ is the image of a figure for $x^3$ under $T$. Tangents are mapped to tangents, and both areas are multiplied by $|a|$, by :ref:thm-area, the theorem on areas::. :: ::
+          :pf: By :ref:stp-image::, and since tangents are mapped to tangents. The inflection point of $x^3$ is mapped to the inflection point of $f$, so every other point on the graph of $f$ is the image of a point with $s \neq 0$. :: ::
+
+        :step: :claim: The area of $B$ divided by the area of $A$ is the same for $f$ and for $x^3$ ::.
+
+          :pf: By :ref:thm-area, the theorem on areas::, applied to the regions in :ref:stp-regions::. :: ::
 
       :: ::
 
@@ -149,9 +159,9 @@ Many results of plane geometry can be proved in this way, by choosing the most c
 
       :pf: Since $(-2x)^3 = -8x^3$, the map $S$ sends :aside:onto-itself,the graph of $x^3$ to itself::. By :ref:stp-points::, it sends $P$ to $Q$ and $Q$ to $R$. Hence it sends the tangent at $P$ to the tangent at $Q$, and the region that the first encloses to the region that the second encloses. :: ::
 
-    :step: :qed:
+    :step: :claim: The map $S$ multiplies every area by 16 ::.
 
-      :pf: The determinant of $S$ is $(-2)(-8) = 16$, and so the area of $B$ is 16 times the area of $A$, by :ref:thm-area, the theorem on areas::. :: ::
+      :pf: By :ref:thm-area, the theorem on areas::, since the determinant of $S$ is $(-2)(-8) = 16$. :: ::
 
   ::
 
