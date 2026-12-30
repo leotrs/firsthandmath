@@ -17,6 +17,7 @@ Fix a circle of radius 1 with center :html:{:alt: $O$} <mtp-display model="inv" 
   :path: figs/inversion.html
   :static: figs/inversion-static.png
   :dark: figs/inversion-static-dark.png
+  :alt: A circle with center O, a point P inside it, and the inverse Q of P outside it, on the ray from O through P.
 }
 
   :caption: Inversion in the circle of radius 1 with center :html:{:alt: $O$} <mtp-display model="inv" name="o-inline"></mtp-display> ::. The point :html:{:alt: $Q$} <mtp-display model="inv" name="q-inline"></mtp-display> :: lies on the ray from
@@ -49,6 +50,7 @@ An unbounded image is not necessarily a line, however, so this claim requires pr
   :path: figs/through-line.html
   :static: figs/through-line-static.png
   :dark: figs/through-line-static-dark.png
+  :alt: A circle C through O with diameter OA, and its image C' under inversion, a dashed straight line through A' perpendicular to the line OA.
 }
 
   :caption: A circle :html:{:alt: $C$} <mtp-display model="line" name="c-inline"></mtp-display> :: through :html:{:alt: $O$} <mtp-display model="line" name="o-inline"></mtp-display> ::, with :html:{:alt: $A$} <mtp-display model="line" name="a-inline"></mtp-display> :: the point opposite :html:{:alt: $O$} <mtp-display model="line" name="o-inline"></mtp-display> :: and :html:{:alt: $A'$} <mtp-display model="line" name="ainv-inline"></mtp-display> :: the inverse of :html:{:alt: $A$} <mtp-display model="line" name="a-inline"></mtp-display> ::.
@@ -126,6 +128,7 @@ Inversion is a useful tool in classical geometry. An inversion centered at the p
   :path: figs/tangent.html
   :static: figs/tangent-static.png
   :dark: figs/tangent-static-dark.png
+  :alt: Two circles D1 and D2 tangent at T, a circle C tangent to both, and their images under inversion centered at T: two parallel dashed lines, and a dashed circle C' that touches both lines.
 }
 
   :caption: Inversion centered at :html:{:alt: $T$} <mtp-display model="tangent" name="t-inline"></mtp-display> ::, the point where the circles :html:{:alt: $D_1$} <mtp-display model="tangent" name="d1-inline"></mtp-display> :: and :html:{:alt: $D_2$} <mtp-display model="tangent" name="d2-inline"></mtp-display> :: are tangent. Their
@@ -142,6 +145,7 @@ Inversion also :aside:liouville,preserves angles::. Two curves crossing at a giv
   :path: figs/angles.html
   :static: figs/angles-static.png
   :dark: figs/angles-static-dark.png
+  :alt: A square grid inside a circle with center O, and its image under inversion outside the circle, a dashed grid of circular arcs that also cross at right angles.
 }
 
   :caption: A square grid near the circle and its image under inversion, dashed. The lines of the
@@ -169,6 +173,7 @@ See :ref:fig-pappus::.
   :path: figs/pappus.html
   :static: figs/pappus-static.png
   :dark: figs/pappus-static-dark.png
+  :alt: Two circles tangent at T, one inside the other, and between them a chain of circles, each tangent to both and to the next one.
 }
 
   :caption: A chain of circles between two circles tangent at :html:{:alt: $T$} <mtp-display model="pappus" name="t-inline"></mtp-display> ::.
@@ -195,6 +200,7 @@ See :ref:fig-pappus::.
   :path: figs/pappus-hints.html
   :static: figs/pappus-hints-static.png
   :dark: figs/pappus-hints-static-dark.png
+  :alt: The same chain of circles, with questions that lead through its image under inversion to the reason for the ratio.
 }
 ::
 
