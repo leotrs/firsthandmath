@@ -52,7 +52,12 @@ const follow = (now) => {
     const box = disk.getBoundingClientRect();
     const frame = document.querySelector(".frame").getBoundingClientRect();
     const scale = frame.width / 405;
-    past.push({ t: now, x: (box.left + box.width / 2 - frame.left) / scale, y: (box.top + box.height / 2 - frame.top) / scale });
+    const x = (box.left + box.width / 2 - frame.left) / scale;
+    const y = (box.top + box.height / 2 - frame.top) / scale;
+    // A step that starts early ends the drag at once, and the point jumps: no trail across the jump.
+    const before = past.at(-1);
+    if (before && Math.hypot(x - before.x, y - before.y) > 30) past = [];
+    past.push({ t: now, x, y });
     trail.firstChild.style.stroke = getComputedStyle(disk).fill;
   }
   trail.firstChild.setAttribute("points", past.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" "));
