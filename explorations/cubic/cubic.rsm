@@ -146,7 +146,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
   :collapsed:
 }
 
-  The area of $B$ is 16 times the area of $A$, for every cubic and for every point $P$. This can be verified with two integrals, which give $\frac{27}{4}u^4$ and $\frac{27}{4}(2u)^4$ for the graph of $x^3$ and the point $P = (u, u^3)$. However, the integrals confirm the number without giving a reason for it. The reason is that $B$ is an enlarged copy of $A$, turned by half a turn and stretched by 2 horizontally and by 8 vertically, and $2 \cdot 8 = 16$.
+  The area of $B$ is 16 times the area of $A$, for every cubic and for every point $P$. This can be verified with two integrals, which give $\frac{27}{4}u^4$ and $\frac{27}{4}(2u)^4$ for the graph of $x^3$ and the point $P = (u, u^3)$. However, the integrals confirm the number without giving a reason for it. The reason is that some affine map sends $A$ onto $B$. For the graph of $x^3$, it is a half turn about the inflection point, which does not change areas, followed by a stretch by 2 horizontally and by 8 vertically, which multiplies them by $2 \cdot 8 = 16$.
 
   :theorem: {
     :label: thm-sixteen

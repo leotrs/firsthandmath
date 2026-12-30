@@ -1,10 +1,11 @@
 ; The hints for the problem of the two regions A and B, in one figure that a stepper moves through.
 ;
 ; Step 1: the cubic of the problem is mapped to the graph of y = x^3 by an affine map.
-; Step 2: a copy of A makes half a turn about the inflection point I, and is stretched by 2
-; horizontally. How far it is stretched vertically is up to the reader, who drags its corner.
-; Step 3: with the factor 8 the copy of the graph is the graph again, and the copy of A is B.
-; Step 4: the affine map is undone, and the copy still covers B. Now P can be moved.
+; Step 2: a copy of A makes half a turn about the inflection point I. Its area stays the same.
+; Step 3: the copy is stretched by 2 horizontally, and is then as wide as B. How far it is stretched
+; vertically is up to the reader, who drags its corner.
+; Step 4: with the factor 8 the copy of the graph is the graph again, and the copy of A is B.
+; Step 5: the affine map is undone, and the copy still covers B. Now P can be moved.
 ;
 ; Every point is first given as [s v] for the graph v = s^3, whose inflection point is [0 0], and
 ; then placed in the picture. P is at s = u, so Q is at -2u and R at 4u.
@@ -13,7 +14,7 @@
 (import eases cubic-in-out)
 
 ; Which question is the last one asked. Each step changes it first.
-(int stage 1 (>= 1) (<= 5))
+(int stage 1 (>= 1) (<= 6))
 ; 1 for the cubic of the problem and 0 for y = x^3.
 (real lam 1 (>= 0) (<= 1))
 (real u 0.55 (>= 0.35) (<= 0.6))
@@ -40,7 +41,7 @@
 ; The vertical factor goes from 1 to the one that the reader tries, and then to 8. Only the reader's
 ; drag writes tried, and only the steps write rise and lock: a stepper goes back to its start when
 ; something else changes what its steps write.
-(real tried 3 (>= 1) (<= 8.5))
+(real tried 1 (>= 1) (<= 8.5))
 (real rise 0 (>= 0) (<= 1))
 (real lock 0 (>= 0) (<= 1))
 (real upward (lerp (lerp 1 tried rise) 8 lock))
@@ -85,9 +86,9 @@
   ; The end of P, dragged once the last question is asked; before that P is a ring like Q and R. The
   ; page draws the arrows in each empty circle of radius 10.5.
   (group p-grip (shift p) (fixed-size true)
-    (circle_ (r (if (= stage 5) 11 4.5)) (fill (if (= stage 5) terracotta paper)) (stroke (if (= stage 5) paper ink)) (stroke-width 1.75))
-    (circle_ (r 10.5) (fill none) (stroke none) (opacity (if (= stage 5) 1 0)) (pointer-events false)))
-  (group corner-grip (shift corner) (fixed-size true) (defaults (opacity (if (= stage 3) 1 0)))
+    (circle_ (r (if (= stage 6) 11 4.5)) (fill (if (= stage 6) terracotta paper)) (stroke (if (= stage 6) paper ink)) (stroke-width 1.75))
+    (circle_ (r 10.5) (fill none) (stroke none) (opacity (if (= stage 6) 1 0)) (pointer-events false)))
+  (group corner-grip (shift corner) (fixed-size true) (defaults (opacity (if (= stage 4) 1 0)))
     (circle_ (r 11) (fill terracotta) (stroke paper) (stroke-width 2))
     (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false))))
 
@@ -97,25 +98,24 @@
   ; The corner moves up and down only, and it lands on R when it comes close.
   (on-drag corner-grip (as pointer)
       (move tried (to (let ((k (or? (/ (- pointer.y i.y) (* 8 tall (^ u 3))) 3))) (if (< (abs (- k 8)) 0.35) 8 (max 1 k)))))
-      (active (= stage 3))
+      (active (= stage 4))
     doc@'Sets how much the copy is stretched vertically.')
-  (on-drag p-grip (as pointer) (move u (to (- pointer.x i.x))) (active (= stage 5))
+  (on-drag p-grip (as pointer) (move u (to (- pointer.x i.x))) (active (= stage 6))
     doc@'Moves P along the graph.'))
 
 (stepper hints
     (in-order
       ; The simplest cubic.
       (in-order (jump stage 2) (move lam (to 0) (duration 1.6) (ease cubic-in-out)))
-      ; Half a turn, and then a stretch that is right horizontally and not yet vertically.
-      (in-order (jump stage 3) (move copy-a (to 1) (duration 0.3))
-        (move spin (to 180) (duration 1.6) (ease cubic-in-out))
-        (wait 0.4)
-        (move image-a (to 1) (duration 0.3))
-        (at-once (move across (to 2) (duration 1) (ease cubic-in-out)) (move rise (to 1) (duration 1) (ease cubic-in-out))))
-      ; The right stretch.
-      (in-order (jump stage 4) (move lock (to 1) (duration 1.2) (ease cubic-in-out)))
+      ; Half a turn, which changes no area.
+      (in-order (jump stage 3) (move copy-a (to 1) (duration 0.3)) (move spin (to 180) (duration 1.6) (ease cubic-in-out)))
+      ; As wide as B, and not yet as high.
+      (in-order (jump stage 4) (move image-a (to 1) (duration 0.3))
+        (at-once (move across (to 2) (duration 1.2) (ease cubic-in-out)) (move rise (to 1) (duration 1.2))))
+      ; As high as B.
+      (in-order (jump stage 5) (move lock (to 1) (duration 1.2) (ease cubic-in-out)))
       ; Back to the cubic of the problem, with the copy.
-      (in-order (jump stage 5) (move lam (to 1) (duration 1.6) (ease cubic-in-out))))
+      (in-order (jump stage 6) (move lam (to 1) (duration 1.6) (ease cubic-in-out))))
     (label 'hints')
   doc@'Each step answers the question before it and asks the next one, about the areas of A and B.')
 
