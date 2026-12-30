@@ -78,3 +78,7 @@
   (term ed f'{circle-area:.2f}' (fill teal))
   (term ek f'{factor:.2f}' (fill terracotta)))
 (display circles-display circles)
+
+(formula determinant $'|\det M| = \term{dk}{}'
+  (term dk f'{factor:.2f}' (fill terracotta)))
+(display determinant-display determinant)

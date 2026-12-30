@@ -1,6 +1,6 @@
 # Stretching a cubic onto itself {
   :label: cubic
-  :eyebrow: Morsel · 8 minute read
+  :eyebrow: Morsel · 6 minute read
 }
 
 :config: {
@@ -15,7 +15,7 @@ Three points and their images are enough to describe an affine map. More precise
 
 :aside: {:label: three-points} The vectors $V - U$ and $W - U$ are linearly independent, so their images determine the matrix $M$. The image of $U$ then determines $t$. ::
 
-In general, an affine map preserves neither lengths nor angles, and so the image of a circle is an ellipse. However, lines are mapped to lines, midpoints to midpoints, and a line tangent to a curve is mapped to a line tangent to the image of that curve. Areas are not preserved either, though they change in the simplest possible way, namely, they are all multiplied by the same number. In :ref:fig-affine::, the map is given by a triangle and its image. The inscribed circle of the triangle is mapped too, so that the areas of two different shapes can be compared.
+In general, an affine map preserves neither lengths nor angles, and so the image of a circle is an ellipse. However, lines are mapped to lines, midpoints to midpoints, and a line tangent to a curve is mapped to a line tangent to the image of that curve. Areas are not preserved either, though they change in the simplest possible way, namely, they are all multiplied by the same number, $|\det M|$. In :ref:fig-affine::, the map is given by a triangle and its image. The inscribed circle of the triangle is mapped too, so that the areas of two different shapes can be compared.
 
 :figure: {
   :label: fig-affine
@@ -29,44 +29,35 @@ In general, an affine map preserves neither lengths nor angles, and so the image
 
 ::
 
-:theorem: {
-  :label: thm-area
+:remark: {
+  :blockname: Why areas are multiplied by $|\det M|$
+  :label: areas
   :nonum:
-  :title: Affine maps and areas
+  :collapsed:
 }
 
-  :let: $T(x) = Mx + t$ be an affine map, and let $D$ be a region ::. The area of $T(D)$ is $|\det M|$ times the area of $D$.
-
-::
-
-:sketch:
-
-  Consider first a square with sides $\varepsilon e_1$ and $\varepsilon e_2$, where $e_1$ and $e_2$ are the unit vectors along the axes. Its image is the parallelogram with sides $\varepsilon M e_1$ and $\varepsilon M e_2$, as in :ref:fig-square::. Since $M e_1$ and $M e_2$ are the columns of $M$, the area of the parallelogram is $|\det(\varepsilon M)| = \varepsilon^2 |\det M|$, namely, $|\det M|$ times the area of the square.
+  Consider first a square with sides $\varepsilon e_1$ and $\varepsilon e_2$, where $e_1$ and $e_2$ are the unit vectors along the axes. Its image is the parallelogram with sides $\varepsilon M e_1$ and $\varepsilon M e_2$, which are the columns of the matrix $\varepsilon M$. The area of a parallelogram whose sides are the columns of a matrix is the absolute value of its determinant. Hence the area of the image is $|\det(\varepsilon M)| = \varepsilon^2 |\det M|$, namely, $|\det M|$ times the area of the square.
 
   :figure: {
     :label: fig-square
+    :as-paragraph:
     :path: figs/square.html
     :static: figs/square-static.png
     :dark: figs/square-static-dark.png
     :alt: A square, and its image under an affine map, a parallelogram.
   }
-
-    :caption: A square with sides $\varepsilon e_1$ and $\varepsilon e_2$, and its image under an affine map, dashed.
-
   ::
 
-  Now consider the squares of a grid that are contained in $D$. Their images are parallelograms contained in $T(D)$, as in :ref:fig-grid::, and the total area of the parallelograms is $|\det M|$ times the total area of the squares. As $\varepsilon$ tends to 0, the total area of the squares tends to the area of $D$, and the total area of the parallelograms tends to the area of $T(D)$. Therefore the area of $T(D)$ is $|\det M|$ times the area of $D$.
+  Now let $D$ be any region, and consider the squares of a grid that are contained in $D$. Their images are parallelograms contained in $T(D)$, and the total area of the parallelograms is $|\det M|$ times the total area of the squares. As $\varepsilon$ tends to 0, the total area of the squares tends to the area of $D$, and the total area of the parallelograms tends to the area of $T(D)$. Therefore the area of $T(D)$ is $|\det M|$ times the area of $D$.
 
   :figure: {
     :label: fig-grid
+    :as-paragraph:
     :path: figs/grid.html
     :static: figs/grid-static.png
     :dark: figs/grid-static-dark.png
     :alt: A region covered by the squares of a grid, and the images of the region and of the squares under an affine map.
   }
-
-    :caption: The squares of side $\varepsilon$ contained in a region $D$, and their images under an affine map $T$, contained in $T(D)$.
-
   ::
 
 ::
@@ -78,7 +69,17 @@ In particular, the ratio of two areas is the same before and after any affine ma
   :nonum:
 }
 
-A median of a triangle is the segment from a vertex to the midpoint of the opposite side. In an equilateral triangle, each median lies on an axis of symmetry of the triangle, and the three medians meet at its center. They divide the triangle into six smaller ones, and every one of these is sent to every other by a rotation or a reflection, so that the six triangles have the same area.
+The three medians of an equilateral triangle lie on its axes of symmetry, and they meet at its center. They divide the triangle into six smaller ones, and every one of these is sent to every other by a rotation or a reflection, so that the six triangles have the same area.
+
+:remark: {
+  :blockname: What a median is
+  :nonum:
+  :collapsed:
+}
+
+  A median of a triangle is the segment from a vertex to the midpoint of the opposite side. Every triangle has three medians, one from each vertex. A median divides the triangle into two triangles of equal area, since their sides on the divided side have the same length and their heights over it are the same.
+
+::
 
 A triangle whose sides have different lengths, such as $UVW$ in :ref:fig-medians::, has no such symmetries. Nevertheless, its three medians also meet in one point, and the six triangles between them also have the same area, though they no longer have the same shape.
 
@@ -105,7 +106,19 @@ Other results of plane geometry can also be deduced from their most symmetric ca
   :nonum:
 }
 
-:paragraph: {:label: cubic-setup} The same idea can be applied to the graphs of functions. Let $f$ be a cubic polynomial, and let $P$ be a point on its graph other than the inflection point. The tangent at $P$ meets the graph again at exactly one other point $Q$, and the tangent at $Q$ meets the graph again at a point $R$. Write $A$ for the region enclosed by the graph and the line $PQ$, and $B$ for the region enclosed by the graph and the line $QR$. See :ref:fig-cubic::.
+:paragraph: {:label: cubic-setup} The same idea can be applied to the graphs of functions. Let $f$ be a cubic polynomial, and let $P$ be a point on its graph other than the inflection point. The tangent at $P$ meets the graph again at :aside:one-other,exactly one other point:: $Q$, and the tangent at $Q$ meets the graph again at a point $R$. Write $A$ for the region enclosed by the graph and the line $PQ$, and $B$ for the region enclosed by the graph and the line $QR$. See :ref:fig-cubic::.
+
+:aside: {:label: one-other} The difference between $f$ and its tangent at $P$ is a cubic polynomial with a double root at $P$, so it has exactly one other root. That root is again $P$ only when $P$ is the inflection point. ::
+
+:remark: {
+  :blockname: What an inflection point is
+  :nonum:
+  :collapsed:
+}
+
+  An inflection point of a graph is a point where the graph changes the side to which it bends, that is, where the second derivative changes its sign. For the cubic polynomial $f(x) = ax^3 + bx^2 + cx + d$, the second derivative is $6ax + 2b$. It changes its sign only at $x = -b/(3a)$, so the graph has exactly one inflection point.
+
+::
 
 :figure: {
   :label: fig-cubic
@@ -187,7 +200,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
 
         :step: :claim: The area of $B$ divided by the area of $A$ is the same for $f$ and for $x^3$ ::.
 
-          :pf: By :ref:thm-area, the theorem on areas::, applied to the regions in :ref:stp-regions::. :: ::
+          :pf: By :ref:areas,the factor for areas::, applied to the regions in :ref:stp-regions::. :: ::
 
       :: ::
 
@@ -201,7 +214,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
 
     :step: :claim: The map $S$ multiplies every area by 16 ::.
 
-      :pf: By :ref:thm-area, the theorem on areas::, since the determinant of $S$ is $(-2)(-8) = 16$. :: ::
+      :pf: By :ref:areas,the factor for areas::, since the determinant of $S$ is $(-2)(-8) = 16$. :: ::
 
   ::
 
