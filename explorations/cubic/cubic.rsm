@@ -20,6 +20,8 @@ In general, an affine map preserves neither lengths nor angles, and so the image
 :figure: {
   :label: fig-affine
   :path: figs/affine.html
+  :static: figs/affine-static.png
+  :dark: figs/affine-static-dark.png
   :alt: An equilateral triangle with its medians and its inscribed circle, and their images under an affine map.
 }
 
@@ -44,6 +46,8 @@ In general, an affine map preserves neither lengths nor angles, and so the image
   :figure: {
     :label: fig-square
     :path: figs/square.html
+    :static: figs/square-static.png
+    :dark: figs/square-static-dark.png
     :alt: A square, and its image under an affine map, a parallelogram.
   }
 
@@ -56,6 +60,8 @@ In general, an affine map preserves neither lengths nor angles, and so the image
   :figure: {
     :label: fig-grid
     :path: figs/grid.html
+    :static: figs/grid-static.png
+    :dark: figs/grid-static-dark.png
     :alt: A region covered by the squares of a grid, and the images of the region and of the squares under an affine map.
   }
 
@@ -72,7 +78,7 @@ In particular, the ratio of two areas is the same before and after any affine ma
   :nonum:
 }
 
-The three medians of the equilateral triangle in :ref:fig-affine:: meet in one point, by symmetry, and they divide it into six triangles of equal area. A general triangle has no symmetry, and yet the same is true of it. Indeed, every triangle is the image of an equilateral triangle under some affine map. Since midpoints are mapped to midpoints, this map sends medians to medians, and it multiplies the areas of the six triangles by the same number.
+The three medians of the equilateral triangle in :ref:fig-affine:: meet in one point, by symmetry, and they divide the triangle into six smaller ones of equal area. In fact, the medians of every triangle meet in one point and divide it into six triangles of equal area, even when its three sides have different lengths. This follows from the equilateral case, since every triangle is the image of an equilateral triangle under some affine map. The map sends midpoints to midpoints, and thus medians to medians, and it multiplies the areas of the six triangles by the same number.
 
 Many other results of plane geometry follow in the same way from a single figure, the most symmetric one. Several examples can be found in chapter 2 of :cite:brannan:: and in chapter 13 of :cite:coxeter::.
 
@@ -86,6 +92,8 @@ Many other results of plane geometry follow in the same way from a single figure
 :figure: {
   :label: fig-cubic
   :path: figs/cubic.html
+  :static: figs/cubic-static.png
+  :dark: figs/cubic-static-dark.png
   :alt: The graph of a cubic with its tangents at $P$ and at $Q$, and the two regions $A$ and $B$ that they enclose.
 }
 
@@ -115,6 +123,8 @@ Many other results of plane geometry follow in the same way from a single figure
     :label: fig-fit
     :as-paragraph:
     :path: figs/cubic-fit.html
+    :static: figs/cubic-fit-static.png
+    :dark: figs/cubic-fit-static-dark.png
     :alt: The regions $A$ and $B$, and a copy of $A$ that is its image under an affine map that fixes $I$.
   }
   ::
