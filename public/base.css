@@ -110,6 +110,7 @@ a:not(.manuscriptwrapper a):focus-visible { outline: 2px solid var(--fm-ink); ou
 .fm-kind { font: 600 12px var(--fm-sans); letter-spacing: .08em; text-transform: uppercase; }
 .fm-morsel { color: var(--fm-plum); }
 .fm-digestion { color: var(--fm-teal); }
+.fm-opinion { color: var(--fm-ink); }
 .fm-meta { font: 400 14px var(--fm-sans); color: var(--fm-quiet); }
 
 @media (max-width: 600px) {

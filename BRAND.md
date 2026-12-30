@@ -71,6 +71,8 @@ Samples, from the author's papers:
 
 - **Digestions:** long; a recent result taken apart.
 - **Morsels:** short; one idea the author likes, and a figure to try it with.
+- **Opinions** (the author, 2026-12-30): short; a point of view of the author about mathematics, argued with
+  figures. They have no "Try your hand first".
 - Every short video is one of these figures playing; the page puts the same figure in the
   reader's hands.
 - Every exploration page carries the author and date at the top; sources and how to cite at the
