@@ -1,9 +1,8 @@
 ; An affine map, fixed by the images of the three corners of a triangle. On the left, an equilateral
-; triangle UVW with its medians and the circle that touches its sides. On the right, the image of all
-; of it: the medians still meet in one point, the circle becomes an ellipse, and both areas are
-; multiplied by the same number.
+; triangle UVW with the circle that touches its sides. On the right, the image of both: the circle
+; becomes an ellipse, and both areas are multiplied by the same number.
 
-(import house paper ink soft terracotta teal indigo variable)
+(import house paper ink terracotta teal indigo variable)
 (import eases cubic-in-out)
 (import geometry cross)
 
@@ -32,23 +31,12 @@
 (scene plane
   (group original (defaults (pointer-events false) (fill none))
     (triangle_ (a a) (b b) (c c) (stroke indigo) (stroke-width 1.75) (fill indigo) (fill-opacity 0.1))
-    (circle_ (pos g) (r inner) (stroke teal) (stroke-width 1.75) (fill teal) (fill-opacity 0.25))
-    (group medians (defaults (stroke soft) (stroke-width 1.25))
-      (line_ (from a) (to (lerp b c 1/2)))
-      (line_ (from b) (to (lerp a c 1/2)))
-      (line_ (from c) (to (lerp a b 1/2)))))
+    (circle_ (pos g) (r inner) (stroke teal) (stroke-width 1.75) (fill teal) (fill-opacity 0.25)))
   (group moved (defaults (pointer-events false) (fill none))
     (triangle_ (a a-to) (b b-to) (c c-to) (stroke indigo) (stroke-width 1.75) (fill indigo) (fill-opacity 0.1)
         (dash {6 4}))
     (polygon_ (points (map (range 0 360 (num 91)) (fn t (image (rim t))))) (stroke teal) (stroke-width 1.75)
-        (fill teal) (fill-opacity 0.25) (dash {6 4}))
-    (group moved-medians (defaults (stroke soft) (stroke-width 1.25))
-      (line_ (from a-to) (to (lerp b-to c-to 1/2)))
-      (line_ (from b-to) (to (lerp a-to c-to 1/2)))
-      (line_ (from c-to) (to (lerp a-to b-to 1/2)))))
-  (group centers (defaults (fill ink) (stroke none) (pointer-events false))
-    (group g-dot (shift g) (fixed-size true) (circle_ (r 3.5)))
-    (group g-to-dot (shift (image g)) (fixed-size true) (circle_ (r 3.5))))
+        (fill teal) (fill-opacity 0.25) (dash {6 4})))
   (group names (defaults (face variable) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
     (group a-name (shift a) (fixed-size true) (text_ 'U' (pos [0 -15])))
     (group b-name (shift b) (fixed-size true) (text_ 'V' (pos [0 -15])))
@@ -67,7 +55,7 @@
 (func[point] kept ((point s)) [(max 0.15 (min 3.15 s.x)) (max -1.45 (min 1.5 s.y))])
 
 (canvas figure (x -3.4) (y -1.75) (width 6.8) (height 3.55)
-    doc@'A triangle with its medians and inscribed circle, and its image under an affine map.'
+    doc@'A triangle with its inscribed circle, and its image under an affine map.'
   plane
   (on-drag grip-0 (as s) (move a-to (to (kept s))) doc@'Moves the image of U.')
   (on-drag grip-1 (as s) (move b-to (to (kept s))) doc@'Moves the image of V.')

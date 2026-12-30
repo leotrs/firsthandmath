@@ -1,0 +1,64 @@
+; A triangle, its three medians, and the areas of the six triangles into which they divide it. The
+; triangle starts equilateral and becomes one whose sides have different lengths.
+
+(import house paper ink soft terracotta teal indigo variable number)
+(import eases cubic-in-out)
+(import geometry cross)
+
+(point u [-1.386 -1.2])
+(point v [1.386 -1.2])
+(point w [0 1.2])
+(point g (/ (+ u v w) 3))
+(point uv (lerp u v 1/2))
+(point vw (lerp v w 1/2))
+(point wu (lerp w u 1/2))
+(real whole (abs (/ (cross (- v u) (- w u)) 2)))
+; The six triangles are named by a vertex and a midpoint next to each other on the rim.
+(list[point] rim {u uv v vw w wu})
+(func[point] at ((int k)) (or? rim[(mod k 6)] g))
+(func[real] piece ((int k)) (abs (/ (cross (- (at k) g) (- (at (+ k 1)) g)) 2)))
+; Where a corner has its name: outside, on the line from the point where the medians meet.
+(func[point] beyond ((point s)) (or? (* (/ 25 (dist g s)) (- s g)) [0 25]))
+
+(scene plane
+  (group pieces (defaults (pointer-events false) (stroke none))
+    (foreach k 6
+      (polygon_ (points {g (at k) (at (+ k 1))}) (fill (if (= (mod k 2) 0) indigo teal)) (fill-opacity 0.18))))
+  (group lines (defaults (pointer-events false) (fill none) (stroke ink) (stroke-width 1.25))
+    (line_ (from u) (to vw))
+    (line_ (from v) (to wu))
+    (line_ (from w) (to uv))
+    (polygon_ (points {u v w}) (stroke indigo) (stroke-width 1.75)))
+  (group middles (defaults (fill ink) (stroke none) (pointer-events false))
+    (foreach k 3
+      (group @'middle-{k}' (shift (at (+ 1 (* 2 k)))) (fixed-size true) (circle_ (r 3))))
+    (group center (shift g) (fixed-size true) (circle_ (r 4))))
+  (group areas (defaults (face number) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
+    (foreach k 6
+      (group @'area-{k}' (shift (/ (+ g (at k) (at (+ k 1))) 3)) (fixed-size true)
+        (text_ f'{(piece k):.2f}' (opacity (if (> whole 1.8) 1 0))))))
+  (group names (defaults (face variable) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
+    (group u-name (shift u) (fixed-size true) (text_ 'U' (pos (beyond u))))
+    (group v-name (shift v) (fixed-size true) (text_ 'V' (pos (beyond v))))
+    (group w-name (shift w) (fixed-size true) (text_ 'W' (pos (beyond w)))))
+  ; The corners; the page draws a hand in each empty circle of radius 10.5.
+  (foreach k 3
+    (group @'grip-{k}' (shift (at (* 2 k))) (fixed-size true)
+      (circle_ (r 11) (fill terracotta) (stroke paper) (stroke-width 2))
+      (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false)))))
+
+; A corner stays in the frame, with room for its name.
+(func[point] kept ((point s)) [(max -2.65 (min 2.65 s.x)) (max -1.2 (min 1.2 s.y))])
+
+(canvas figure (x -3.4) (y -2) (width 6.8) (height 4)
+    doc@'A triangle, its three medians, and the areas of the six triangles between them.'
+  plane
+  (on-drag grip-0 (as s) (move u (to (kept s))) doc@'Moves U.')
+  (on-drag grip-1 (as s) (move v (to (kept s))) doc@'Moves V.')
+  (on-drag grip-2 (as s) (move w (to (kept s))) doc@'Moves W.')
+  (on-view (in-order (wait 1.2)
+             (at-once (defaults (duration 1.6) (ease cubic-in-out))
+               (move u (to [-2.4 -1.15]))
+               (move v (to [2.55 -0.65]))
+               (move w (to [-1.1 1.2]))))
+    doc@'Turns the equilateral triangle into one whose sides have different lengths.'))

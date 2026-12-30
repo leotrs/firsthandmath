@@ -1,6 +1,6 @@
 # Stretching a cubic onto itself {
   :label: cubic
-  :eyebrow: Morsel · 6 minute read
+  :eyebrow: Morsel · 8 minute read
 }
 
 :config: {
@@ -15,17 +15,17 @@ Three points and their images are enough to describe an affine map. More precise
 
 :aside: {:label: three-points} The vectors $V - U$ and $W - U$ are linearly independent, so their images determine the matrix $M$. The image of $U$ then determines $t$. ::
 
-In general, an affine map preserves neither lengths nor angles, and so the image of a circle is an ellipse. However, lines are mapped to lines, midpoints to midpoints, and a line tangent to a curve is mapped to a line tangent to the image of that curve. Areas are not preserved either, though they change in the simplest possible way, namely, they are all multiplied by the same number. In :ref:fig-affine::, the map is given by a triangle and its image. The medians of the triangle and its inscribed circle are mapped too, so that the areas of two different shapes can be compared.
+In general, an affine map preserves neither lengths nor angles, and so the image of a circle is an ellipse. However, lines are mapped to lines, midpoints to midpoints, and a line tangent to a curve is mapped to a line tangent to the image of that curve. Areas are not preserved either, though they change in the simplest possible way, namely, they are all multiplied by the same number. In :ref:fig-affine::, the map is given by a triangle and its image. The inscribed circle of the triangle is mapped too, so that the areas of two different shapes can be compared.
 
 :figure: {
   :label: fig-affine
   :path: figs/affine.html
   :static: figs/affine-static.png
   :dark: figs/affine-static-dark.png
-  :alt: An equilateral triangle with its medians and its inscribed circle, and their images under an affine map.
+  :alt: An equilateral triangle with its inscribed circle, and their images under an affine map.
 }
 
-  :caption: An equilateral triangle $UVW$ with its medians and its inscribed circle, and their images under an affine map, dashed.
+  :caption: An equilateral triangle $UVW$ with its inscribed circle, and their images under an affine map, dashed.
 
 ::
 
@@ -78,9 +78,27 @@ In particular, the ratio of two areas is the same before and after any affine ma
   :nonum:
 }
 
-The three medians of the equilateral triangle in :ref:fig-affine:: meet in one point, by symmetry, and they divide the triangle into six smaller ones of equal area. In fact, the medians of every triangle meet in one point and divide it into six triangles of equal area, even when its three sides have different lengths. This follows from the equilateral case, since every triangle is the image of an equilateral triangle under some affine map. The map sends midpoints to midpoints, and thus medians to medians, and it multiplies the areas of the six triangles by the same number.
+A median of a triangle is the segment from a vertex to the midpoint of the opposite side. In an equilateral triangle, each median lies on an axis of symmetry of the triangle, and the three medians meet at its center. They divide the triangle into six smaller ones, and every one of these is sent to every other by a rotation or a reflection, so that the six triangles have the same area.
 
-Many other results of plane geometry follow in the same way from a single figure, the most symmetric one. Several examples can be found in chapter 2 of :cite:brannan:: and in chapter 13 of :cite:coxeter::.
+A triangle whose sides have different lengths, such as $UVW$ in :ref:fig-medians::, has no such symmetries. Nevertheless, its three medians also meet in one point, and the six triangles between them also have the same area, though they no longer have the same shape.
+
+:figure: {
+  :label: fig-medians
+  :path: figs/medians.html
+  :static: figs/medians-static.png
+  :dark: figs/medians-static-dark.png
+  :alt: A triangle with its three medians, which meet in one point, and the equal areas of the six triangles between them.
+}
+
+  :caption: A triangle $UVW$, its three medians, and the areas of the six triangles between them.
+
+::
+
+The reason is that $UVW$ is the image of an equilateral triangle under an affine map. Midpoints are mapped to midpoints, and so the medians of $UVW$ are the images of the medians of the equilateral triangle. Since these meet in one point, so do their images. Furthermore, the six triangles in $UVW$ are the images of six triangles of equal area, and all areas are multiplied by the same number.
+
+The position of the common point follows in the same way. In an equilateral triangle, the center divides each median in the ratio 2 to 1, the longer part being the one next to the vertex. An affine map preserves the ratio of two lengths along the same line, so the medians of every triangle divide each other in the ratio 2 to 1.
+
+Other results of plane geometry can also be deduced from their most symmetric case. Several examples can be found in chapter 2 of :cite:brannan:: and in chapter 13 of :cite:coxeter::.
 
 ## Try your hand first {
   :label: try
