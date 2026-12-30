@@ -98,7 +98,7 @@ The reason is that $UVW$ is the image of an equilateral triangle under an affine
 
 The position of the common point follows in the same way. In an equilateral triangle, the center divides each median in the ratio 2 to 1, the longer part being the one next to the vertex. An affine map preserves the ratio of two lengths along the same line, so the medians of every triangle divide each other in the ratio 2 to 1.
 
-Other results of plane geometry can also be deduced from their most symmetric case. Several examples can be found in chapter 2 of :cite:brannan:: and in chapter 13 of :cite:coxeter::.
+Other results of plane geometry can also be deduced from their most symmetric case. Affine maps are the subject of chapter 2 of :cite:brannan:: and of chapter 13 of :cite:coxeter::.
 
 ## Try your hand first {
   :label: try
@@ -207,7 +207,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
 
   :aside: {:label: onto-itself} For every number $k$ other than 0, the affine map $(x, y) \mapsto (kx, k^3 y)$ sends the graph of $x^3$ to itself and multiplies areas by $k^4$. Here $k = -2$. ::
 
-  The construction can be continued. The tangent at $R$ meets the graph again at a fourth point, and the region that it encloses is 16 times as large as $B$, by the same argument. Each region of the sequence is the image of the one before it under a single affine map, which stretches the cubic onto itself. This property of the tangents to a cubic appears in :cite:honsberger::, and the ratio of the areas is also described in :cite:ballew::.
+  The construction can be continued. The tangent at $R$ meets the graph again at a fourth point, and the region that it encloses is 16 times as large as $B$, by the same argument. Each region of the sequence is the image of the one before it under a single affine map, which stretches the cubic onto itself. The ratio of the areas is described in :cite:ballew::, together with a property of the tangents to a cubic from :cite:honsberger::.
 
 ::
 
