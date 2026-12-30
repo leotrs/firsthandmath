@@ -107,7 +107,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
   :path: figs/cubic.html
   :static: figs/cubic-static.png
   :dark: figs/cubic-static-dark.png
-  :alt: The graph of a cubic with its tangents at $P$ and at $Q$, and the two regions $A$ and $B$ that they enclose.
+  :alt: The graph of a cubic with its tangents at P and at Q, and the two regions A and B that they enclose.
 }
 
   :caption: The graph of a cubic, its tangents at $P$ and at $Q$, and the regions $A$ and $B$ that they enclose. An arrow at the edge of the frame stands for a point outside it.
@@ -133,7 +133,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
   :path: figs/cubic-hints.html
   :static: figs/cubic-hints-static.png
   :dark: figs/cubic-hints-static-dark.png
-  :alt: The regions $A$ and $B$ of a cubic, with questions that lead to an affine map that sends $A$ onto $B$.
+  :alt: The regions A and B of a cubic, with questions that lead to an affine map that sends A onto B.
 }
 ::
 
@@ -188,7 +188,7 @@ The construction can be continued without end, in both directions. The tangent a
   :path: figs/sequence.html
   :static: figs/sequence-static.png
   :dark: figs/sequence-static-dark.png
-  :alt: The graph of $x^3$ and the regions enclosed by its tangents, each 16 times as large as the one before it.
+  :alt: The graph of x cubed and the regions enclosed by its tangents, each 16 times as large as the one before it.
 }
 ::
 
