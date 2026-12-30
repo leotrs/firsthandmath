@@ -29,6 +29,36 @@ document.querySelector(".frame").insertAdjacentHTML("beforeend", `<svg width="0"
 const render = new URLSearchParams(location.search).has("render");
 document.documentElement.classList.toggle("render", render);
 
+// A faint trail behind a point while the hand drags it: where the point was in the last TRAIL ms. The disk
+// that the hand holds is drawn just before the hand's circle in the figure, and it is hidden while the hand
+// moves a slider, which has no trail. The frame is scaled on this page, so positions are divided by its scale.
+const TRAIL = 450;
+const trail = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+trail.setAttribute("style", "position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none");
+trail.innerHTML = `<polyline fill="none" stroke-width="5" stroke-opacity=".35" stroke-linecap="round" stroke-linejoin="round"/>`;
+document.querySelector(".frame").append(trail);
+let past = [];
+const shown = (el) => {
+  let opacity = 1;
+  for (let e = el; e && e.localName !== "svg"; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity);
+  return opacity;
+};
+const follow = (now) => {
+  requestAnimationFrame(follow);
+  const disk = [...document.querySelectorAll('.frame mtp-canvas circle[r="44.5"]')]
+    .map((hand) => hand.previousElementSibling).find((d) => d?.localName === "circle" && shown(d) > 0.5);
+  past = disk ? past.filter((q) => now - q.t < TRAIL) : [];
+  if (disk) {
+    const box = disk.getBoundingClientRect();
+    const frame = document.querySelector(".frame").getBoundingClientRect();
+    const scale = frame.width / 405;
+    past.push({ t: now, x: (box.left + box.width / 2 - frame.left) / scale, y: (box.top + box.height / 2 - frame.top) / scale });
+    trail.firstChild.style.stroke = getComputedStyle(disk).fill;
+  }
+  trail.firstChild.setAttribute("points", past.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" "));
+};
+requestAnimationFrame(follow);
+
 // Word counts and spoken times, so the script's length is seen while it is edited.
 const WPM = 150;
 let words = 0;

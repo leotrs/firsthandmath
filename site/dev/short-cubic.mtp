@@ -14,7 +14,8 @@
 ; explorations/inversion/pappus.mtp).
 (int phrase 0 (>= 0) (<= 30))
 
-(real u 0.55 (>= 0.35) (<= 0.6))
+; Below 0.35 only in the first step, before the tangents and the regions are drawn.
+(real u 0.55 (>= -1.3) (<= 0.6))
 (real c -3 (>= -4) (<= 1))
 (string sign (if (< c 0) '−' '+'))
 ; One unit of y is this high in the picture.
@@ -105,9 +106,8 @@
 (stepper short (in-order
                  ; "Take a cubic, and almost any point P on its graph."
                  (in-order (jump phrase 1)
-                   (move u (to 0.36) (duration 0.8) (ease cubic-in-out))
-                   (move u (to 0.6) (duration 1) (ease cubic-in-out))
-                   (move u (to 0.55) (duration 0.5) (ease cubic-in-out)))
+                   (move u (to -1.25) (duration 1.3) (ease cubic-in-out))
+                   (move u (to 0.55) (duration 1.3) (ease cubic-in-out)))
                  ; "The tangent at P meets the graph again at Q,"
                  (in-order (jump phrase 2) (move hand-a (to 0) (duration 0.2))
                    (move tan-p (to 1) (duration 0.8) (ease cubic-in-out)) (move q-a (to 1) (duration 0.3)))
