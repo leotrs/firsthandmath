@@ -186,8 +186,6 @@ Other results of plane geometry can also be deduced from their most symmetric ca
 
   The construction can be continued without end, in both directions. The tangent at $R$ meets the graph again at a fourth point, and $P$ itself lies on the tangent at another point, closer to the inflection point. For the graph of $x^3$, each region is the image of the one before it under the same map, so it is 16 times as large.
 
-  In the following figure, the zoom stretches the plane by $k$ horizontally and by $k^3$ vertically. Every such map sends the graph of $x^3$ to itself, so the graph does not move, while the regions move along it. For $k = 4$, the picture is the same as at the start, except that each region has taken the place of a region 256 times as large.
-
   :figure: {
     :label: fig-sequence
     :as-paragraph:
