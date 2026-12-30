@@ -160,7 +160,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
 
   :sketch:
 
-    The graph of $x^3$ is to cubics what the equilateral triangle is to triangles. Namely, the graph of every cubic polynomial is the image of the graph of $x^3$ under some affine map. This map sends tangents to tangents, and it multiplies the areas of $A$ and $B$ by the same number, so it is enough to consider $f(x) = x^3$.
+    The graph of every cubic polynomial is the image of the graph of $x^3$ under some affine map. This map sends tangents to tangents, and it multiplies the areas of $A$ and $B$ by the same number, so it is enough to consider $f(x) = x^3$.
 
     For every number $k$ other than 0, the affine map $(x, y) \mapsto (kx, k^3 y)$ sends the graph of $x^3$ to itself, since $(kx)^3 = k^3 x^3$. Now, the tangent at the point with $x = u$ meets the graph again at $x = -2u$, whatever $u$ is. Therefore the map with $k = -2$, which is half a turn about the inflection point followed by the two stretches, sends $P$ to $Q$, and for the same reason it sends $Q$ to $R$. It then sends the tangent at $P$ to the tangent at $Q$, and the region $A$ onto the region $B$. Since it multiplies all areas by $|k \cdot k^3| = 16$, the theorem follows.
 
@@ -204,7 +204,7 @@ Other results of plane geometry can also be deduced from their most symmetric ca
 
   ::
 
-  The two cases of this page differ in one respect. An equilateral triangle is mapped to itself by only six affine maps, and they exchange the six small triangles between its medians, which is why these have the same area. The graph of $x^3$ is mapped to itself by infinitely many affine maps, one for each $k$, and most of them change areas. This is also why the construction can be continued. The tangent at $R$ meets the graph again at a fourth point, and the region that it encloses is the image of $B$ under the same map, so it is 16 times as large as $B$, and so on without end.
+  The construction can be continued without end. The tangent at $R$ meets the graph again at a fourth point, and the region that it encloses is the image of $B$ under the same map, so it is 16 times as large as $B$. Each region of this sequence is the image of the one before it, and the map that stretches the cubic onto itself is the same at every step.
 
   The ratio of the areas is described in :cite:ballew::, together with a property of the tangents to a cubic from :cite:honsberger::.
 
