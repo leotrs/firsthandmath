@@ -58,6 +58,8 @@ main .fm-card:is(:link, :visited) { text-decoration: none; }
 @media (max-width: 600px) {
   main { padding: 0 18px 3rem; }
   .fm-hero { grid-template-columns: 1fr; gap: 24px; padding: 24px 0; }
+  /* The figure comes before its text, as in the cards below. */
+  .fm-hero-figure { order: -1; }
   .fm-masthead { padding: 32px 0; margin-bottom: 16px; }
   .fm-masthead-note { font-size: 1.15rem; }
   .fm-footer { padding: 18px; }
