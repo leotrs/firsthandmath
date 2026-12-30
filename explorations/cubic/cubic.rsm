@@ -122,83 +122,77 @@ Other results of plane geometry can also be deduced from their most symmetric ca
 
 ::
 
-:remark: {
-  :blockname: Hints
+### Hints {
   :nonum:
   :collapsed:
 }
 
-  :figure: {
-    :label: fig-hints
-    :as-paragraph:
-    :path: figs/cubic-hints.html
-    :static: figs/cubic-hints-static.png
-    :dark: figs/cubic-hints-static-dark.png
-    :alt: The regions $A$ and $B$ of a cubic, with questions that lead to an affine map that sends $A$ onto $B$.
-  }
-  ::
-
+:figure: {
+  :label: fig-hints
+  :as-paragraph:
+  :path: figs/cubic-hints.html
+  :static: figs/cubic-hints-static.png
+  :dark: figs/cubic-hints-static-dark.png
+  :alt: The regions $A$ and $B$ of a cubic, with questions that lead to an affine map that sends $A$ onto $B$.
+}
 ::
 
-:remark: {
-  :blockname: Solution
+### Solution {
   :nonum:
   :collapsed:
 }
 
-  The area of $B$ is 16 times the area of $A$, for every cubic and for every point $P$. This can be verified with two integrals, which give $\frac{27}{4}u^4$ and $\frac{27}{4}(2u)^4$ for the graph of $x^3$ and the point $P = (u, u^3)$. However, the integrals confirm the number without giving a reason for it. The reason is that some affine map sends $A$ onto $B$.
+The area of $B$ is 16 times the area of $A$, for every cubic and for every point $P$. This can be verified with two integrals, which give $\frac{27}{4}u^4$ and $\frac{27}{4}(2u)^4$ for the graph of $x^3$ and the point $P = (u, u^3)$. However, the integrals confirm the number without giving a reason for it. The reason is that some affine map sends $A$ onto $B$.
 
-  :theorem: {
-    :label: thm-sixteen
-    :nonum:
-    :title: Tangents to a cubic
-  }
+:theorem: {
+  :label: thm-sixteen
+  :nonum:
+  :title: Tangents to a cubic
+}
 
-    :let: $f$ be a cubic polynomial ::, :let: $P$ be a point on its graph other than the inflection point ::, and :let: $Q$, $R$, $A$ and $B$ be as in :ref:cubic-setup,the setup of the problem:: ::. The area of $B$ is 16 times the area of $A$.
-
-  ::
-
-  :sketch:
-
-    It is enough to consider $f(x) = x^3$, since the graph of every cubic polynomial is the image of this one under some affine map, which multiplies both areas by the same number. Now, the map $(x, y) \mapsto (-2x, -8y)$ sends the graph of $x^3$ to itself, since $(-2x)^3 = -8x^3$. The tangent at the point with $x = u$ meets this graph again at $x = -2u$, so the map sends $P$ to $Q$ and $Q$ to $R$, and hence $A$ onto $B$. It multiplies all areas by $2 \cdot 8 = 16$.
-
-  ::
-
-  :proof: {:collapsed:}
-
-    :step: {:label: stp-normal} It :suffices: to prove the theorem for $f(x) = x^3$ ::.
-
-      :pf: Write $f(x) = ax^3 + bx^2 + cx + d$ and $h = -b/(3a)$. Since $f''(h) = 0$, the Taylor expansion of $f$ at $h$ is $f(h + s) = f(h) + f'(h)\,s + as^3$. Hence the affine map $(s, y) \mapsto (h + s,\; f(h) + f'(h)\,s + ay)$ sends the graph of $x^3$ to the graph of $f$, and tangents to tangents. It multiplies the areas of $A$ and $B$ by the same number, $|a|$. :: ::
-
-    :step: {:label: stp-points} :let: $P = (u, u^3)$ be a point on the graph of $x^3$ with $u \neq 0$ ::. Then $Q$ is the point with $x = -2u$, and $R$ is the point with $x = 4u$.
-
-      :pf: The tangent at $P$ is the line $y = 3u^2 x - 2u^3$. Since $x^3 - 3u^2 x + 2u^3 = (x - u)^2 (x + 2u)$, it meets the graph again only at $x = -2u$. The same computation with $-2u$ in place of $u$ gives $x = 4u$. :: ::
-
-    :step: {:label: stp-map} :claim: The affine map $S(x, y) = (-2x, -8y)$ sends $A$ onto $B$ ::.
-
-      :pf: Since $(-2x)^3 = -8x^3$, the map $S$ sends the graph of $x^3$ to itself. By :ref:stp-points::, it sends $P$ to $Q$ and $Q$ to $R$. Hence it sends the tangent at $P$ to the tangent at $Q$, and the region that the first encloses to the region that the second encloses. :: ::
-
-    :step: :claim: The map $S$ multiplies every area by 16 ::.
-
-      :pf: By :ref:areas,the factor for areas::, since the determinant of $S$ is $(-2)(-8) = 16$. :: ::
-
-  ::
-
-  The construction can be continued without end, in both directions. The tangent at $R$ meets the graph again at a fourth point, and $P$ itself lies on the tangent at another point, closer to the inflection point. For the graph of $x^3$, each region is the image of the one before it under the same map, so it is 16 times as large.
-
-  :figure: {
-    :label: fig-sequence
-    :as-paragraph:
-    :path: figs/sequence.html
-    :static: figs/sequence-static.png
-    :dark: figs/sequence-static-dark.png
-    :alt: The graph of $x^3$ and the regions enclosed by its tangents, each 16 times as large as the one before it.
-  }
-  ::
-
-  The ratio of the areas is described in :cite:ballew::, together with a property of the tangents to a cubic from :cite:honsberger::.
+  :let: $f$ be a cubic polynomial ::, :let: $P$ be a point on its graph other than the inflection point ::, and :let: $Q$, $R$, $A$ and $B$ be as in :ref:cubic-setup,the setup of the problem:: ::. The area of $B$ is 16 times the area of $A$.
 
 ::
+
+:sketch:
+
+  It is enough to consider $f(x) = x^3$, since the graph of every cubic polynomial is the image of this one under some affine map, which multiplies both areas by the same number. Now, the map $(x, y) \mapsto (-2x, -8y)$ sends the graph of $x^3$ to itself, since $(-2x)^3 = -8x^3$. The tangent at the point with $x = u$ meets this graph again at $x = -2u$, so the map sends $P$ to $Q$ and $Q$ to $R$, and hence $A$ onto $B$. It multiplies all areas by $2 \cdot 8 = 16$.
+
+::
+
+:proof: {:collapsed:}
+
+  :step: {:label: stp-normal} It :suffices: to prove the theorem for $f(x) = x^3$ ::.
+
+    :pf: Write $f(x) = ax^3 + bx^2 + cx + d$ and $h = -b/(3a)$. Since $f''(h) = 0$, the Taylor expansion of $f$ at $h$ is $f(h + s) = f(h) + f'(h)\,s + as^3$. Hence the affine map $(s, y) \mapsto (h + s,\; f(h) + f'(h)\,s + ay)$ sends the graph of $x^3$ to the graph of $f$, and tangents to tangents. It multiplies the areas of $A$ and $B$ by the same number, $|a|$. :: ::
+
+  :step: {:label: stp-points} :let: $P = (u, u^3)$ be a point on the graph of $x^3$ with $u \neq 0$ ::. Then $Q$ is the point with $x = -2u$, and $R$ is the point with $x = 4u$.
+
+    :pf: The tangent at $P$ is the line $y = 3u^2 x - 2u^3$. Since $x^3 - 3u^2 x + 2u^3 = (x - u)^2 (x + 2u)$, it meets the graph again only at $x = -2u$. The same computation with $-2u$ in place of $u$ gives $x = 4u$. :: ::
+
+  :step: {:label: stp-map} :claim: The affine map $S(x, y) = (-2x, -8y)$ sends $A$ onto $B$ ::.
+
+    :pf: Since $(-2x)^3 = -8x^3$, the map $S$ sends the graph of $x^3$ to itself. By :ref:stp-points::, it sends $P$ to $Q$ and $Q$ to $R$. Hence it sends the tangent at $P$ to the tangent at $Q$, and the region that the first encloses to the region that the second encloses. :: ::
+
+  :step: :claim: The map $S$ multiplies every area by 16 ::.
+
+    :pf: By :ref:areas,the factor for areas::, since the determinant of $S$ is $(-2)(-8) = 16$. :: ::
+
+::
+
+The construction can be continued without end, in both directions. The tangent at $R$ meets the graph again at a fourth point, and $P$ itself lies on the tangent at another point, closer to the inflection point. For the graph of $x^3$, each region is the image of the one before it under the same map, so it is 16 times as large.
+
+:figure: {
+  :label: fig-sequence
+  :as-paragraph:
+  :path: figs/sequence.html
+  :static: figs/sequence-static.png
+  :dark: figs/sequence-static-dark.png
+  :alt: The graph of $x^3$ and the regions enclosed by its tangents, each 16 times as large as the one before it.
+}
+::
+
+The ratio of the areas is described in :cite:ballew::, together with a property of the tangents to a cubic from :cite:honsberger::.
 
 :references:
 
