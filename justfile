@@ -5,6 +5,7 @@
 #   just all           the site and every exploration
 #   just deploy        build everything and publish _site/ to Netlify
 #   just preview       build everything and publish _site/ to a draft address on Netlify
+#   just short NAME    the dev page of one short, where its narration is recorded
 #   just statics NAME  capture NAME's widgets once each is ready, for RSM's tooltips
 # Every tool runs through uv from the local development checkouts of mathterpiece and RSM.
 # Each exploration is a folder holding NAME.rsm, its figures' .mtp files, figs/*.html placing
@@ -23,13 +24,28 @@ site:
     mkdir -p _site/content-page
     cp site/content-page.html _site/content-page/index.html
     # Dev-only pages, such as a short's script beside its page and frame; never deployed.
-    mkdir -p _site/dev/short-inversion
-    cp site/dev/short-inversion.html _site/dev/short-inversion/index.html
+    mkdir -p _site/dev
+    cp site/dev/short.css site/dev/short.js _site/dev/
+    just short inversion
+    just short naming
+    just short cubic
     # One copy of RSM's scripts, styles and MathJax for every page, from the local RSM checkout.
     mkdir -p _site/rsm-static
     cp -R {{rsm}}/rsm/static/. _site/rsm-static/
     # RSM's build puts BRAIID's stylesheet in static/ too, from its own folder.
     cp {{rsm}}/braiid/braiid.css _site/rsm-static/braiid.css
+
+# The dev page of one short, with its figure when that is not one of an exploration's.
+short name:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p _site/dev/short-{{name}}
+    cp site/dev/short-{{name}}.html _site/dev/short-{{name}}/index.html
+    if [ -f site/dev/short-{{name}}.mtp ]; then
+      mkdir -p _build/dev
+      cp house.mtp site/dev/short-{{name}}.mtp _build/dev/
+      uv run --project {{mtp}} mtp compile _build/dev/short-{{name}}.mtp -o _site/dev/short-{{name}}/short-{{name}}.mtpc
+    fi
 
 build name:
     #!/usr/bin/env bash

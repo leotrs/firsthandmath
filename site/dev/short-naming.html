@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short: names (dev)</title>
+<!-- Dev only: the vertical frame of the short on names and its script side by side, with short.css and
+     short.js, which every short uses. The arrow keys move the short's tour one phrase at a time. Record
+     saves the narration and the time of every step to Downloads. site/render-short.mjs turns the two into
+     the video, opening this page with ?render, which shows the frame alone with captions. Copied to
+     _site/dev/ by `just site` and removed before a deploy. -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/base.css">
+<script type="module" src="/mathterpiece.js"></script>
+<link rel="stylesheet" href="/dev/short.css">
+</head>
+<body data-short="short-naming" data-title="Linear independence is a bad name">
+<main class="dev">
+  <section>
+    <h2>The short, 9 × 16</h2>
+    <div class="stage"><div class="frame">
+      <mtp-model id="short" src="/dev/short-naming/short-naming.mtpc"></mtp-model>
+      <mtp-canvas model="short" name="figure"></mtp-canvas>
+      <div class="caption" aria-hidden="true"></div>
+    </div></div>
+    <div class="controls"><mtp-stepper model="short" name="short"></mtp-stepper></div>
+  </section>
+  <section class="script">
+    <h2>Script, draft 1</h2>
+    <div class="record"><button type="button">Record</button><span class="status">Records the narration and every → press. Stop saves both to Downloads.</span><label class="ytswitch"><input type="checkbox"> Show YouTube's controls</label></div>
+    <p class="note">→ plays the next phrase's step. ← plays the current one again, and a second ← within 300 ms
+      goes back one step. The highlighted phrase goes with the step just played; the underlined one is next.
+      Times, and the captions in the frame while you speak, are estimated at 150 words a minute. The video
+      times each caption by your own pace.</p>
+    <div class="beat"><header><span>1. The problem</span><span class="t"></span></header>
+      <p><span data-step="1">Mathematics has a naming problem.</span>
+        <span data-step="2">Take linear independence.</span>
+        <span data-step="3">Which of these two arrows is independent, and independent of what?</span>
+        <span data-step="4">You cannot tell from the picture.</span></p></div>
+    <div class="beat"><header><span>2. Equations</span><span class="t"></span></header>
+      <p><span data-step="5">The name comes from equations.</span>
+        <span data-step="6">The third one is the sum of the first two, so it depends on them.</span>
+        <span data-step="7">The first two are independent of each other. There, the name makes sense.</span></p></div>
+    <div class="beat"><header><span>3. Walks</span><span class="t"></span></header>
+      <p><span data-step="8">For arrows, the same definition is about walks.</span>
+        <span data-step="9">Start at the origin, and walk along the first arrow, as far as you like, forwards or backwards.</span>
+        <span data-step="10">Then walk along the second one in the same way.</span>
+        <span data-step="11">Can you arrive back at the origin?</span>
+        <span data-step="12">With these two arrows you cannot, unless you never set out.</span>
+        <span data-step="13">When both arrows lie on one line, you can.</span></p></div>
+    <div class="beat"><header><span>4. The new names</span><span class="t"></span></header>
+      <p><span data-step="14">Their usual name is linearly dependent. I would call them origin reaching.</span>
+        <span data-step="15">And I would call the first two origin avoiding.</span>
+        <span data-step="16">A good name reminds you of the definition.</span></p></div>
+    <div class="beat"><header><span>5. End</span><span class="t"></span></header>
+      <p><span data-step="17">The whole opinion is at firsthandmath.com/naming.</span></p></div>
+    <div class="total"></div>
+  </section>
+</main>
+<script src="/dev/short.js"></script>
+</body>
+</html>

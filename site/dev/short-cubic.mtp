@@ -1,0 +1,160 @@
+; The figure of the short for the morsel on cubics, stepped through on its dev page (short-cubic.html),
+; one step for each phrase of the script. Nothing in it answers to the pointer: the hand that drags P
+; and the slider is part of the picture.
+;
+; The cubic is y = x^3 + c x, with its inflection point at [0 0]. P is at x = u, so Q is at -2u and R
+; at 4u. The map (x, y) -> (x, y - c x) sends the graph to the one of x^3 and keeps every area.
+
+(import house paper ink soft terracotta teal indigo variable number)
+(import eases cubic-in-out)
+
+(font math (family '"Source Serif 4", serif') (size 22))
+
+; Each step sets this first, so that no two steps end in the same state (see phrase in
+; explorations/inversion/pappus.mtp).
+(int phrase 0 (>= 0) (<= 30))
+
+(real u 0.55 (>= 0.35) (<= 0.6))
+(real c -3 (>= -4) (<= 1))
+(string sign (if (< c 0) '−' '+'))
+; One unit of y is this high in the picture.
+(real tall const@0.3)
+(func[point] put ((point z)) [z.x (+ z.y (* tall c z.x))])
+(func[point] on ((real s)) [s (* tall (^ s 3))])
+(func[point] at ((real s)) (put (on s)))
+(point p (at u))
+(point q (at (* -2 u)))
+(point r (at (* 4 u)))
+(func[list[point]] along ((real s) (real t)) (map (range 0 1 (num 60)) (fn k (at (lerp s t k)))))
+
+; The copy of A: turned by an angle about the inflection point, and stretched by two factors.
+(real spin 0 (>= 0) (<= 180))
+(real across 1 (>= 1) (<= 2))
+(real upward 1 (>= 1) (<= 8))
+(point turned (polar 1 spin))
+(func[point] copied ((point z))
+  (put [(* across (- (* z.x turned.x) (* z.y turned.y))) (* upward (+ (* z.x turned.y) (* z.y turned.x)))]))
+
+; How much of each part is shown, from 0 to 1; each tangent is drawn from its point of tangency.
+(real tan-p 0 (>= 0) (<= 1))
+(real tan-q 0 (>= 0) (<= 1))
+(real q-a 0 (>= 0) (<= 1))
+(real r-a 0 (>= 0) (<= 1))
+(real i-a 0 (>= 0) (<= 1))
+(real regions-a 0 (>= 0) (<= 1))
+(real ratio-a 0 (>= 0) (<= 1))
+(real product-a 0 (>= 0) (<= 1))
+(real slider-a 0 (>= 0) (<= 1))
+(real copy-a 0 (>= 0) (<= 1))
+(real image-a 0 (>= 0) (<= 1))
+(real glow-a 0 (>= 0) (<= 1))
+(real glow-b 0 (>= 0) (<= 1))
+
+; The hand: 0 at P, 1 at the slider.
+(real hand-a 1 (>= 0) (<= 1))
+(int hand-on 0 (>= 0) (<= 1))
+(point knob [(+ 0.35 (* 0.55 (+ c 1.5))) -2.05])
+(point hand-at (if (= hand-on 0) p knob))
+
+(scene plane
+  (group drawing (clip (rect_ (pos [0.35 1.35]) (width 4.6) (height 5.7))) (defaults (pointer-events false) (fill none))
+    (polygon region-b (points (along (* -2 u) (* 4 u))) (fill indigo) (fill-opacity (* regions-a (+ 0.25 (* 0.3 glow-b)))) (stroke none))
+    (polygon region-a (points (along (* -2 u) u)) (fill teal) (fill-opacity (* regions-a (+ 0.5 (* 0.4 glow-a)))) (stroke none))
+    (line_ (from (lerp q r -0.1)) (to (lerp q r (lerp -0.1 1.08 tan-q))) (stroke indigo) (stroke-width 2.5) (opacity (min 1 (* 20 tan-q))))
+    (line_ (from (lerp p q -0.35)) (to (lerp p q (lerp -0.35 1.12 tan-p))) (stroke teal) (stroke-width 2.5) (opacity (min 1 (* 20 tan-p))))
+    (polyline graph (points (along -2.3 2.8)) (stroke ink) (stroke-width 3))
+    ; The copy of the graph, and the copy of A.
+    (polyline graph-copy (points (map (range -1.4 1.4 (num 90)) (fn s (copied (on s))))) (stroke terracotta)
+        (stroke-width 3) (dash {8 6}) (opacity image-a))
+    (polygon region-copy (points (map (range (* -2 u) u (num 60)) (fn s (copied (on s))))) (fill terracotta) (fill-opacity 0.4)
+        (stroke terracotta) (stroke-width 2.5) (line-join 'round') (opacity copy-a)))
+  (group marks (defaults (pointer-events false) (fill paper) (stroke ink) (stroke-width 2.25))
+    (group q-dot (shift q) (fixed-size true) (circle_ (r 6) (opacity q-a)))
+    (group r-dot (shift r) (fixed-size true) (circle_ (r 6) (opacity r-a)))
+    (group p-dot (shift p) (fixed-size true) (circle_ (r 6)))
+    (group i-dot (fixed-size true) (circle_ (r 4.5) (fill ink) (stroke none) (opacity i-a))))
+  (group names (defaults (face variable) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
+    (group p-name (shift p) (fixed-size true) (text_ 'P' (pos [-21 -11]) (opacity (- 1 image-a))))
+    (group q-name (shift q) (fixed-size true) (text_ 'Q' (pos (if (> c -1.2) [-18 10] [-7 22])) (opacity q-a)))
+    (group r-name (shift r) (fixed-size true) (text_ 'R' (pos [19 -9]) (opacity r-a)))
+    (group a-name (shift (* 0.5 (+ (at (* -1 u)) (lerp q p 1/3)))) (fixed-size true)
+      (text_ 'A' (pos [-8 -24]) (fill teal) (opacity (* regions-a (- 1 copy-a)))))
+    (group b-name (shift (* 0.5 (+ (at (* 2 u)) (lerp q r 2/3)))) (fixed-size true)
+      (text_ 'B' (fill (if (> upward 4) ink indigo)) (opacity regions-a))))
+  ; The two facts, one after the other in the same place, above the graph.
+  (group facts (shift [-0.45 3.55]) (fixed-size true) (defaults (face math) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
+    (text_ 'area of B = 16 × area of A' (pos [22 0]) (opacity (* ratio-a (- 1 product-a))))
+    (text_ '2 × 8 = 16' (pos [0 0]) (fill terracotta) (opacity product-a)))
+  ; The slider for c, with the equation of the cubic above it.
+  (group track (defaults (opacity slider-a) (stroke none) (pointer-events false))
+    (rect_ (pos [0.35 -2.05]) (width 3) (height 0.085) (rx 0.042) (ry 0.042) (fill soft) (fill-opacity 0.4))
+    (rect_ (pos [knob.x -2.05]) (width 0.38) (height 0.22) (rx 0.11) (ry 0.11) (fill paper) (stroke ink) (stroke-width 2.5)))
+  (group equation (shift [0.35 -1.7]) (fixed-size true) (defaults (pointer-events false))
+    (text_ (if (< (abs c) 0.05) 'y = x³' f'y = x³ {sign} {(abs c):.1f} x') (face variable) (fill ink)
+        (halign 'middle') (valign 'middle') (opacity slider-a)))
+  ; What the hand holds, and the hand: the page fills the empty circle of radius 44.5 with it, its
+  ; fingertip at the center (short.js).
+  (group hand (shift hand-at) (fixed-size true) (defaults (pointer-events false))
+    (circle_ (r 11) (fill terracotta) (stroke paper) (stroke-width 2) (opacity (if (= hand-on 0) hand-a 0)))
+    (circle_ (r 44.5) (fill none) (stroke none) (opacity hand-a))))
+
+(canvas figure (x -1.95) (y -2.456) (width 4.6) (height 6.656)
+    doc@'A cubic with its tangents at P and at Q, and a copy of the region A that is turned and stretched until it covers B.'
+  plane)
+
+(stepper short (in-order
+                 ; "Take a cubic, and almost any point P on its graph."
+                 (in-order (jump phrase 1)
+                   (move u (to 0.36) (duration 0.8) (ease cubic-in-out))
+                   (move u (to 0.6) (duration 1) (ease cubic-in-out))
+                   (move u (to 0.55) (duration 0.5) (ease cubic-in-out)))
+                 ; "The tangent at P meets the graph again at Q,"
+                 (in-order (jump phrase 2) (move hand-a (to 0) (duration 0.2))
+                   (move tan-p (to 1) (duration 0.8) (ease cubic-in-out)) (move q-a (to 1) (duration 0.3)))
+                 ; "and the tangent at Q meets it again at R."
+                 (in-order (jump phrase 3)
+                   (move tan-q (to 1) (duration 0.9) (ease cubic-in-out)) (move r-a (to 1) (duration 0.3)))
+                 ; "These two lines cut off two regions, A and B."
+                 (in-order (jump phrase 4) (move regions-a (to 1) (duration 0.6)))
+                 ; "How many times as large as A is B?"
+                 (in-order (jump phrase 5)
+                   (move glow-a (to 1) (duration 0.3)) (wait 0.3) (move glow-a (to 0) (duration 0.3))
+                   (move glow-b (to 1) (duration 0.3)) (wait 0.3) (move glow-b (to 0) (duration 0.3)))
+                 ; "Exactly 16 times."
+                 (in-order (jump phrase 6) (move ratio-a (to 1) (duration 0.4)))
+                 ; "Move P. It is still 16."
+                 (in-order (jump phrase 7) (move hand-a (to 1) (duration 0.2))
+                   (move u (to 0.4) (duration 0.9) (ease cubic-in-out))
+                   (move u (to 0.55) (duration 0.8) (ease cubic-in-out)))
+                 ; "Change the cubic. It is still 16."
+                 (in-order (jump phrase 8) (move hand-a (to 0) (duration 0.2)) (jump hand-on 1)
+                   (at-once (move hand-a (to 1) (duration 0.2)) (move slider-a (to 1) (duration 0.2)))
+                   (move c (to -4) (duration 0.7) (ease cubic-in-out))
+                   (move c (to 0.8) (duration 1.3) (ease cubic-in-out))
+                   (move c (to -2) (duration 0.9) (ease cubic-in-out)))
+                 ; "Why? Slanting or stretching the plane multiplies all areas by the same number,"
+                 (in-order (jump phrase 9)
+                   (at-once (move glow-a (to 1) (duration 0.4)) (move glow-b (to 1) (duration 0.4)))
+                   (move c (to -3.4) (duration 1.1) (ease cubic-in-out))
+                   (move c (to -1) (duration 1.4) (ease cubic-in-out))
+                   (move c (to -2) (duration 0.8) (ease cubic-in-out))
+                   (at-once (move glow-a (to 0) (duration 0.4)) (move glow-b (to 0) (duration 0.4))))
+                 ; "so it is enough to look at the simplest cubic, y = x³."
+                 (in-order (jump phrase 10) (move c (to 0) (duration 1.2) (ease cubic-in-out)) (move hand-a (to 0) (duration 0.3)))
+                 ; "Copy A, and give the copy half a turn."
+                 (in-order (jump phrase 11) (at-once (move copy-a (to 1) (duration 0.3)) (move i-a (to 1) (duration 0.3)))
+                   (move spin (to 180) (duration 1.3) (ease cubic-in-out)))
+                 ; "Stretch it by 2 horizontally,"
+                 (in-order (jump phrase 12) (move across (to 2) (duration 0.9) (ease cubic-in-out)))
+                 ; "and by 8 vertically."
+                 (in-order (jump phrase 13) (move upward (to 8) (duration 1.1) (ease cubic-in-out)))
+                 ; "Since 2 cubed is 8, the stretched curve lies on the graph again,"
+                 (in-order (jump phrase 14) (move image-a (to 1) (duration 0.5)))
+                 ; "and the copy of A covers exactly B."
+                 (in-order (jump phrase 15) (move glow-b (to 1) (duration 0.4)) (wait 0.4) (move glow-b (to 0) (duration 0.4)))
+                 ; "Two times eight is 16."
+                 (in-order (jump phrase 16) (move product-a (to 1) (duration 0.4)))
+                 ; "Try it yourself at firsthandmath.com/cubic."
+                 (in-order (jump phrase 17) (wait 0.3)))
+    (label 'short')
+  doc@'Steps through the short, one phrase of its script at a time.')

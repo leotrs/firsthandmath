@@ -1,0 +1,71 @@
+/* The dev page of a short: its vertical frame and its script side by side (short-*.html). */
+body { margin: 0; background: var(--fm-paper); color: var(--fm-ink); font-family: var(--fm-serif); }
+/* The controls' colors, as on the content pages (theme/page.css). */
+:root { --mtp-control-rest: var(--fm-soft); --mtp-control-active: var(--fm-ink); }
+.dev { display: grid; grid-template-columns: auto minmax(320px, 1fr); gap: 24px; height: 100vh; padding: 16px; box-sizing: border-box; }
+.dev > section { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.dev h2 { font: 600 12px/1 var(--fm-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--fm-quiet); margin: 0 0 8px; }
+/* The short's frame, exactly as the video shows it: the page the renderer films is this frame at
+   405 by 720 points (1080 by 1920 pixels), in dark mode, with the figure at the top and the
+   caption under it, above the band at the bottom where YouTube draws its own buttons and title.
+   Here it is scaled down to fit the window, the stepper under it. */
+.stage { flex: 1; min-height: 0; position: relative; }
+.frame { position: absolute; top: 0; left: 0; width: 405px; height: 720px; transform-origin: 0 0; transform: scale(var(--s, 1));
+  color-scheme: dark; background: var(--fm-paper); color: var(--fm-ink); overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-start; padding-top: 29px; box-sizing: border-box;
+  outline: 1px solid var(--fm-rule); }
+/* The figure lines up with the caption on the left and ends before the column of buttons that
+   YouTube draws on the right (see .yt). */
+.frame mtp-canvas { display: block; width: 78%; margin: 0 0 0 7%; }
+.caption { position: absolute; left: 7%; right: 14%; top: 80%; transform: translateY(-100%);
+  font: 600 17px/1.35 var(--fm-sans); color: var(--fm-ink); text-align: center; text-wrap: balance; }
+.caption.end { font-size: 20px; }
+/* YouTube's own controls over a Short, drawn at the sizes that published safe-zone guides
+   measure in the app (a 1080 by 1920 frame: about 120 px at the top, a 120 px column of buttons
+   on the right, about 380 px at the bottom), here in points (1 point = 8/3 pixels). Only on
+   this page, behind its switch: never in ?render, so never in the video. */
+.yt { position: absolute; inset: 0; pointer-events: none; color: #fff; font: 500 12px/1.3 Roboto, "Source Sans 3", sans-serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5); display: none; }
+.show-yt .yt { display: block; }
+.render .yt { display: none !important; }
+.yt svg { display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+.yt .band { position: absolute; left: 0; right: 0; outline: 1px dashed rgba(255, 255, 255, .25); }
+.yt .top { top: 0; height: 45px; display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding-right: 12px; }
+.yt .bottom { bottom: 0; height: 142px; background: linear-gradient(transparent, rgba(0, 0, 0, .45)); }
+.yt .side { position: absolute; right: 0; width: 45px; bottom: 150px; display: grid; justify-items: center; gap: 14px; }
+.yt .side span { display: grid; justify-items: center; gap: 2px; font-size: 11px; }
+.yt .who { position: absolute; left: 12px; bottom: 82px; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.yt .who i { width: 26px; height: 26px; border-radius: 50%; background: #e76f51; }
+.yt .who b { background: #fff; color: #0f0f0f; text-shadow: none; border-radius: 999px; padding: 5px 10px; font-weight: 600; }
+.yt .title { position: absolute; left: 12px; right: 60px; bottom: 44px; font-size: 13px; }
+.yt .sound { position: absolute; left: 12px; bottom: 18px; display: flex; align-items: center; gap: 5px; font-size: 11px; }
+.yt .disc { position: absolute; right: 9px; bottom: 14px; width: 28px; height: 28px; border-radius: 6px; background: #e76f51; outline: 2px solid #fff; }
+.yt .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 255, 255, .35); }
+.yt .bar::before { content: ""; position: absolute; inset: 0 60% 0 0; background: #f00; }
+.ytswitch { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font: 500 14px/1.4 var(--fm-sans);
+  color: var(--fm-quiet); cursor: pointer; white-space: nowrap; }
+.controls { display: flex; justify-content: center; padding-top: 12px; flex: none; }
+.dev > section > h2 { flex: none; }
+.script { overflow-y: auto; padding-right: 8px; }
+.record { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font: 500 14px/1.4 var(--fm-sans); }
+.record button { font: 600 14px/1 var(--fm-sans); padding: 10px 18px; border-radius: 999px; border: none; cursor: pointer;
+  background: var(--fm-terracotta); color: var(--fm-paper); }
+.record.on button { background: var(--fm-ink); }
+.record .status { color: var(--fm-quiet); }
+.beat { border-top: 1px solid var(--fm-rule); padding: 12px 0; }
+.beat header { display: flex; justify-content: space-between; font: 500 13px/1.4 var(--fm-sans); color: var(--fm-quiet); margin-bottom: 6px; }
+.beat p { margin: 0; font-size: 20px; line-height: 1.6; }
+.total { font: 600 13px/1.4 var(--fm-sans); color: var(--fm-quiet); padding-top: 12px; border-top: 1px solid var(--fm-rule); }
+.note { font: 400 13px/1.5 var(--fm-sans); color: var(--fm-quiet); margin: 0 0 8px; }
+/* The phrase that goes with the step just played, and the one the next step plays. */
+.script [data-step] { border-radius: 4px; transition: background .2s; }
+.script [data-step].now { background: color-mix(in srgb, var(--fm-terracotta) 22%, var(--fm-paper)); }
+.script [data-step].next { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--fm-terracotta) 60%, var(--fm-paper)); }
+
+/* ?render: the frame alone, unscaled, in a window of 405 by 720 points. */
+.render .dev { display: block; padding: 0; height: 100vh; }
+.render .dev > section:not(:first-child), .render .dev h2, .render .controls { display: none; }
+.render .frame { outline: none; }
+
+/* The hand that drags things in a short (see short.js). */
+.frame mtp-canvas circle[r="44.5"] { fill: url(#fm-finger) !important; }

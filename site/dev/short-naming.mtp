@@ -1,0 +1,180 @@
+; The figure of the short for the opinion on names, stepped through on its dev page
+; (short-naming.html), one step for each phrase of the script. Nothing in it answers to the pointer:
+; the hand that drags the arrow and the sliders is part of the picture.
+
+(import house paper ink soft terracotta teal indigo variable number)
+(import eases cubic-in-out)
+
+(font math (family '"Source Serif 4", serif') (size 34))
+(font math-it (family '"Source Serif 4", serif') (style 'italic') (size 34))
+(font title (family '"Source Serif 4", serif') (size 28))
+
+; Each step sets this first, so that no two steps end in the same state (see phrase in
+; explorations/inversion/pappus.mtp).
+(int phrase 0 (>= 0) (<= 30))
+
+; The two arrows. At 206.565 degrees v points against u, and a walk with a = 1 and b = 4/3 ends at the
+; origin.
+(point u const@[1.3 0.65])
+(real v-ang 112 (>= 60) (<= 210))
+(point v (polar 1.09008 v-ang))
+(real a 0 (>= -1.5) (<= 1.5))
+(real b 0 (>= -1.5) (<= 1.5))
+(bool one-line (> v-ang 206.5))
+(point turn (* a u))
+(point end (+ turn (* b v)))
+; When the second leg goes back over the first one, it starts a little to the side, so that both are seen.
+(real aside (if (and one-line (> (* a b) 0)) (min 1 (* 5 (abs b))) 0))
+(point second-start (+ turn (* aside [0.036 -0.072])))
+(bool home (and (> (abs a) 0.01) (< (abs end.x) 0.01) (< (abs end.y) 0.01)))
+
+; How much of each part is shown, from 0 to 1.
+(real fig-a 1 (>= 0) (<= 1))
+(real eq-a 0 (>= 0) (<= 1))
+(real third-a 0 (>= 0) (<= 1))
+(real walk-a 0 (>= 0) (<= 1))
+(real sliders-a 0 (>= 0) (<= 1))
+(real reaching-a 0 (>= 0) (<= 1))
+(real avoiding-a 0 (>= 0) (<= 1))
+; The bands under the arrows, the equations and the origin.
+(real glow-u 0 (>= 0) (<= 1))
+(real glow-v 0 (>= 0) (<= 1))
+(real glow-two 0 (>= 0) (<= 1))
+(real glow-third 0 (>= 0) (<= 1))
+(real glow-o 0 (>= 0) (<= 1))
+
+; The hand: 0 at the tip of v, 1 at the slider of u, 2 at the slider of v.
+(real hand-a 1 (>= 0) (<= 1))
+(int hand-on 0 (>= 0) (<= 2))
+(real knob const@0.85)
+(point knob-u [(* knob a) -2.1])
+(point knob-v [(* knob b) -2.7])
+(point hand-at (if (= hand-on 0) v (if (= hand-on 1) knob-u knob-v)))
+
+(scene plane
+  (group grid (defaults (stroke soft) (stroke-width 1) (stroke-opacity (* 0.2 fig-a)) (pointer-events false))
+    (foreach i 9 (line_ (from [(- (/ i 2) 2) -1.5]) (to [(- (/ i 2) 2) 2])))
+    (foreach j 8 (line_ (from [-2 (- (/ j 2) 1.5)]) (to [2 (- (/ j 2) 1.5)]))))
+  (group bands (defaults (stroke-width 16) (line-cap 'round') (pointer-events false))
+    (line_ (to u) (stroke indigo) (stroke-opacity (* 0.3 glow-u fig-a)))
+    (line_ (to v) (stroke teal) (stroke-opacity (* 0.3 glow-v fig-a))))
+  (group vectors (defaults (stroke-width 3) (head-end 'dart') (pointer-events false))
+    (line_ (to u) (stroke indigo) (opacity (* fig-a (- 1 (* 0.45 walk-a)))))
+    (line_ (to v) (stroke teal) (opacity (* fig-a (- 1 (* 0.45 walk-a))))))
+  (group walk (defaults (stroke-width 6) (line-cap 'round') (opacity (* fig-a walk-a)) (pointer-events false))
+    (line_ (to turn) (stroke indigo))
+    (polyline_ (points {turn second-start end}) (stroke teal) (fill none) (line-join 'round')))
+  (group names (defaults (face variable) (halign 'middle') (valign 'middle') (opacity fig-a) (pointer-events false))
+    (group u-name (shift u) (fixed-size true) (text_ 'u' (pos [14 -14]) (fill indigo)))
+    (group v-name (shift v) (fixed-size true) (text_ 'v' (pos (if (> v-ang 190) [-14 -14] [-20 8])) (fill teal))))
+  ; Where the walk ends.
+  (group end-mark (shift end) (fixed-size true)
+    (circle_ (r (if home 14 9)) (fill paper) (stroke terracotta) (stroke-width 3) (opacity (* fig-a walk-a)) (pointer-events false)))
+  (group origin (fixed-size true) (defaults (pointer-events false))
+    (circle_ (r 20) (fill ink) (opacity (* 0.25 glow-o fig-a)))
+    (circle_ (r 5) (fill ink) (opacity fig-a)))
+
+  ; The equations, set token by token.
+  (group equations (shift [0 0.35]) (fixed-size true) (defaults (fill ink) (halign 'middle') (valign 'middle') (opacity eq-a) (pointer-events false))
+    (rect_ (pos [0 30]) (width 252) (height 124) (rx 12) (ry 12) (fill teal) (opacity (* 0.25 glow-two eq-a)))
+    (rect_ (pos [0 -65]) (width 252) (height 56) (rx 12) (ry 12) (fill terracotta) (opacity (* 0.3 glow-third eq-a)))
+    (foreach k 2
+      (let ((y (- 60 (* 60 k))))
+        (text_ 'x' (pos [-82 y]) (face math-it))
+        (text_ (if (= k 0) '+' '−') (pos [-48 y]) (face math))
+        (text_ 'y' (pos [-14 y]) (face math-it))
+        (text_ '=' (pos [29 y]) (face math))
+        (text_ (if (= k 0) '2' '0') (pos [70 y]) (face math))))
+    (text_ '2' (pos [-34 -65]) (face math) (opacity (* eq-a third-a)))
+    (text_ 'x' (pos [-15 -65]) (face math-it) (opacity (* eq-a third-a)))
+    (text_ '=' (pos [29 -65]) (face math) (opacity (* eq-a third-a)))
+    (text_ '2' (pos [70 -65]) (face math) (opacity (* eq-a third-a))))
+
+  ; The sliders for how far the walk goes along each arrow, with a mark at 0.
+  (group sliders (defaults (opacity (* fig-a sliders-a)) (stroke none) (pointer-events false))
+    (foreach k 2
+      (let ((y (if (= k 0) -2.1 -2.7)) (at (if (= k 0) (* knob a) (* knob b))))
+        (rect_ (pos [0 y]) (width 2.9) (height 0.075) (rx 0.037) (ry 0.037) (fill soft) (fill-opacity 0.4))
+        (rect_ (pos [(* 0.5 at) y]) (width (abs at)) (height 0.075) (fill (if (= k 0) indigo teal)))
+        (rect_ (pos [0 y]) (width 0.025) (height 0.2) (fill soft))
+        (rect_ (pos [at y]) (width 0.34) (height 0.2) (rx 0.1) (ry 0.1) (fill paper) (stroke (if (= k 0) indigo teal)) (stroke-width 2.5)))))
+  (group slider-names (defaults (face variable) (halign 'middle') (valign 'middle') (opacity (* fig-a sliders-a)) (pointer-events false))
+    (group su-name (shift [-1.75 -2.1]) (fixed-size true) (text_ 'u' (fill indigo)))
+    (group sv-name (shift [-1.75 -2.7]) (fixed-size true) (text_ 'v' (fill teal))))
+
+  (group new-names (shift [0 -2.1]) (fixed-size true) (defaults (face title) (fill terracotta) (halign 'middle') (valign 'middle') (pointer-events false))
+    (text_ 'origin reaching' (opacity (* fig-a reaching-a)))
+    (text_ 'origin avoiding' (opacity (* fig-a avoiding-a))))
+
+  ; What the hand holds, and the hand: the page fills the empty circle of radius 44.5 with it, its
+  ; fingertip at the center (short.js).
+  (group hand (shift hand-at) (fixed-size true) (defaults (pointer-events false))
+    (circle_ (r 10) (fill teal) (stroke paper) (stroke-width 2) (opacity (if (= hand-on 0) (* fig-a hand-a) 0)))
+    (circle_ (r 44.5) (fill none) (stroke none) (opacity (* fig-a hand-a)))))
+
+(canvas figure (x -2) (y -3.487) (width 4) (height 5.787)
+    doc@'Two arrows from the origin, three equations, and a walk along the arrows.'
+  plane)
+
+(stepper short (in-order
+                 ; "Mathematics has a naming problem."
+                 (in-order (jump phrase 1)
+                   (move v-ang (to 165) (duration 0.8) (ease cubic-in-out))
+                   (move v-ang (to 75) (duration 1.1) (ease cubic-in-out))
+                   (move v-ang (to 112) (duration 0.6) (ease cubic-in-out)))
+                 ; "Take linear independence."
+                 (in-order (jump phrase 2) (move hand-a (to 0) (duration 0.4)))
+                 ; "Which of these two arrows is independent, and independent of what?"
+                 (in-order (jump phrase 3)
+                   (move glow-u (to 1) (duration 0.3)) (wait 0.5) (move glow-u (to 0) (duration 0.3))
+                   (move glow-v (to 1) (duration 0.3)) (wait 0.5) (move glow-v (to 0) (duration 0.3)))
+                 ; "You cannot tell from the picture."
+                 (jump phrase 4)
+                 ; "The name comes from equations."
+                 (in-order (jump phrase 5) (move fig-a (to 0) (duration 0.4)) (move eq-a (to 1) (duration 0.5)))
+                 ; "The third one is the sum of the first two, so it depends on them."
+                 (in-order (jump phrase 6) (at-once (move third-a (to 1) (duration 0.4)) (move glow-third (to 1) (duration 0.4))))
+                 ; "The first two are independent of each other. There, the name makes sense."
+                 (in-order (jump phrase 7) (at-once (move third-a (to 0.35) (duration 0.4)) (move glow-third (to 0) (duration 0.4))
+                                             (move glow-two (to 1) (duration 0.4))))
+                 ; "For arrows, the same definition is about walks."
+                 (in-order (jump phrase 8) (move eq-a (to 0) (duration 0.4)) (move fig-a (to 1) (duration 0.5)))
+                 ; "Start at the origin, and walk along the first arrow, as far as you like, forwards or backwards."
+                 (in-order (jump phrase 9)
+                   (at-once (move walk-a (to 1) (duration 0.4)) (move sliders-a (to 1) (duration 0.4)) (move glow-o (to 1) (duration 0.4)))
+                   (jump hand-on 1)
+                   (at-once (move hand-a (to 1) (duration 0.3)) (move glow-o (to 0) (duration 0.3)))
+                   (move a (to 1.3) (duration 1.3) (ease cubic-in-out))
+                   (move a (to -1.1) (duration 1.6) (ease cubic-in-out))
+                   (move a (to 0.8) (duration 1.2) (ease cubic-in-out)))
+                 ; "Then walk along the second one in the same way."
+                 (in-order (jump phrase 10)
+                   (move hand-a (to 0) (duration 0.2)) (jump hand-on 2) (move hand-a (to 1) (duration 0.2))
+                   (move b (to 1.2) (duration 0.9) (ease cubic-in-out))
+                   (move b (to -0.9) (duration 1.2) (ease cubic-in-out))
+                   (move b (to 0.8) (duration 0.9) (ease cubic-in-out)))
+                 ; "Can you arrive back at the origin?"
+                 (in-order (jump phrase 11) (move hand-a (to 0) (duration 0.2))
+                   (move glow-o (to 1) (duration 0.4)) (wait 0.6) (move glow-o (to 0) (duration 0.4)))
+                 ; "With these two arrows you cannot, unless you never set out."
+                 (in-order (jump phrase 12)
+                   (at-once (move a (to -0.9) (duration 0.9) (ease cubic-in-out)) (move b (to 0.5) (duration 0.9) (ease cubic-in-out)))
+                   (at-once (move a (to -0.4) (duration 0.7) (ease cubic-in-out)) (move b (to -0.9) (duration 0.7) (ease cubic-in-out)))
+                   (at-once (move a (to 0) (duration 0.8) (ease cubic-in-out)) (move b (to 0) (duration 0.8) (ease cubic-in-out))))
+                 ; "When both arrows lie on one line, you can."
+                 (in-order (jump phrase 13) (jump hand-on 0) (move hand-a (to 1) (duration 0.2))
+                   (move v-ang (to 206.565) (duration 1) (ease cubic-in-out))
+                   (move hand-a (to 0) (duration 0.2))
+                   (move a (to 1) (duration 0.7) (ease cubic-in-out))
+                   (move b (to 4/3) (duration 1) (ease cubic-in-out)))
+                 ; "Their usual name is linearly dependent. I would call them origin reaching."
+                 (in-order (jump phrase 14) (move sliders-a (to 0) (duration 0.4)) (move reaching-a (to 1) (duration 0.5)))
+                 ; "And I would call the first two origin avoiding."
+                 (in-order (jump phrase 15) (move reaching-a (to 0) (duration 0.3))
+                   (move v-ang (to 112) (duration 0.9) (ease cubic-in-out)) (move avoiding-a (to 1) (duration 0.4)))
+                 ; "A good name reminds you of the definition."
+                 (jump phrase 16)
+                 ; "The whole opinion is at firsthandmath.com/naming."
+                 (in-order (jump phrase 17) (wait 0.3)))
+    (label 'short')
+  doc@'Steps through the short, one phrase of its script at a time.')
