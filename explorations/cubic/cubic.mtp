@@ -7,7 +7,6 @@
 
 (import house paper ink soft terracotta teal indigo variable)
 (import eases cubic-in-out)
-(import math clamped)
 
 (real b 0.5 (>= -1) (<= 1))
 (real c -3 (>= -5) (<= 1))
