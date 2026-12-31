@@ -68,6 +68,13 @@ build name:
     (cd "$stage" && uv run --project {{rsm}} rsm build {{name}}.rsm $bar --css ../../theme/page.css -o out/index.html)
     mkdir -p "_site/{{name}}/assets"
     cp -R "$stage"/out/assets/. "_site/{{name}}/assets/"
+    # The page shows the figure of its short over the full screen (public/full.js). A short with a
+    # figure of its own has it in site/dev/, and the page's assets get a compiled copy.
+    if [ -f site/dev/short-{{name}}.mtp ]; then
+      mkdir -p _build/dev "_site/{{name}}/assets/figs"
+      cp house.mtp site/dev/short-{{name}}.mtp _build/dev/
+      uv run --project {{mtp}} mtp compile _build/dev/short-{{name}}.mtp -o "_site/{{name}}/assets/figs/short-{{name}}.mtpc"
+    fi
     uv run --no-project python site/compose.py site/content-page.html "$dir"/page.json "$stage"/out/index.html "_site/{{name}}/index.html"
 
 # The site's own pages and every exploration.

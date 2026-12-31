@@ -1,6 +1,9 @@
 ; The figure of the short for the opinion on names, stepped through on its dev page
 ; (short-naming.html), one step for each phrase of the script. Nothing in it answers to the pointer:
 ; the hand that drags the arrow and the sliders is part of the picture.
+;
+; The page of the opinion shows the same figure over the full screen (public/full.js), by the canvas
+; full-view. It starts as the short's last frame, and there the reader turns v.
 
 (import house paper ink soft terracotta teal indigo variable number)
 (import eases cubic-in-out)
@@ -12,6 +15,9 @@
 ; Each step sets this first, so that no two steps end in the same state (see phrase in
 ; explorations/inversion/pappus.mtp).
 (int phrase 0 (>= 0) (<= 30))
+; Whether this copy is the one over the full screen, set when its canvas, full-view, first comes into
+; view.
+(bool in-full false)
 
 ; The two arrows. At 206.565 degrees v points against u, and a walk with a = 1 and b = 4/3 ends at the
 ; origin.
@@ -102,10 +108,16 @@
     (group su-name (shift [-1.75 -2.1]) (fixed-size true) (text_ 'u' (fill indigo)))
     (group sv-name (shift [-1.75 -2.7]) (fixed-size true) (text_ 'v' (fill teal))))
 
+  ; Over the full screen the reader turns v, so the name follows the arrows.
   (group new-names (shift [0 -2.1]) (fixed-size true) (defaults (face title) (fill terracotta) (halign 'middle') (valign 'middle') (pointer-events false))
-    (text_ 'origin reaching' (opacity (* fig-a reaching-a)))
-    (text_ 'origin avoiding' (opacity (* fig-a avoiding-a))))
+    (text_ 'origin reaching' (opacity (* fig-a (if in-full (if one-line 1 0) reaching-a))))
+    (text_ 'origin avoiding' (opacity (* fig-a (if in-full (if one-line 0 1) avoiding-a)))))
 
+  ; Over the full screen, the disk at the tip of v by which the reader turns it. The page draws arrows
+  ; in the empty circle of radius 10.5.
+  (group v-grip (shift v) (fixed-size true) (defaults (opacity (if in-full 1 0)))
+    (circle_ (r 10) (fill teal) (stroke paper) (stroke-width 2))
+    (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false)))
   ; What the hand holds, and the hand: the page fills the empty circle of radius 44.5 with it, its
   ; fingertip at the center (short.js).
   (group hand (shift hand-at) (fixed-size true) (defaults (pointer-events false))
@@ -115,6 +127,29 @@
 (canvas figure (x -2) (y -3.487) (width 4) (height 5.787)
     doc@'Two arrows from the origin, three equations, and a walk along the arrows.'
   plane)
+
+; The short's last movement and the first one of the full-screen figure are the same: the hand turns v
+; to and fro. The two arrows never lie on one line on the way, so the walk does not end at the origin.
+(animation sway ()
+  (in-order (move v-ang (to 150) (duration 0.8) (ease cubic-in-out)) (move v-ang (to 80) (duration 1.3) (ease cubic-in-out))
+    (move v-ang (to 112) (duration 0.8) (ease cubic-in-out))))
+
+(canvas full-view (x -2) (y -3.487) (width 4) (height 5.787)
+    doc@'The figure of the short, for the reader to change.'
+  plane
+  (on-view (at-once (jump in-full true) (jump a 1) (jump b 4/3) (jump walk-a 1))
+    doc@'Puts this copy in the state of the short\'s last frame.')
+  ; In an on-ready and not in the on-view, so that a reader who drags the disk at once takes over.
+  (on-ready (in-order (wait 0.6) (sway) (wait 0.3) (move hand-a (to 0) (duration 0.3)))
+    doc@'Shows once what can be dragged.')
+  (on-dragstart v-grip (jump hand-a 0)
+    doc@'Takes the hand away.')
+  ; v keeps its length and turns to the pointer. Below 68 degrees the walk would end outside the
+  ; picture. Within 7 degrees of the line of u, v goes onto that line, since no finger stops exactly there.
+  (on-drag v-grip (as s)
+      (move v-ang (to (let ((turned (or? (unwrap s.arg) 112)))
+                        (if (> turned 315) 68 (if (> turned 199.5) 206.565 (clamped turned 68 199.5))))))
+    doc@'Turns v about the origin. Near the line of u, v goes onto that line.'))
 
 (stepper short (in-order
                  ; "Mathematics has a naming problem."
@@ -174,7 +209,8 @@
                    (move v-ang (to 112) (duration 0.9) (ease cubic-in-out)) (move avoiding-a (to 1) (duration 0.4)))
                  ; "A good name reminds you of the definition."
                  (jump phrase 16)
-                 ; "The whole opinion is at firsthandmath.com/naming."
-                 (in-order (jump phrase 17) (wait 0.3)))
+                 ; "The whole opinion is at firsthandmath.com/naming." The hand turns v, as the
+                 ; figure on the page does when it opens.
+                 (in-order (jump phrase 17) (move hand-a (to 1) (duration 0.2)) (sway)))
     (label 'short')
   doc@'Steps through the short, one phrase of its script at a time.')
