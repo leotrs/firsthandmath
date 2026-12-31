@@ -1,5 +1,15 @@
 {
   "cite": "Leo Torres, \"Stretching a cubic onto itself\", Firsthand Math, 30 December 2026.",
   "source": "This page and its figures, on <a href=\"https://github.com/leotrs/firsthandmath/tree/main/explorations/cubic\">GitHub</a>. The page is written in <a href=\"https://github.com/aris-pub/rsm\">RSM</a> and the figures in <a href=\"https://github.com/aris-pub/mathterpiece\">mathterpiece</a>.",
-  "licence": "Text and figures under <a href=\"https://creativecommons.org/licenses/by-nc/4.0/\">CC BY-NC 4.0</a>."
+  "licence": "Text and figures under <a href=\"https://creativecommons.org/licenses/by-nc/4.0/\">CC BY-NC 4.0</a>.",
+  "full": {
+    "name": "The two regions of a cubic",
+    "model": "/cubic/assets/figs/short-cubic.mtpc",
+    "canvas": "full-view",
+    "shape": "4.6 / 6.656",
+    "hint": "Drag the dot. The area stays 16 times as large.",
+    "alt": "A cubic with its tangents at P and at Q, and a copy of the region A that covers the region B.",
+    "minutes": 11,
+    "video": "https://www.youtube.com/@FirsthandMath"
+  }
 }

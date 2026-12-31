@@ -4,6 +4,9 @@
 ;
 ; The cubic is y = x^3 + c x, with its inflection point at [0 0]. P is at x = u, so Q is at -2u and R
 ; at 4u. The map (x, y) -> (x, y - c x) sends the graph to the one of x^3 and keeps every area.
+;
+; The page of the morsel shows the same figure over the full screen (public/full.js), by the canvas
+; full-view. It starts as the short's last frame, and there the reader drags P and the slider.
 
 (import house paper ink soft terracotta teal indigo variable number)
 (import eases cubic-in-out)
@@ -13,6 +16,9 @@
 ; Each step sets this first, so that no two steps end in the same state (see phrase in
 ; explorations/inversion/pappus.mtp).
 (int phrase 0 (>= 0) (<= 30))
+; Whether this copy is the one over the full screen, set when its canvas, full-view, first comes into
+; view.
+(bool in-full false)
 
 ; Below 0.35 only in the first step, before the tangents and the regions are drawn.
 (real u 0.55 (>= -1.3) (<= 0.6))
@@ -26,6 +32,7 @@
 (point p (at u))
 (point q (at (* -2 u)))
 (point r (at (* 4 u)))
+(real side (if (< u 0) -1 1))
 (func[list[point]] along ((real s) (real t)) (map (range 0 1 (num 60)) (fn k (at (lerp s t k)))))
 
 ; The copy of A: turned by an angle about the inflection point, and stretched by two factors.
@@ -76,12 +83,15 @@
     (group i-dot (fixed-size true) (circle_ (r 4.5) (fill ink) (stroke none) (opacity i-a))))
   (group names (defaults (face variable) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
     (group p-name (shift p) (fixed-size true) (text_ 'P' (pos [-21 -11]) (opacity (- 1 image-a))))
-    (group q-name (shift q) (fixed-size true) (text_ 'Q' (pos (if (> c -1.2) [-18 10] [-7 22])) (opacity q-a)))
-    (group r-name (shift r) (fixed-size true) (text_ 'R' (pos [19 -9]) (opacity r-a)))
+    ; With P on the other side of the inflection point, which only the reader of the full-screen figure
+    ; reaches while Q and R are shown, the picture is turned by half a turn, and so are these names.
+    (group q-name (shift q) (fixed-size true) (text_ 'Q' (pos (* side (if (> c -1.2) [-18 10] [-7 22]))) (opacity q-a)))
+    (group r-name (shift r) (fixed-size true) (text_ 'R' (pos (* side [19 -9])) (opacity r-a)))
     (group a-name (shift (* 0.5 (+ (at (* -1 u)) (lerp q p 1/3)))) (fixed-size true)
       (text_ 'A' (pos [-8 -24]) (fill teal) (opacity (* regions-a (- 1 copy-a)))))
     (group b-name (shift (* 0.5 (+ (at (* 2 u)) (lerp q r 2/3)))) (fixed-size true)
-      (text_ 'B' (fill (if (> upward 4) ink indigo)) (opacity regions-a))))
+      ; With P near the inflection point, B is too small to hold its name.
+      (text_ 'B' (fill (if (> upward 4) ink indigo)) (opacity (if (< (abs u) 0.3) 0 regions-a)))))
   ; The two facts, one after the other in the same place, above the graph.
   (group facts (shift [-0.45 3.55]) (fixed-size true) (defaults (face math) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
     (text_ 'area of B = 16 × area of A' (pos [22 0]) (opacity (* ratio-a (- 1 product-a))))
@@ -93,6 +103,13 @@
   (group equation (shift [0.35 -1.7]) (fixed-size true) (defaults (pointer-events false))
     (text_ (if (< (abs c) 0.05) 'y = x³' f'y = x³ {sign} {(abs c):.1f} x') (face variable) (fill ink)
         (halign 'middle') (valign 'middle') (opacity slider-a)))
+  ; Over the full screen, what the reader drags: the disk at P, in whose empty circle of radius 10.5
+  ; the page draws arrows, and the knob of the slider, under a shape that is not seen.
+  (group p-grip (shift p) (fixed-size true) (defaults (opacity (if in-full 1 0)))
+    (circle_ (r 11) (fill terracotta) (stroke paper) (stroke-width 2))
+    (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false)))
+  (group c-grip (shift knob)
+    (rect_ (width 0.38) (height 0.22) (fill paper) (fill-opacity 0)))
   ; What the hand holds, and the hand: the page fills the empty circle of radius 44.5 with it, its
   ; fingertip at the center (short.js).
   (group hand (shift hand-at) (fixed-size true) (defaults (pointer-events false))
@@ -102,6 +119,32 @@
 (canvas figure (x -1.95) (y -2.456) (width 4.6) (height 6.656)
     doc@'A cubic with its tangents at P and at Q, and a copy of the region A that is turned and stretched until it covers B.'
   plane)
+
+; The short's last movement and the first one of the full-screen figure are the same: the hand drags P
+; along the graph and back, and the copy of A keeps covering B.
+(animation sway ()
+  (in-order (move u (to 0.38) (duration 1.1) (ease cubic-in-out)) (move u (to 0.55) (duration 1.1) (ease cubic-in-out))))
+
+(canvas full-view (x -1.95) (y -2.456) (width 4.6) (height 6.656)
+    doc@'The figure of the short, for the reader to change.'
+  plane
+  (on-view (at-once (jump in-full true) (jump tan-p 1) (jump tan-q 1) (jump q-a 1) (jump r-a 1) (jump i-a 1)
+             (jump regions-a 1) (jump ratio-a 1) (jump product-a 1) (jump slider-a 1) (jump c 0)
+             (jump copy-a 1) (jump image-a 1) (jump spin 180) (jump across 2) (jump upward 8))
+    doc@'Puts this copy in the state of the short\'s last frame.')
+  ; In an on-ready and not in the on-view, so that a reader who drags P at once takes over.
+  (on-ready (in-order (wait 0.6) (sway) (wait 0.3) (move hand-a (to 0) (duration 0.3)))
+    doc@'Shows once what can be dragged.')
+  (on-dragstart p-grip (jump hand-a 0)
+    doc@'Takes the hand away.')
+  (on-dragstart c-grip (jump hand-a 0)
+    doc@'Takes the hand away.')
+  ; P follows the pointer from left to right. Between -0.38 and 0.55, Q and R stay in the picture for
+  ; every cubic of the slider.
+  (on-drag p-grip (as pointer) (move u (to (clamped pointer.x -0.38 0.55)))
+    doc@'Moves P along the graph.')
+  (on-drag c-grip (as pointer) (move c (to (clamped (- (/ (- pointer.x 0.35) 0.55) 1.5) -4 1)))
+    doc@'Sets the coefficient of x in the cubic.'))
 
 (stepper short (in-order
                  ; "Take a cubic, and almost any point P on its graph."
@@ -154,7 +197,8 @@
                  (in-order (jump phrase 15) (move glow-b (to 1) (duration 0.4)) (wait 0.4) (move glow-b (to 0) (duration 0.4)))
                  ; "Two times eight is 16."
                  (in-order (jump phrase 16) (move product-a (to 1) (duration 0.4)))
-                 ; "Try it yourself at firsthandmath.com/cubic."
-                 (in-order (jump phrase 17) (wait 0.3)))
+                 ; "Try it yourself at firsthandmath.com/cubic." The hand drags P, as the figure
+                 ; on the page does when it opens.
+                 (in-order (jump phrase 17) (jump hand-on 0) (move hand-a (to 1) (duration 0.2)) (sway)))
     (label 'short')
   doc@'Steps through the short, one phrase of its script at a time.')
