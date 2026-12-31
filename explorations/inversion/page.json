@@ -11,5 +11,11 @@
     "alt": "A Pappus chain between two circles tangent at T, and its image, a stack of equal circles.",
     "minutes": 8,
     "video": "https://www.youtube.com/@FirsthandMath"
+  },
+  "home": {
+    "order": 3,
+    "kind": "Morsel",
+    "title": "Turning a circle inside out",
+    "line": "The center of each circle in the chain lies a whole number of its diameters above the line."
   }
 }

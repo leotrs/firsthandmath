@@ -11,5 +11,11 @@
     "alt": "A cubic with its tangents at P and at Q, and a copy of the region A that covers the region B.",
     "minutes": 11,
     "video": "https://www.youtube.com/@FirsthandMath"
+  },
+  "home": {
+    "order": 1,
+    "kind": "Morsel",
+    "title": "Stretching a cubic onto itself",
+    "line": "The second region is exactly 16 times as large as the first one, for every cubic and every point P."
   }
 }

@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="/base.css">
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/pages.css">
+<link rel="stylesheet" href="/home.css">
+<script type="module" async fetchpriority="high" src="/mathterpiece.js"></script>
 </head>
 <body>
 <header class="fm-site">
@@ -17,43 +19,17 @@
 <nav><a href="/#explorations" aria-current="page">Explorations</a><a href="https://www.youtube.com/@FirsthandMath">Videos<svg class="fm-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6"/><path d="M11 13l9 -9"/><path d="M15 4h5v5"/></svg></a><a href="/about/">About</a><button class="fm-theme" type="button" aria-label="Dark mode" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button class="fm-more" type="button" aria-label="More" aria-haspopup="menu" aria-expanded="false" aria-controls="fm-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg></button></nav><div class="fm-menu" id="fm-menu" role="menu" hidden><a role="menuitem" class="fm-narrow" href="/#explorations" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6h-6z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6h-6z"/><path d="M14 14h6v6h-6z"/></svg>Explorations</a><a role="menuitem" class="fm-narrow" href="https://www.youtube.com/@FirsthandMath"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4z"/><path d="M3 8a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -8"/></svg>Videos<svg class="fm-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6"/><path d="M11 13l9 -9"/><path d="M15 4h5v5"/></svg></a><a role="menuitem" href="/about/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/></svg>About</a><hr><button role="menuitem" type="button" class="fm-mode"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg><span class="moon">Dark mode</span><span class="sun">Light mode</span></button></div>
 </header>
 <main class="fm-home">
+<h1 class="fm-unseen">Firsthand Math</h1>
+<!-- The figures of the shorts, put here by site/home.py. -->
+<div class="fm-feed" id="explorations">
+<!-- shorts -->
+</div>
+<div class="fm-below">
 <section class="fm-masthead">
 <p class="fm-tagline">Mathematics: explained, explored and experienced <span class="fm-key">firsthand.</span></p>
 <p class="fm-masthead-note">Interactive explorations of mathematics, from classic theorems to recent research, where the reader manipulates the math directly instead of only nodding along.</p>
 </section>
-<section class="fm-hero">
-<div class="fm-hero-text">
-<span class="fm-kind fm-morsel">Latest morsel</span>
-<h1><a href="/cubic/">Stretching a cubic onto itself</a></h1>
-<p>An affine map multiplies all areas by the same factor. Because of this, some facts about all triangles can be derived from elementary facts about the equilateral triangle, and facts about tangents to any cubic polynomial can be derived from <span style="white-space: nowrap"><i>f</i>(<i>x</i>) = <i>x</i>³</span>.</p>
-<p class="fm-meta">30 December 2026 · 11 minute read</p>
-</div>
-<a class="fm-hero-figure" href="/cubic/" aria-label="Stretching a cubic onto itself">
-<img class="fm-for-light" src="/images/cubic-light.png" alt="The graph of a cubic with two of its tangents, and the two regions that they enclose.">
-<img class="fm-for-dark" src="/images/cubic-dark.png" alt="The graph of a cubic with two of its tangents, and the two regions that they enclose.">
-</a>
-</section>
-<section class="fm-gallery" id="explorations" aria-label="More explorations">
-<a class="fm-card" href="/naming/">
-<span class="fm-card-figure">
-<img class="fm-for-light" src="/images/naming-light.png" alt="Three arrows from the origin, two of them on one line.">
-<img class="fm-for-dark" src="/images/naming-dark.png" alt="Three arrows from the origin, two of them on one line.">
-</span>
-<span class="fm-kind fm-opinion">Opinion</span>
-<h2>Mathematics has a naming problem</h2>
-<p>Linear independence is a good name for equations, and a bad one for vectors drawn as arrows. A linear combination of vectors is a walk that starts at the origin, and this leads to a better name.</p>
-<p class="fm-meta">30 December 2026 · 6 minute read</p>
-</a>
-<a class="fm-card" href="/inversion/">
-<span class="fm-card-figure">
-<img class="fm-for-light" src="/images/inversion-light.png" alt="A circle, a point and its inverse across the circle, with two circles and their images.">
-<img class="fm-for-dark" src="/images/inversion-dark.png" alt="A circle, a point and its inverse across the circle, with two circles and their images.">
-</span>
-<span class="fm-kind fm-morsel">Morsel</span>
-<h2>Turning a circle inside out</h2>
-<p>Inversion in a circle maps the inside of the circle to the outside and the outside to the inside, sending points near the center far away and far points close to the center. It maps circles through the center to straight lines, and it preserves the angles between curves.</p>
-<p class="fm-meta">8 November 2026 · 8 minute read</p>
-</a>
+<section class="fm-gallery" aria-label="More explorations">
 <a class="fm-card" href="/turan/">
 <span class="fm-card-figure">
 <img class="fm-for-light" src="/images/turan-light.png" alt="The Turán graph on eight vertices in three parts, every vertex joined to every vertex of the other parts.">
@@ -65,10 +41,12 @@
 <p class="fm-meta">1 September 2026 · 27 minute read</p>
 </a>
 </section>
+</div>
 </main>
 <footer class="fm-footer">
 <span>Firsthand Math · Leo Torres</span>
 <nav aria-label="Site details"><a href="https://github.com/leotrs/firsthandmath">Source</a><a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a><a href="https://github.com/leotrs/firsthandmath/issues">Report a mistake</a></nav>
 </footer>
+<script src="/home.js"></script>
 </body>
 </html>

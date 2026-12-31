@@ -18,6 +18,8 @@ rsm := env("RSM", home_directory() / "aris/rsm")
 site:
     mkdir -p _site
     cp -R public/. _site/
+    # The figures of the shorts, on the home page. Their models come with `just build NAME`.
+    uv run --no-project python site/home.py _site
     # The runtime is built from the local mathterpiece checkout, so the site runs its current source.
     cd {{mtp}}/web && pnpm build >/dev/null
     cp {{mtp}}/web/dist/mathterpiece.js _site/mathterpiece.js

@@ -11,5 +11,11 @@
     "alt": "Two arrows u and v from the origin, and a walk along the first and then along the second.",
     "minutes": 6,
     "video": "https://www.youtube.com/@FirsthandMath"
+  },
+  "home": {
+    "order": 2,
+    "kind": "Opinion",
+    "title": "Mathematics has a naming problem",
+    "line": "A walk along two arrows returns to the origin only when both arrows lie on one line."
   }
 }
