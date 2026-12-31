@@ -33,6 +33,17 @@ out = out.replace('<div class="fm-body"></div>', f'<div class="fm-body">{body.gr
 # A page first published elsewhere names that copy as the original, for search engines.
 if page.get("canonical"):
     out = out.replace("</head>", f'<link rel="canonical" href="{page["canonical"]}">\n</head>', 1)
+# The figure of the page's short, over the full screen at #play (public/full.js).
+if full := page.get("full"):
+    layer = f"""<template id="fm-full"><section class="fm-full" role="dialog" aria-label="{full['name']}">
+<mtp-model id="fm-full-model" src="{full['model']}"></mtp-model>
+<p class="fm-full-hint">{full['hint']}</p>
+<div class="fm-full-figure" style="--fm-full-shape: {full['shape']}"><mtp-canvas model="fm-full-model" name="{full['canvas']}" role="img" aria-label="{full['alt']}"></mtp-canvas></div>
+<div class="fm-full-ways"><a class="fm-full-read" href="./">Read the explanation <small>{full['minutes']} min</small></a><a class="fm-full-back" href="{full['video']}">Back to YouTube</a></div>
+</section></template>
+"""
+    out = out.replace("</head>", '<link rel="stylesheet" href="/full.css">\n<script src="/full.js"></script>\n</head>', 1)
+    out = out.replace('<header class="fm-site">', layer + '<header class="fm-site">', 1)
 out = out.replace("<dd>Citation</dd>", f'<dd>{page["cite"]}</dd>')
 out = out.replace("<dd>Source</dd>", f'<dd>{page["source"]}</dd>')
 out = out.replace("<dd>Licence</dd>", f'<dd>{page["licence"]}</dd>')

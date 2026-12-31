@@ -1,0 +1,28 @@
+/* The figure of a short over the full screen, on the page of its morsel (full.js). It is in dark colors, as
+   the video is, whichever mode the page has. */
+.fm-full { display: none; }
+.fm-full-on, .fm-full-on body { overflow: hidden; background: #17181c; }
+/* The svg elements in the body hold the patterns that figures are filled with. */
+.fm-full-on body > :not(.fm-full, svg) { visibility: hidden; }
+.fm-full-on .fm-full {
+  color-scheme: dark; position: fixed; inset: 0; z-index: 50; box-sizing: border-box; height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: var(--fm-paper); color: var(--fm-ink);
+}
+/* The figure takes the height that the hint and the buttons leave, and keeps its shape. */
+.fm-full-figure { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; container-type: size; }
+.fm-full-figure mtp-canvas { display: block; width: min(100cqw, 100cqh * var(--fm-full-shape)); }
+.fm-full-hint { margin: 0; font: 600 18px/1.35 var(--fm-sans); text-align: center; text-wrap: balance; }
+.fm-full-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.fm-full-ways > * {
+  display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 46px; padding: 0 20px;
+  border: 1px solid transparent; border-radius: 999px; font: 600 16px/1 var(--fm-sans); text-decoration: none; cursor: pointer;
+}
+.fm-full-read { background: var(--fm-terracotta); color: #17181c; }
+.fm-full-read small { font-size: 14px; font-weight: 500; }
+.fm-full-back { background: none; border-color: color-mix(in srgb, var(--fm-ink) 35%, transparent); color: var(--fm-ink); }
+.fm-full-ways > :focus-visible { outline: 2px solid var(--fm-ink); outline-offset: 3px; }
+
+/* The hand of the shorts, drawn in an empty circle of radius 44.5 (site/dev/short.js has the same). */
+.fm-full circle[r="44.5"] { fill: url(#fm-finger) !important; }
