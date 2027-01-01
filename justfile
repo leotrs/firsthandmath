@@ -148,6 +148,17 @@ check-statics:
 dev name:
     uv run --no-project --with livereload python site/dev.py {{name}}
 
+# Record the voice of a short on a phone in the same Wi-Fi. It prints one address for each short, and puts the
+# recordings in _takes/.
+booth:
+    uv run --no-project python site/booth.py
+
+# The video of a recording from the phone: find the phrases in the voice, then draw the figure in time with them.
+# Needs `just serve`.
+video take:
+    uv run --no-project --python 3.12 --with faster-whisper --with numpy python site/align.py {{take}}
+    node site/render-short.mjs {{without_extension(take)}}.json
+
 # Serve the built site.
 serve port="8896":
     uv run --no-project python site/serve.py {{port}}

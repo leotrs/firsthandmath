@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recording booth</title>
+<!-- The script of a short on a phone, with the recorder under it. site/booth.py puts the script in, and takes the
+     recording. -->
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #17181c; color: #ece6da; font: 25px/1.5 Georgia, serif; -webkit-text-size-adjust: none; }
+main { padding: max(20px, env(safe-area-inset-top)) 22px 210px; }
+main p { margin: 0 0 1.1em; }
+.panel { position: fixed; inset: auto 0 0; padding: 14px 22px max(18px, env(safe-area-inset-bottom)); background: #222329; border-top: 1px solid #3a3b42; font: 16px/1.4 system-ui, sans-serif; }
+.meter { height: 8px; border-radius: 4px; background: #3a3b42; overflow: hidden; margin-bottom: 10px; }
+.meter i { display: block; height: 100%; width: 0; background: #4cc2b3; }
+.meter.loud i { background: #f08a6c; }
+.status { min-height: 2.8em; margin: 0 0 10px; }
+button { width: 100%; padding: 15px; border: 0; border-radius: 999px; background: #f08a6c; color: #17181c; font: 600 19px system-ui, sans-serif; }
+button:disabled { opacity: .5; }
+audio { width: 100%; margin-bottom: 10px; }
+[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main><!-- script --></main>
+<div class="panel">
+  <div class="meter"><i></i></div>
+  <audio controls hidden></audio>
+  <p class="status">Hold the phone a hand's width from your mouth, a little to the side.</p>
+  <button type="button">Record</button>
+</div>
+<script>
+const button = document.querySelector("button");
+const status = document.querySelector(".status");
+const meter = document.querySelector(".meter");
+const player = document.querySelector("audio");
+let recorder = null;
+let last = null;
+let lock = null;
+
+// The phone's own changes to the sound are off: they are made for calls in noisy places.
+const SOUND = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
+const KINDS = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
+
+const send = async () => {
+  button.disabled = true;
+  status.textContent = "Sending to your computer…";
+  try {
+    const answer = await fetch(location.href, { method: "POST", body: last, headers: { "Content-Type": last.type.split(";")[0] } });
+    if (!answer.ok) throw new Error(answer.status);
+    status.textContent = "It is on your computer. You can listen to it here, or record again.";
+    button.textContent = "Record again";
+    last = null;
+  } catch {
+    status.textContent = "Sending failed. The recording is still on this page: check the Wi-Fi and try again.";
+    button.textContent = "Send again";
+  }
+  button.disabled = false;
+};
+
+const record = async () => {
+  let mic;
+  try {
+    mic = await navigator.mediaDevices.getUserMedia({ audio: SOUND });
+  } catch (e) {
+    status.textContent = `The page did not get the microphone (${e.name}).`;
+    return;
+  }
+  // The screen stays on while the script is read.
+  lock = await navigator.wakeLock?.request("screen").catch(() => null);
+  const type = KINDS.find((k) => MediaRecorder.isTypeSupported(k));
+  recorder = new MediaRecorder(mic, { ...(type && { mimeType: type }), audioBitsPerSecond: 192000 });
+  const chunks = [];
+  recorder.ondataavailable = (e) => chunks.push(e.data);
+
+  const sound = new AudioContext();
+  const look = sound.createAnalyser();
+  look.fftSize = 2048;
+  sound.createMediaStreamSource(mic).connect(look);
+  const wave = new Float32Array(look.fftSize);
+  const start = Date.now();
+  let high = 0;
+  const timer = setInterval(() => {
+    look.getFloatTimeDomainData(wave);
+    const peak = Math.max(...wave.map(Math.abs));
+    high = Math.max(high, peak);
+    meter.firstElementChild.style.width = `${Math.min(100, Math.max(0, 100 + (20 * Math.log10(peak + 1e-6)) * 2))}%`;
+    meter.classList.toggle("loud", peak > 0.95);
+    const s = Math.floor((Date.now() - start) / 1000);
+    status.textContent = `Recording ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}${s > 5 && high < 0.05 ? ". It is very quiet: come closer." : ""}`;
+  }, 100);
+
+  recorder.onstop = () => {
+    clearInterval(timer);
+    mic.getTracks().forEach((t) => t.stop());
+    sound.close();
+    lock?.release();
+    meter.firstElementChild.style.width = "0";
+    last = new Blob(chunks, { type: recorder.mimeType || type || "audio/mp4" });
+    recorder = null;
+    player.src = URL.createObjectURL(last);
+    player.hidden = false;
+    send();
+  };
+  player.hidden = true;
+  recorder.start();
+  button.textContent = "Stop";
+  scrollTo({ top: 0, behavior: "smooth" });
+};
+
+button.addEventListener("click", () => {
+  if (recorder) recorder.stop();
+  else if (last) send();
+  else record();
+});
+// A page that is closed by accident would lose the recording.
+addEventListener("beforeunload", (e) => { if (recorder || last) e.preventDefault(); });
+</script>
+</body>
+</html>
