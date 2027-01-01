@@ -134,6 +134,12 @@ const pieces = (text) => {
     }
   }
   if (piece.length) out.push(piece.join(" "));
+  // One or two words alone are gone before they are read, so the last two pieces share their words.
+  if (out.length > 1 && count(out.at(-1)) < 3) {
+    const both = out.splice(-2).join(" ").split(" ");
+    const half = Math.ceil(both.length / 2);
+    out.push(both.slice(0, half).join(" "), both.slice(half).join(" "));
+  }
   return out;
 };
 const captionAt = (steps, duration, t) => {
