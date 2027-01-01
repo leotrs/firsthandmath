@@ -65,7 +65,8 @@ const follow = (now) => {
 requestAnimationFrame(follow);
 
 // Word counts and spoken times, so the script's length is seen while it is edited.
-const WPM = 150;
+// Leo's pace in the longer phrases of his recordings.
+const WPM = 190;
 let words = 0;
 for (const beat of document.querySelectorAll(".beat")) {
   const n = beat.querySelector("p").textContent.trim().split(/\s+/).length;

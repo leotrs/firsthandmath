@@ -186,14 +186,14 @@
                  (in-order (jump phrase 7) (move line-a (to 1) (duration 0.5)))
                  ; "and w does not."
                  (in-order (jump phrase 8)
-                   (move glow-w (to 1) (duration 0.3)) (wait 0.5) (move glow-w (to 0) (duration 0.3)))
+                   (move glow-w (to 1) (duration 0.25)) (wait 0.3) (move glow-w (to 0) (duration 0.25)))
                  ; "These arrows are linearly dependent,"
                  (jump phrase 9)
                  ; "even though w depends on neither u nor v,"
-                 (in-order (jump phrase 10) (jump hand-on 3) (move hand-a (to 1) (duration 0.2))
-                   (move w (to [1.5 -0.7]) (duration 0.8) (ease cubic-in-out))
-                   (move w (to [-0.9 1.3]) (duration 1.3) (ease cubic-in-out))
-                   (move w (to [0.8 -1.15]) (duration 1.1) (ease cubic-in-out)))
+                 (in-order (jump phrase 10) (jump hand-on 3) (move hand-a (to 1) (duration 0.15))
+                   (move w (to [1.5 -0.7]) (duration 0.45) (ease cubic-in-out))
+                   (move w (to [-0.9 1.3]) (duration 0.85) (ease cubic-in-out))
+                   (move w (to [0.8 -1.15]) (duration 0.75) (ease cubic-in-out)))
                  ; "so the word “dependent” is misleading here."
                  (in-order (jump phrase 11) (move hand-a (to 0) (duration 0.2)))
                  ; "For arrows, a linear combination is a walk that starts at the origin"
@@ -203,13 +203,12 @@
                    (at-once (move walk-a (to 1) (duration 0.4)) (move sliders-a (to 1) (duration 0.4)) (move glow-o (to 1) (duration 0.4)))
                    (wait 0.4) (move glow-o (to 0) (duration 0.3)))
                  ; "and goes along each arrow in turn, forwards or backwards."
-                 (in-order (jump phrase 13) (jump hand-on 1) (move hand-a (to 1) (duration 0.2))
-                   (move a (to 1.2) (duration 0.8) (ease cubic-in-out))
-                   (move a (to 0.8) (duration 0.5) (ease cubic-in-out))
-                   (move hand-a (to 0) (duration 0.15)) (jump hand-on 2) (move hand-a (to 1) (duration 0.15))
-                   (move b (to 1.1) (duration 0.8) (ease cubic-in-out))
-                   (move b (to -0.9) (duration 1.1) (ease cubic-in-out))
-                   (move hand-a (to 0) (duration 0.2)))
+                 (in-order (jump phrase 13) (jump hand-on 1) (move hand-a (to 1) (duration 0.1))
+                   (move a (to 0.8) (duration 0.7) (ease cubic-in-out))
+                   (move hand-a (to 0) (duration 0.1)) (jump hand-on 2) (move hand-a (to 1) (duration 0.1))
+                   (move b (to 1.1) (duration 0.6) (ease cubic-in-out))
+                   (move b (to -0.9) (duration 0.85) (ease cubic-in-out))
+                   (move hand-a (to 0) (duration 0.1)))
                  ; "Two arrows are linearly independent when no such walk returns to the origin,"
                  (in-order (jump phrase 14)
                    (at-once (move a (to -0.9) (duration 1.1) (ease cubic-in-out)) (move b (to 0.5) (duration 1.1) (ease cubic-in-out)))
