@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short: cubics (dev)</title>
+<!-- Dev only: the vertical frame of the short on cubics and its script side by side, with short.css and
+     short.js, which every short uses. The arrow keys move the short's tour one phrase at a time. Record
+     saves the narration and the time of every step to Downloads. site/render-short.mjs turns the two into
+     the video, opening this page with ?render, which shows the frame alone with captions. Copied to
+     _site/dev/ by `just site` and removed before a deploy. -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/base.css">
+<script type="module" src="/mathterpiece.js"></script>
+<link rel="stylesheet" href="/dev/short.css">
+</head>
+<body data-short="short-cubic" data-title="Why one of these areas is always 16 times the other">
+<main class="dev">
+  <section>
+    <h2>The short, 9 × 16</h2>
+    <div class="stage"><div class="frame">
+      <mtp-model id="short" src="/dev/short-cubic/short-cubic.mtpc"></mtp-model>
+      <mtp-canvas model="short" name="figure"></mtp-canvas>
+      <div class="caption" aria-hidden="true"></div>
+    </div></div>
+    <div class="controls"><mtp-stepper model="short" name="short"></mtp-stepper></div>
+  </section>
+  <section class="script">
+    <h2>Script, draft 1</h2>
+    <div class="record"><button type="button">Record</button><span class="status">Records the narration and every → press. Stop saves both to Downloads.</span><label class="ytswitch"><input type="checkbox"> Show YouTube's controls</label></div>
+    <p class="note">→ plays the next phrase's step. ← plays the current one again, and a second ← within 300 ms
+      goes back one step. The highlighted phrase goes with the step just played; the underlined one is next.
+      Times, and the captions in the frame while you speak, are estimated at 150 words a minute. The video
+      times each caption by your own pace.</p>
+    <div class="beat"><header><span>1. Setup</span><span class="t"></span></header>
+      <p><span data-step="1">Take a cubic, and almost any point P on its graph.</span>
+        <span data-step="2">The tangent at P meets the graph again at Q,</span>
+        <span data-step="3">and the tangent at Q meets it again at R.</span>
+        <span data-step="4">These two lines cut off two regions, A and B.</span></p></div>
+    <div class="beat"><header><span>2. The fact</span><span class="t"></span></header>
+      <p><span data-step="5">How many times as large as A is B?</span>
+        <span data-step="6">Exactly 16 times.</span>
+        <span data-step="7">Move P. It is still 16.</span>
+        <span data-step="8">Change the cubic. It is still 16.</span></p></div>
+    <div class="beat"><header><span>3. The reason</span><span class="t"></span></header>
+      <p><span data-step="9">Why? Slanting or stretching the plane multiplies all areas by the same number,</span>
+        <span data-step="10">so it is enough to look at the simplest cubic, y = x³.</span>
+        <span data-step="11">Copy A, and give the copy half a turn.</span>
+        <span data-step="12">Stretch it by 2 horizontally,</span>
+        <span data-step="13">and by 8 vertically.</span>
+        <span data-step="14">Since 2 cubed is 8, the stretched curve lies on the graph again,</span>
+        <span data-step="15">and the copy of A covers exactly B.</span>
+        <span data-step="16">Two times eight is 16.</span></p></div>
+    <div class="beat"><header><span>4. End</span><span class="t"></span></header>
+      <p><span data-step="17">Try it yourself at firsthandmath.com/cubic.</span></p></div>
+    <div class="total"></div>
+  </section>
+</main>
+<script src="/dev/short.js"></script>
+</body>
+</html>

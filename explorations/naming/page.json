@@ -1,5 +1,21 @@
 {
   "cite": "Leo Torres, \"Mathematics has a naming problem\", Firsthand Math, 30 December 2026.",
   "source": "This page and its figures, on <a href=\"https://github.com/leotrs/firsthandmath/tree/main/explorations/naming\">GitHub</a>. The page is written in <a href=\"https://github.com/aris-pub/rsm\">RSM</a> and the figures in <a href=\"https://github.com/aris-pub/mathterpiece\">mathterpiece</a>.",
-  "licence": "Text and figures under <a href=\"https://creativecommons.org/licenses/by-nc/4.0/\">CC BY-NC 4.0</a>."
+  "licence": "Text and figures under <a href=\"https://creativecommons.org/licenses/by-nc/4.0/\">CC BY-NC 4.0</a>.",
+  "full": {
+    "name": "The walk along two arrows",
+    "model": "/naming/assets/figs/short-naming.mtpc",
+    "canvas": "full-view",
+    "shape": "4 / 5.787",
+    "hint": "Drag the dot to end the walk at the origin.",
+    "alt": "Two arrows u and v from the origin, and a walk along the first and then along the second.",
+    "minutes": 6,
+    "video": "https://www.youtube.com/@FirsthandMath"
+  },
+  "home": {
+    "order": 2,
+    "kind": "Opinion",
+    "title": "Mathematics has a naming problem",
+    "line": "A walk along two arrows returns to the origin only when both arrows lie on one line."
+  }
 }

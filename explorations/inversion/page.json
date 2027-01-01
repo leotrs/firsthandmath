@@ -1,5 +1,21 @@
 {
   "cite": "Leo Torres, \"Turning a circle inside out\", Firsthand Math, 8 November 2026.",
   "source": "This page and its figure, on <a href=\"https://github.com/leotrs/firsthandmath/tree/main/explorations/inversion\">GitHub</a>. The page is written in <a href=\"https://github.com/aris-pub/rsm\">RSM</a> and the figure in <a href=\"https://github.com/aris-pub/mathterpiece\">mathterpiece</a>.",
-  "licence": "Text and figure under <a href=\"https://creativecommons.org/licenses/by-nc/4.0/\">CC BY-NC 4.0</a>."
+  "licence": "Text and figure under <a href=\"https://creativecommons.org/licenses/by-nc/4.0/\">CC BY-NC 4.0</a>.",
+  "full": {
+    "name": "The chain of circles",
+    "model": "/inversion/assets/figs/pappus.mtpc",
+    "canvas": "full-view",
+    "shape": "2.35 / 3.4",
+    "hint": "Drag the dot. The height stays 2 diameters.",
+    "alt": "A Pappus chain between two circles tangent at T, and its image, a stack of equal circles.",
+    "minutes": 8,
+    "video": "https://www.youtube.com/@FirsthandMath"
+  },
+  "home": {
+    "order": 3,
+    "kind": "Morsel",
+    "title": "Turning a circle inside out",
+    "line": "The center of each circle in the chain lies a whole number of its diameters above the line."
+  }
 }

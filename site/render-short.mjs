@@ -1,4 +1,4 @@
-// Renders a short from a take recorded on its dev page (site/dev/short-inversion.html): the
+// Renders a short from a take recorded on its dev page (site/dev/short-*.html): the
 // narration (NAME.webm) and the time of every step (NAME.json).
 //
 //   node site/render-short.mjs ~/Downloads/short-inversion-20261110-180000.json [URL]
@@ -18,6 +18,9 @@ import { basename, dirname, join } from "node:path";
 const [takePath, url = "http://localhost:8790"] = process.argv.slice(2);
 const take = JSON.parse(readFileSync(takePath, "utf8"));
 const name = basename(takePath, ".json");
+// A take is named after its short: short-inversion-20261110-180000.
+const short = name.match(/^short-[a-z]+/)?.[0];
+if (!short) throw new Error(`${name} does not start with the name of a short`);
 const audio = join(dirname(takePath), `${name}.webm`);
 if (!existsSync(audio)) throw new Error(`no narration at ${audio}`);
 const mtp = process.env.MATHTERPIECE ?? join(process.env.HOME, "aris/mathterpiece");
@@ -52,8 +55,9 @@ await page.addInitScript(() => {
     for (const callback of callbacks) callback(now);
   };
 });
-await page.goto(`${url}/dev/short-inversion/?render`);
-await page.waitForFunction(() => document.getElementById("short")?.runtime && document.querySelector('mtp-stepper [data-mtp-input="next"]'), null, { timeout: 20000 });
+await page.goto(`${url}/dev/${short}/?render`);
+// Asked every 100 ms, since the page's animation frames stand still until this script advances them.
+await page.waitForFunction(() => document.getElementById("short")?.hasAttribute("data-mtp-ready") && document.querySelector('mtp-stepper [data-mtp-input="next"]'), null, { timeout: 20000, polling: 100 });
 // The figure empties itself when it first comes into view; that takes a few frames.
 await page.waitForTimeout(1000);
 for (let i = 0; i < 10; i++) await page.evaluate(() => window.__advance(1000 / 30));

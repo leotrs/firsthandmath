@@ -64,10 +64,17 @@
 ; dragged only in step 4.
 (bool in-hints false)
 ; Whether this copy is the one recorded for the short (site/dev/short-inversion.html), set when its
-; canvas, short-view, first comes into view. There the figure starts with the circles alone and
+; canvas, short-view, first comes into view. There the figure starts with the two circles alone and
 ; answers to no pointer; the short's stepper brings in C_n and its bars by cn-a.
 (bool in-short false)
 (real cn-a 0 (>= 0) (<= 1))
+; Whether this copy is the one over the full screen (public/full.js), set when its canvas, full-view,
+; first comes into view. It starts as the short's last frame, and the reader takes over from there.
+(bool in-full false)
+; In the short, a hand drags the inner circle by its disk, and later P. The page fills the empty circle
+; of radius 44.5 with it, its fingertip at the center (site/dev/short.js).
+(real hand-s 0 (>= 0) (<= 1))
+(real hand-p 0 (>= 0) (<= 1))
 ; How much of each shape is shown, from 0 to 1. Each is 1, except in the short, which starts with
 ; all of them at 0 and brings each one in at its phrase. chain-a brings in the chain one circle at a
 ; time: circle k fades in as chain-a goes from k to k + 1.
@@ -225,6 +232,9 @@
     (group grip (shift (* [1.5 -0.866] s)) (fixed-size true) (defaults (opacity (if (and show-grip (not in-hints) (not in-short)) 1 0)))
       (circle_ (r 11) (fill indigo) (stroke paper) (stroke-width 2))
       (circle_ (r 10.5) (fill none) (stroke none) (pointer-events false)))
+    (group short-grip (shift (* [1.5 -0.866] s)) (fixed-size true) (defaults (opacity hand-s) (pointer-events false))
+      (circle_ (r 11) (fill indigo) (stroke paper) (stroke-width 2))
+      (circle_ (r 44.5) (fill none) (stroke none)))
     ; The names of the height and the diameter of the selected circle, beside their bars.
     (group h-name (shift [cn.x (* 0.5 cn.y)]) (fixed-size true) (defaults (pointer-events false))
       (text_ f'h{subscripts[n]}' (pos [-16 0]) (face variable) (fill terracotta) (opacity (if (> n 0) own-bars 0)) (halign 'middle') (valign 'middle')))
@@ -235,11 +245,11 @@
     ; The names of the two circles and of the line through their centers, as in the theorem: D_1 the
     ; outer circle, D_2 the inner one.
     (group d1-name (shift [1.707 -0.707]) (fixed-size true) (defaults (pointer-events false))
-      (text_ 'D₁' (pos [14 -14]) (face variable) (fill teal) (opacity (if in-short 0 a-d1)) (halign 'middle') (valign 'middle')))
+      (text_ 'D₁' (pos [14 -14]) (face variable) (fill teal) (opacity (if (or in-short in-full) 0 a-d1)) (halign 'middle') (valign 'middle')))
     (group d2-name (shift (* [0.293 -0.707] s)) (fixed-size true) (defaults (pointer-events false))
-      (text_ 'D₂' (pos [-12 -12]) (face variable) (fill indigo) (opacity (if in-short 0 a-d2)) (halign 'middle') (valign 'middle')))
+      (text_ 'D₂' (pos [-12 -12]) (face variable) (fill indigo) (opacity (if (or in-short in-full) 0 a-d2)) (halign 'middle') (valign 'middle')))
     (group l-name (shift [2.1 0]) (fixed-size true) (defaults (pointer-events false))
-      (text_ 'L' (pos [-5 -12]) (face variable) (fill soft) (opacity (if in-short 0 a-l)) (halign 'middle') (valign 'middle')))
+      (text_ 'L' (pos [-5 -12]) (face variable) (fill soft) (opacity (if (or in-short in-full) 0 a-l)) (halign 'middle') (valign 'middle')))
     (group t-dot (fixed-size true) (defaults (pointer-events false))
       (circle_ (r 11) (fill ink) (stroke none) (opacity (* 0.18 glow-t a-t)))
       (circle_ (r 4) (fill ink) (stroke none) (opacity a-t))
@@ -275,7 +285,10 @@
       (text_ 'P' (pos [-12 12]) (face variable) (fill ink) (opacity a-pq) (halign 'middle') (valign 'middle')))
     (group b-q (shift bq) (fixed-size true)
       (circle_ (r 6) (fill none) (stroke terracotta) (stroke-width 2) (dash {2 2}) (opacity a-pq))
-      (text_ 'Q' (pos [12 12]) (face variable) (fill ink) (opacity a-pq) (halign 'middle') (valign 'middle')))))
+      (text_ 'Q' (pos [12 12]) (face variable) (fill ink) (opacity a-pq) (halign 'middle') (valign 'middle')))
+    (group p-hand (shift bp) (fixed-size true) (defaults (opacity (* a-pq hand-p)))
+      (circle_ (r 11) (fill terracotta) (stroke paper) (stroke-width 2))
+      (circle_ (r 44.5) (fill none) (stroke none)))))
 
 ; With the images hidden the view holds only the two circles; shown, it grows upward to hold the
 ; stack too, by the toggle's animation.
@@ -323,7 +336,7 @@
 (canvas short-view (x -0.25) (y -1.05) (width 2.35) (height 3.4)
   doc@'The same figure, as recorded for the short.'
   (when (not basics) base) (when (and show-images (not basics)) images) (when (not basics) marks) (when basics basics-fig)
-  (on-view (in-order (jump in-short true) (jump a-d1 0) (jump a-d2 0)
+  (on-view (in-order (jump in-short true) (jump hand-s 1)
              (jump a-t 0) (jump a-l 0) (jump chain-a 0))
     doc@'Marks this copy of the figure as the one recorded for the short.')
   ; The inner circle is set to the circle through T and the pointer with its center on the line:
@@ -340,6 +353,31 @@
                                                    (if (< (abs (- (sqrt k) (sqrt rho2))) 0.08) rho2 k))))
       (active (= stage 4))
     doc@'Sets the radius of the circle of inversion; the images grow and shrink with it.'))
+
+; The short's last movement and the first one of the full-screen figure are the same: the hand drags the
+; inner circle a little, to and fro, and the chain and the stack follow.
+(animation sway ()
+  (in-order (move s (to 0.42) (duration 0.8) (ease cubic-in-out)) (move s (to 0.6) (duration 1.3) (ease cubic-in-out))
+    (move s (to 0.5) (duration 0.8) (ease cubic-in-out))))
+
+(canvas full-view (x -0.25) (y -1.05) (width 2.35) (height 3.4)
+  doc@'The figure of the short, for the reader to change.'
+  base images marks
+  (on-view (at-once (jump in-full true) (jump show-images true) (jump lines-a 1) (jump stack-n 6)
+             (jump count-n 5) (jump lock 1) (jump a-ctr 1) (jump hand-s 1))
+    doc@'Puts this copy in the state of the short\'s last frame.')
+  ; In an on-ready and not in the on-view, so that a reader who drags the disk at once takes over.
+  (on-ready (in-order (wait 0.6) (sway) (wait 0.3) (move hand-s (to 0) (duration 0.3)))
+    doc@'Shows once what can be dragged.')
+  (on-dragstart grip (jump hand-s 0)
+    doc@'Takes the hand away.')
+  (on-drag grip (as pointer) (move s (to (or? (/ (* pointer.mod pointer.mod) (* 2 pointer.x)) 0.5)))
+    doc@'Sets the radius of the inner circle; the chain and its image follow.')
+  (foreach k 6
+    (on-click @'chain-{k}' (jump n k) (active picks)
+      doc@'Picks this circle of the chain to measure.')
+    (on-click @'stack-{k}' (jump n k) (active picks)
+      doc@'Picks the circle of the chain whose image this is.')))
 
 ; Under the figure: the height of C_n's center over its diameter, which is n.
 (formula pappus
@@ -379,9 +417,10 @@
 ; through by the arrow keys while the script is read.
 (stepper short (in-order
                  ; "Consider two circles, one inside the other,"
-                 (in-order (jump phrase 1) (in-order (move a-d1 (to 1) (duration 0.6)) (move a-d2 (to 1) (duration 0.6))))
+                 (in-order (jump phrase 1) (move s (to 0.36) (duration 0.8) (ease cubic-in-out))
+                   (move s (to 0.66) (duration 1.1) (ease cubic-in-out)) (move s (to 0.5) (duration 0.6) (ease cubic-in-out)))
                  ; "tangent at a point T."
-                 (in-order (jump phrase 2) (in-order (move a-t (to 1) (duration 0.4)) (move glow-t (to 1) (duration 0.3)) (move glow-t (to 0) (duration 0.4))))
+                 (in-order (jump phrase 2) (in-order (move hand-s (to 0) (duration 0.2)) (move a-t (to 1) (duration 0.4)) (move glow-t (to 1) (duration 0.3)) (move glow-t (to 0) (duration 0.4))))
                  ; "Between them lies a chain of circles,"
                  (in-order (jump phrase 3) (move chain-a (to 7.5) (duration 3)))
                  ; "C₀,"
@@ -406,12 +445,12 @@
                  ; "the diameter of Cₙ,"
                  (in-order (jump phrase 11) (move dn-a (to 1) (duration 0.5)))
                  ; "regardless of the relative sizes of the two original circles."
-                 (in-order (jump phrase 12) (in-order (move s (to 0.36) (duration 1.2) (ease cubic-in-out)) (move s (to 0.66) (duration 1.6) (ease cubic-in-out))
-                                              (move s (to 0.5) (duration 1) (ease cubic-in-out))))
+                 (in-order (jump phrase 12) (in-order (move hand-s (to 1) (duration 0.2)) (move s (to 0.36) (duration 1.2) (ease cubic-in-out)) (move s (to 0.66) (duration 1.6) (ease cubic-in-out))
+                                              (move s (to 0.5) (duration 1) (ease cubic-in-out)) (move hand-s (to 0) (duration 0.2))))
                  ; "To see this, we need a construction called inversion." The canvas fades the chain out and
                  ; this figure in.
                  (in-order (jump phrase 13) (in-order (jump basics true) (wait 0.4)
-                                              (move a-bc (to 1) (duration 0.5)) (move a-pq (to 1) (duration 0.4))))
+                                              (move a-bc (to 1) (duration 0.5)) (jump hand-p 1) (move a-pq (to 1) (duration 0.4))))
                  ; "Inversion through a circle of unit radius sends a point P to the point on the ray from the
                  ; center through P whose distance from the center is one over the distance from P to the
                  ; center." P goes around, inside and outside, with Q following; then P and Q give way to a
@@ -447,8 +486,9 @@
                  (in-order (jump phrase 20) (move lock (to 1) (duration 1.2) (ease cubic-in-out)))
                  ; "so C_n itself lies n of its own diameters above L."
                  (in-order (jump phrase 21) (at-once (move cn-a (to 1) (duration 0.5)) (move dn-a (to 1) (duration 0.5))))
-                 ; "The figure is at firsthandmath.com/inversion." The figure stays as it is, under the address.
-                 (in-order (jump phrase 22) (wait 0.3)))
+                 ; "The figure is at firsthandmath.com/inversion." The hand drags the
+                 ; inner circle, as the figure on the page does when it opens.
+                 (in-order (jump phrase 22) (move hand-s (to 1) (duration 0.2)) (sway)))
     (label 'short')
   doc@'Steps through the short, one phrase of its script at a time.')
 
