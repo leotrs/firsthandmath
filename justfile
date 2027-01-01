@@ -52,6 +52,7 @@ short name:
       cp house.mtp site/dev/short-{{name}}.mtp _build/dev/
       uv run --project {{mtp}} mtp compile _build/dev/short-{{name}}.mtp -o _site/dev/short-{{name}}/short-{{name}}.mtpc
     fi
+    uv run --no-project python site/stamp.py _site _site/dev/short-{{name}}/index.html
 
 build name:
     #!/usr/bin/env bash
@@ -148,5 +149,5 @@ dev name:
     uv run --no-project --with livereload python site/dev.py {{name}}
 
 # Serve the built site.
-serve port="8790":
-    cd _site && uv run --no-project python -m http.server {{port}}
+serve port="8896":
+    uv run --no-project python site/serve.py {{port}}
