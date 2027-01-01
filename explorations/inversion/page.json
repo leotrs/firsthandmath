@@ -7,7 +7,7 @@
     "model": "/inversion/assets/figs/pappus.mtpc",
     "canvas": "full-view",
     "shape": "2.35 / 3.4",
-    "hint": "Drag the dot. The height stays 2 diameters.",
+    "hint": "The height stays 2 diameters.",
     "alt": "A Pappus chain between two circles tangent at T, and its image, a stack of equal circles.",
     "minutes": 8,
     "video": "https://www.youtube.com/@FirsthandMath"
