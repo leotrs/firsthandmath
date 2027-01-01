@@ -2,6 +2,7 @@
 with a secret word, apart from the site, and it uploads each recording to a private store.
 
     booth.py build            write the booth into _build/booth/, for `just booth` to put online
+    booth.py build NAME TEXT  the same, with a page for one sentence of a short that is said again
     booth.py fetch [--wait]   bring new recordings into _takes/ and delete them online; --wait waits for one
 """
 import html
@@ -52,6 +53,14 @@ def build() -> None:
         text = template.replace("<!-- script -->", script(short.read_text(encoding="utf-8"))).replace("__SEND__", send).replace("__NAME__", name)
         (folder / "index.html").write_text(text, encoding="utf-8")
         print(f"{ADDRESS}/{send}/{name}/")
+    if len(sys.argv) > 3:
+        # Its recordings are called short-NAMEagain-DATE, so that nothing takes them for the whole short.
+        name, sentence = sys.argv[2], sys.argv[3]
+        folder = pages / send / f"{name}-again"
+        folder.mkdir()
+        text = template.replace("<!-- script -->", f"<p>{html.escape(sentence)}</p>").replace("__SEND__", send).replace("__NAME__", f"{name}again")
+        (folder / "index.html").write_text(text, encoding="utf-8")
+        print(f"{ADDRESS}/{send}/{name}-again/")
     functions = OUT / "functions"
     functions.mkdir(parents=True, exist_ok=True)
     source = (ROOT / "site" / "booth.mjs").read_text(encoding="utf-8")

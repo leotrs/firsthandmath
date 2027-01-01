@@ -150,8 +150,8 @@ dev name:
 
 # Put the recording booth online, apart from the site, at an address with a secret word. It prints one address
 # for each short, to open on a phone.
-booth:
-    uv run --no-project python site/booth.py build
+booth *again:
+    uv run --no-project python site/booth.py build {{again}}
     cd _build/booth && npm install --silent --no-audit --no-fund
     npx -y netlify-cli@27.16.2 deploy --alias booth --dir _build/booth/pages --functions _build/booth/functions
 
