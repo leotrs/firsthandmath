@@ -148,10 +148,16 @@ check-statics:
 dev name:
     uv run --no-project --with livereload python site/dev.py {{name}}
 
-# Record the voice of a short on a phone in the same Wi-Fi. It prints one address for each short, and puts the
-# recordings in _takes/.
+# Put the recording booth online, apart from the site, at an address with a secret word. It prints one address
+# for each short, to open on a phone.
 booth:
-    uv run --no-project python site/booth.py
+    uv run --no-project python site/booth.py build
+    cd _build/booth && npm install --silent --no-audit --no-fund
+    npx -y netlify-cli@27.16.2 deploy --alias booth --dir _build/booth/pages --functions _build/booth/functions
+
+# Bring the recordings from the booth into _takes/.
+takes *wait:
+    uv run --no-project python site/booth.py fetch {{wait}}
 
 # The video of a recording from the phone: find the phrases in the voice, then draw the figure in time with them.
 # Needs `just serve`.

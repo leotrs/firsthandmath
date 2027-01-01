@@ -1,114 +1,100 @@
-"""Record the voice of a short on a phone. The phone opens a page of this computer over the Wi-Fi, and the
-page sends the recording back, into _takes/.
+"""The recording booth: a page for a phone with the script of a short and a recorder. It is online at an address
+with a secret word, apart from the site, and it uploads each recording to a private store.
 
-    just booth
-
-A phone gives a page its microphone only over HTTPS, so this makes a certificate of its own, and the phone
-warns about it once. The address holds a secret word, and every other address gives nothing.
+    booth.py build            write the booth into _build/booth/, for `just booth` to put online
+    booth.py fetch [--wait]   bring new recordings into _takes/ and delete them online; --wait waits for one
 """
 import html
+import json
 import re
 import secrets
-import socket
-import ssl
-import subprocess
+import shutil
 import sys
-from datetime import datetime
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import time
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
-KEEP = ROOT / "_build" / "booth"
+OUT = ROOT / "_build" / "booth"
 TAKES = ROOT / "_takes"
-PORT = 8897
-LARGEST = 200_000_000
-ENDINGS = {"audio/mp4": "m4a", "audio/webm": "webm", "audio/ogg": "ogg", "audio/mpeg": "mp3", "audio/x-m4a": "m4a", "audio/aac": "aac", "audio/wav": "wav"}
+ADDRESS = "https://booth--firsthandmath.netlify.app"
 
 
-def own_address() -> str:
-    # No packet is sent: this only asks the system which of its addresses leads out.
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-        s.connect(("192.0.2.1", 9))
-        return s.getsockname()[0]
+def word(name: str) -> str:
+    """A secret word, made once and kept out of the repository."""
+    file = ROOT / "_build" / f"booth-{name}"
+    if not file.exists():
+        file.parent.mkdir(exist_ok=True)
+        size = 8 if name == "send" else 32
+        file.write_text("".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(size)))
+        file.chmod(0o600)
+    return file.read_text().strip()
 
 
-def certificate(address: str) -> tuple[Path, Path]:
-    cert, key = KEEP / f"{address}.pem", KEEP / f"{address}.key"
-    if not cert.exists():
-        subprocess.run(
-            ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "365", "-keyout", str(key), "-out", str(cert),
-             "-subj", "/CN=Recording booth", "-addext", f"subjectAltName=IP:{address}", "-addext", "extendedKeyUsage=serverAuth"],
-            check=True, capture_output=True,
-        )
-        key.chmod(0o600)
-    return cert, key
-
-
-def script(name: str) -> str:
+def script(page: str) -> str:
     """The script of a short, one paragraph for each part, from its recording page."""
-    page = (ROOT / "site" / "dev" / f"short-{name}.html").read_text(encoding="utf-8")
     beats = re.findall(r'<div class="beat">.*?<p>(.*?)</p>', page, re.S)
     return "".join(f"<p>{html.escape(html.unescape(' '.join(re.sub('<.*?>', '', b).split())))}</p>" for b in beats)
 
 
-class Booth(BaseHTTPRequestHandler):
-    def name(self) -> str | None:
-        m = re.fullmatch(rf"/{WORD}/([a-z]+)", self.path)
-        return m[1] if m and (ROOT / "site" / "dev" / f"short-{m[1]}.html").exists() else None
+def build() -> None:
+    send = word("send")
+    pages = OUT / "pages"
+    if pages.exists():
+        shutil.rmtree(pages)
+    template = (ROOT / "site" / "booth.html").read_text(encoding="utf-8")
+    for short in sorted((ROOT / "site" / "dev").glob("short-*.html")):
+        name = short.stem.removeprefix("short-")
+        folder = pages / send / name
+        folder.mkdir(parents=True)
+        text = template.replace("<!-- script -->", script(short.read_text(encoding="utf-8"))).replace("__SEND__", send).replace("__NAME__", name)
+        (folder / "index.html").write_text(text, encoding="utf-8")
+        print(f"{ADDRESS}/{send}/{name}/")
+    functions = OUT / "functions"
+    functions.mkdir(parents=True, exist_ok=True)
+    source = (ROOT / "site" / "booth.mjs").read_text(encoding="utf-8")
+    (functions / "take.mjs").write_text(source.replace("__SEND__", send).replace("__FETCH__", word("fetch")), encoding="utf-8")
+    (OUT / "package.json").write_text(json.dumps({"private": True, "type": "module", "dependencies": {"@netlify/blobs": "10.0.0"}}), encoding="utf-8")
 
-    def answer(self, status: int, body: str = "", kind: str = "text/plain") -> None:
-        data = body.encode()
-        self.send_response(status)
-        self.send_header("Content-Type", f"{kind}; charset=utf-8")
-        self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(data)
 
-    def do_GET(self) -> None:
-        name = self.name()
-        if not name:
-            return self.answer(404)
-        page = (ROOT / "site" / "booth.html").read_text(encoding="utf-8")
-        self.answer(200, page.replace("<!-- script -->", script(name)), "text/html")
+def ask(method: str = "GET", key: str | None = None) -> bytes:
+    query = "?" + urllib.parse.urlencode({"key": key}) if key else ""
+    request = urllib.request.Request(f"{ADDRESS}/take/{word('fetch')}{query}", method=method, headers={"User-Agent": "booth"})
+    with urllib.request.urlopen(request, timeout=60) as answer:
+        return answer.read()
 
-    def do_POST(self) -> None:
-        name = self.name()
-        size = int(self.headers.get("Content-Length") or 0)
-        ending = ENDINGS.get((self.headers.get("Content-Type") or "").split(";")[0].strip())
-        if not name or not ending or not 0 < size <= LARGEST:
-            return self.answer(400)
+
+def fetch() -> list[Path]:
+    takes: dict[str, list[str]] = {}
+    for key in json.loads(ask()):
+        takes.setdefault(key.split("/")[0], []).append(key)
+    found = []
+    for name, parts in sorted(takes.items()):
+        if len(parts) != int(parts[0][-2:]):
+            continue
         TAKES.mkdir(exist_ok=True)
-        file = TAKES / f"short-{name}-{datetime.now():%Y%m%d-%H%M%S}.{ending}"
-        part = file.with_suffix(".part")
-        with part.open("wb") as out:
-            while size:
-                block = self.rfile.read(min(size, 1 << 16))
-                if not block:
-                    part.unlink()
-                    return None
-                out.write(block)
-                size -= len(block)
-        part.rename(file)
-        print("recording", file, flush=True)
-        self.answer(200, file.name)
+        (TAKES / name).write_bytes(b"".join(ask(key=key) for key in sorted(parts)))
+        for key in parts:
+            ask("DELETE", key)
+        found.append(TAKES / name)
+    return found
 
-    def log_message(self, *_) -> None:
-        pass
-
-
-KEEP.mkdir(parents=True, exist_ok=True)
-word = KEEP / "word"
-if not word.exists():
-    word.write_text("".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(8)))
-WORD = word.read_text().strip()
 
 if __name__ == "__main__":
-    address = sys.argv[1] if len(sys.argv) > 1 else own_address()
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    context.load_cert_chain(*certificate(address))
-    server = ThreadingHTTPServer((address, PORT), Booth)
-    server.socket = context.wrap_socket(server.socket, server_side=True, do_handshake_on_connect=False)
-    for page in sorted((ROOT / "site" / "dev").glob("short-*.html")):
-        print(f"https://{address}:{PORT}/{WORD}/{page.stem.removeprefix('short-')}", flush=True)
-    server.serve_forever()
+    if sys.argv[1] == "build":
+        build()
+    else:
+        while True:
+            try:
+                found = fetch()
+            except OSError as e:
+                # A moment without a connection is no reason to stop waiting.
+                if "--wait" not in sys.argv:
+                    raise
+                print(f"{time.strftime('%H:%M:%S')} {e}", flush=True)
+                found = []
+            if found or "--wait" not in sys.argv:
+                break
+            time.sleep(10)
+        print("\n".join(map(str, found)) or "nothing new")

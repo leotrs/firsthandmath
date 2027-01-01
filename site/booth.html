@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Recording booth</title>
-<!-- The script of a short on a phone, with the recorder under it. site/booth.py puts the script in, and takes the
-     recording. -->
+<meta name="robots" content="noindex, nofollow">
+<!-- The script of a short on a phone, with the recorder under it. site/booth.py puts the script in, and
+     site/booth.mjs takes the recording. -->
 <style>
 :root { color-scheme: dark; }
 body { margin: 0; background: #17181c; color: #ece6da; font: 25px/1.5 Georgia, serif; -webkit-text-size-adjust: none; }
@@ -41,19 +42,24 @@ let lock = null;
 
 // The phone's own changes to the sound are off: they are made for calls in noisy places.
 const SOUND = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
+const PART = 3_000_000;
 const KINDS = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
 
 const send = async () => {
   button.disabled = true;
-  status.textContent = "Sending to your computer…";
+  const of = Math.ceil(last.size / PART);
   try {
-    const answer = await fetch(location.href, { method: "POST", body: last, headers: { "Content-Type": last.type.split(";")[0] } });
-    if (!answer.ok) throw new Error(answer.status);
-    status.textContent = "It is on your computer. You can listen to it here, or record again.";
+    for (let part = 1; part <= of; part++) {
+      status.textContent = `Sending${of > 1 ? ` part ${part} of ${of}` : ""}…`;
+      const body = last.slice((part - 1) * PART, part * PART);
+      const answer = await fetch(`/take/__SEND__?name=__NAME__&at=${last.at}&part=${part}&of=${of}`, { method: "POST", body, headers: { "Content-Type": last.type.split(";")[0] } });
+      if (!answer.ok || Number(await answer.text()) !== body.size) throw new Error(answer.status);
+    }
+    status.textContent = "Sent. You can listen to it here, or record again.";
     button.textContent = "Record again";
     last = null;
   } catch {
-    status.textContent = "Sending failed. The recording is still on this page: check the Wi-Fi and try again.";
+    status.textContent = "Sending failed. The recording is still on this page: check the connection and try again.";
     button.textContent = "Send again";
   }
   button.disabled = false;
@@ -98,6 +104,8 @@ const record = async () => {
     lock?.release();
     meter.firstElementChild.style.width = "0";
     last = new Blob(chunks, { type: recorder.mimeType || type || "audio/mp4" });
+    const now = new Date();
+    last.at = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
     recorder = null;
     player.src = URL.createObjectURL(last);
     player.hidden = false;
