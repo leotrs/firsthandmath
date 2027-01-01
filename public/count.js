@@ -16,7 +16,8 @@
   };
 
   // Apps often don't pass on where a reader comes from, so the link on YouTube is firsthandmath.com/?ref=youtube.
-  const named = new URLSearchParams(location.search).get("ref");
+  // public/full.js takes it out of the address of a full-screen figure and keeps it in fmFrom.
+  const named = window.fmFrom || new URLSearchParams(location.search).get("ref");
   const outside = document.referrer && new URL(document.referrer).host !== location.host ? document.referrer : "";
   const from = (named || outside).slice(0, 200);
 
