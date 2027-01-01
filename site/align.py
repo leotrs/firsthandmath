@@ -65,6 +65,15 @@ def voice_from(t: float) -> float:
     return max(t, i / 50) if i / 50 - t < 2 else t
 
 
+def voice_until(t: float) -> float:
+    """Where the voice stops after t, which is followed by at least 0.5 s of quiet. The recognition lets the last
+    word end up to a second too early."""
+    i = int(t * 50)
+    while i < len(quiet) and not quiet[i : i + 25].all():
+        i += 1
+    return i / 50
+
+
 match = difflib.SequenceMatcher(None, [plain(w) for w, _ in script], [plain(w.word) for w in heard], autojunk=False)
 at = {}
 for kind, a, b, c, d in match.get_opcodes():
@@ -89,7 +98,7 @@ if sorted(starts.values()) != list(starts.values()):
     sys.exit("the phrases were found out of order: was a part read twice?")
 
 begin = max(0, heard[min(at.values())].start - 0.5)
-end = min(len(voice) / RATE, heard[max(at.values())].end + (0.7 if silent else 1))
+end = min(len(voice) / RATE, voice_until(heard[max(at.values())].start) + (0.7 if silent else 1))
 steps = [{"t": max(0, round(1000 * (t - EARLY - begin))), "step": k} for k, t in starts.items()]
 length = end - begin
 if silent:
@@ -99,8 +108,8 @@ out = take.with_suffix(".json")
 out.write_text(json.dumps({"duration": round(1000 * length), "steps": steps}, indent=2), encoding="utf-8")
 sound = take.with_suffix(".cut.webm")
 subprocess.run(
-    ["ffmpeg", "-v", "error", "-y", "-i", str(take), "-ss", f"{begin:.3f}", "-to", f"{end:.3f}",
-     "-af", f"asetpts=PTS-STARTPTS,afade=t=out:st={end - begin - 0.2:.3f}:d=0.2,apad=whole_dur={length:.3f}", "-ac", "1", "-c:a", "libopus", "-b:a", "192k", str(sound)],
+    ["ffmpeg", "-v", "error", "-y", "-i", str(take),
+     "-af", f"atrim={begin:.3f}:{end:.3f},asetpts=PTS-STARTPTS,afade=t=out:st={end - begin - 0.2:.3f}:d=0.2,apad=whole_dur={length:.3f}", "-ac", "1", "-c:a", "libopus", "-b:a", "192k", str(sound)],
     check=True,
 )
 # The recording itself may be a .webm, so it is kept under another name.
