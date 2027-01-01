@@ -197,7 +197,7 @@
                  (in-order (jump phrase 15) (move glow-b (to 1) (duration 0.4)) (wait 0.4) (move glow-b (to 0) (duration 0.4)))
                  ; "Two times eight is 16."
                  (in-order (jump phrase 16) (move product-a (to 1) (duration 0.4)))
-                 ; "Try it yourself at firsthandmath.com/cubic." The hand drags P, as the figure
+                 ; "Try your hand at firsthandmath.com." The hand drags P, as the figure
                  ; on the page does when it opens.
                  (in-order (jump phrase 17) (jump hand-on 0) (move hand-a (to 1) (duration 0.2)) (sway)))
     (label 'short')
