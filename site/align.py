@@ -3,7 +3,8 @@
     align.py _takes/short-NAME-DATE.m4a
 
 It writes short-NAME-DATE.webm, the recording from half a second before the first word to one second after the
-last, and short-NAME-DATE.json with the time of each phrase. Nothing between the words is changed. It prints each
+last, and short-NAME-DATE.json with the time of each phrase. Nothing between the words is changed. A last phrase
+with the mark data-silent is only shown, after the voice has ended. It prints each
 place where the recording and the script differ, for a person to correct the script, since the captions come from it.
 The speech recognition runs on this computer.
 """
@@ -20,10 +21,13 @@ from faster_whisper import WhisperModel
 # The figure starts to move a little before its phrase is heard, as when a person pressed the key.
 EARLY = 0.25
 RATE = 16000
+# How long after the last word a silent phrase appears, and how long it stays, in seconds.
+AFTER, STAYS = 0.9, 3.2
 
 take = Path(sys.argv[1])
 name = re.match(r"short-([a-z]+)-", take.name)[1]
 page = (Path(__file__).parent / "dev" / f"short-{name}.html").read_text(encoding="utf-8")
+silent = re.search(r'data-step="(\d+)" data-silent>', page)
 phrases = [" ".join(t.split()) for t in re.findall(r'data-step="\d+">(.*?)</span>', page, re.S)]
 
 
@@ -85,13 +89,18 @@ if sorted(starts.values()) != list(starts.values()):
     sys.exit("the phrases were found out of order: was a part read twice?")
 
 begin = max(0, heard[min(at.values())].start - 0.5)
-end = min(len(voice) / RATE, heard[max(at.values())].end + 1)
+end = min(len(voice) / RATE, heard[max(at.values())].end + (0.7 if silent else 1))
 steps = [{"t": max(0, round(1000 * (t - EARLY - begin))), "step": k} for k, t in starts.items()]
+length = end - begin
+if silent:
+    steps.append({"t": round(1000 * (length - 0.7 + AFTER)), "step": int(silent[1])})
+    length += AFTER - 0.7 + STAYS
 out = take.with_suffix(".json")
-out.write_text(json.dumps({"duration": round(1000 * (end - begin)), "steps": steps}, indent=2), encoding="utf-8")
+out.write_text(json.dumps({"duration": round(1000 * length), "steps": steps}, indent=2), encoding="utf-8")
 sound = take.with_suffix(".cut.webm")
 subprocess.run(
-    ["ffmpeg", "-v", "error", "-y", "-i", str(take), "-ss", f"{begin:.3f}", "-to", f"{end:.3f}", "-ac", "1", "-c:a", "libopus", "-b:a", "192k", str(sound)],
+    ["ffmpeg", "-v", "error", "-y", "-i", str(take), "-ss", f"{begin:.3f}", "-to", f"{end:.3f}",
+     "-af", f"asetpts=PTS-STARTPTS,afade=t=out:st={end - begin - 0.2:.3f}:d=0.2,apad=whole_dur={length:.3f}", "-ac", "1", "-c:a", "libopus", "-b:a", "192k", str(sound)],
     check=True,
 )
 # The recording itself may be a .webm, so it is kept under another name.
@@ -99,4 +108,4 @@ if take.suffix == ".webm":
     take.rename(take.with_suffix(".whole.webm"))
 sound.rename(take.with_suffix(".webm"))
 for s in steps:
-    print(f"{s['t'] / 1000:6.1f} s  {phrases[s['step'] - 1]}")
+    print(f"{s['t'] / 1000:6.1f} s  {phrases[s['step'] - 1] if s['step'] <= len(phrases) else '(silent)'}")

@@ -34,7 +34,8 @@ def word(name: str) -> str:
 
 def script(page: str) -> str:
     """The script of a short, one paragraph for each part, from its recording page."""
-    beats = re.findall(r'<div class="beat">.*?<p>(.*?)</p>', page, re.S)
+    page = re.sub(r'<span data-step="\d+" data-silent>.*?</span>', "", page)
+    beats = [b for b in re.findall(r'<div class="beat">.*?<p>(.*?)</p>', page, re.S) if b.strip()]
     return "".join(f"<p>{html.escape(html.unescape(' '.join(re.sub('<.*?>', '', b).split())))}</p>" for b in beats)
 
 

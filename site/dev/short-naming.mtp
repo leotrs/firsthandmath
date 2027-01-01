@@ -294,7 +294,7 @@
                    (move v-ang (to 112) (duration 0.9) (ease cubic-in-out)) (move avoiding-a (to 1) (duration 0.4)))
                  ; "which is much harder with the name linear independence."
                  (jump phrase 26)
-                 ; "Try your hand at firsthandmath.com."
+                 ; The address, which nobody speaks: firsthandmath.com
                  (in-order (jump phrase 27) (jump hand-on 0) (move hand-a (to 1) (duration 0.2)) (sway)))
     (label 'short')
   doc@'Steps through the short, one phrase of its script at a time.')
