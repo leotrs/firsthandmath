@@ -116,6 +116,8 @@
     read.removeAttribute("aria-busy");
     for (const part of document.body.children) if (part !== layer) part.toggleAttribute("inert", on);
     if (was && !on) scrollTo(0, 0);
+    // For public/count.js.
+    dispatchEvent(new Event("fm-page"));
   };
 
   // The page is fetched as text, and its files are asked for ahead of time, without running anything.
