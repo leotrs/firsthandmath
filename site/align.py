@@ -1,0 +1,82 @@
+"""Find where each phrase of a script starts in a recording, and write what render-short.mjs needs.
+
+    align.py _takes/short-NAME-DATE.m4a
+
+It writes short-NAME-DATE.webm, the recording from half a second before the first word to one second after the
+last, and short-NAME-DATE.json with the time of each phrase. Nothing between the words is changed. It prints each
+place where the recording and the script differ, for a person to correct the script, since the captions come from it.
+The speech recognition runs on this computer.
+"""
+import difflib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from faster_whisper import WhisperModel
+
+# The figure starts to move a little before its phrase is heard, as when a person pressed the key.
+EARLY = 0.25
+RATE = 16000
+
+take = Path(sys.argv[1])
+name = re.match(r"short-([a-z]+)-", take.name)[1]
+page = (Path(__file__).parent / "dev" / f"short-{name}.html").read_text(encoding="utf-8")
+phrases = [" ".join(t.split()) for t in re.findall(r'data-step="\d+">(.*?)</span>', page, re.S)]
+
+
+def plain(word: str) -> str:
+    return re.sub(r"[^a-z0-9.]", "", word.lower()).strip(".")
+
+
+raw = subprocess.run(
+    ["ffmpeg", "-v", "error", "-i", str(take), "-af", "highpass=f=70,loudnorm=I=-16", "-ar", str(RATE), "-ac", "1", "-f", "f32le", "-"],
+    capture_output=True, check=True,
+).stdout
+voice = np.frombuffer(raw, dtype=np.float32)
+model = WhisperModel("small.en", device="cpu", compute_type="int8")
+segments, _ = model.transcribe(voice, word_timestamps=True, condition_on_previous_text=False, vad_filter=True)
+heard = [w for s in segments for w in s.words if plain(w.word)]
+script = [(w, k) for k, p in enumerate(phrases, 1) for w in p.split()]
+
+match = difflib.SequenceMatcher(None, [plain(w) for w, _ in script], [plain(w.word) for w in heard], autojunk=False)
+at = {}
+for kind, a, b, c, d in match.get_opcodes():
+    if kind == "equal":
+        at.update(zip(range(a, b), range(c, d)))
+    else:
+        where = heard[min(c, len(heard) - 1)].start
+        print(f"{where:6.1f} s  script: {' '.join(w for w, _ in script[a:b]) or '-'}  |  heard: {' '.join(w.word.strip() for w in heard[c:d]) or '-'}")
+print(f"{len(at)} of {len(script)} words found")
+
+firsts = {}
+for i, (_, k) in enumerate(script):
+    firsts.setdefault(k, i)
+starts = {}
+for k, i in firsts.items():
+    # The first word of a phrase may be one that the recognition got wrong, so the next two stand in for it.
+    found = next((heard[at[j]].start - 0.25 * (j - i) for j in range(i, min(i + 3, len(script))) if j in at and script[j][1] == k), None)
+    if found is None:
+        sys.exit(f"phrase {k} was not found in the recording: {phrases[k - 1]}")
+    starts[k] = found
+if sorted(starts.values()) != list(starts.values()):
+    sys.exit("the phrases were found out of order: was a part read twice?")
+
+begin = max(0, heard[min(at.values())].start - 0.5)
+end = min(len(voice) / RATE, heard[max(at.values())].end + 1)
+steps = [{"t": max(0, round(1000 * (t - EARLY - begin))), "step": k} for k, t in starts.items()]
+out = take.with_suffix(".json")
+out.write_text(json.dumps({"duration": round(1000 * (end - begin)), "steps": steps}, indent=2), encoding="utf-8")
+sound = take.with_suffix(".cut.webm")
+subprocess.run(
+    ["ffmpeg", "-v", "error", "-y", "-i", str(take), "-ss", f"{begin:.3f}", "-to", f"{end:.3f}", "-ac", "1", "-c:a", "libopus", "-b:a", "192k", str(sound)],
+    check=True,
+)
+# The recording itself may be a .webm, so it is kept under another name.
+if take.suffix == ".webm":
+    take.rename(take.with_suffix(".whole.webm"))
+sound.rename(take.with_suffix(".webm"))
+for s in steps:
+    print(f"{s['t'] / 1000:6.1f} s  {phrases[s['step'] - 1]}")
