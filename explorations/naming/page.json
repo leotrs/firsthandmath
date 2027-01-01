@@ -7,7 +7,7 @@
     "model": "/naming/assets/figs/short-naming.mtpc",
     "canvas": "full-view",
     "shape": "4 / 5.787",
-    "hint": "Drag the dot to end the walk at the origin.",
+    "hint": "A walk along two arrows returns to the origin only when both arrows lie on one line.",
     "alt": "Two arrows u and v from the origin, and a walk along the first and then along the second.",
     "minutes": 6,
     "video": "https://www.youtube.com/@FirsthandMath"
