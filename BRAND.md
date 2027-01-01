@@ -105,6 +105,11 @@ with manim's defaults. The palette below began as mathterpiece's examples' house
     with tailwindcolor.tools; keywords use 600.
   - **Teal, saffron and indigo** are figure colors only.
 
+- **Dark by default** (the author, 2027-01-01): every page opens in dark mode, as the videos are,
+  whatever the system's setting is. The reader changes it with the switch in the header or with
+  the Theme setting of an exploration, and the choice holds on every page. Figures always have
+  the mode of their page.
+
 | name | light | dark |
 |---|---|---|
 | paper (page) | `#fdfcf9` | `#17181c` |

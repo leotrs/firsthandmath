@@ -25,7 +25,10 @@
       // The browser has begun to load the files of this page, and would go on until the server answers
       // with the figure's page. On a slow connection that delays the figure by 0.3 s (measured).
       stop();
-      location.replace("full/");
+      // For public/count.js: on the figure's page the browser names this page as the one before it.
+      const outside = document.referrer && new URL(document.referrer).host !== location.host ? document.referrer : "";
+      const from = new URLSearchParams(location.search).get("ref") || outside;
+      location.replace("full/" + (from ? `?ref=${encodeURIComponent(from)}` : ""));
     };
     go();
     addEventListener("hashchange", go);
@@ -34,6 +37,7 @@
   }
   // site/compose.py cuts the file here: the page of the morsel gets the lines above, and the page of the
   // figure gets all of them.
+  window.fmFrom = new URLSearchParams(location.search).get("ref");
   history.replaceState(null, "", SHOWN);
 
   // The page is put under the figure this long after the figure is drawn, in ms. The scripts of the page
