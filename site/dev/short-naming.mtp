@@ -209,7 +209,7 @@
                    (move v-ang (to 112) (duration 0.9) (ease cubic-in-out)) (move avoiding-a (to 1) (duration 0.4)))
                  ; "A good name reminds you of the definition."
                  (jump phrase 16)
-                 ; "The whole opinion is at firsthandmath.com/naming." The hand turns v, as the
+                 ; "Try your hand at firsthandmath.com." The hand turns v, as the
                  ; figure on the page does when it opens.
                  (in-order (jump phrase 17) (move hand-a (to 1) (duration 0.2)) (sway)))
     (label 'short')

@@ -96,6 +96,7 @@ if full := page.get("full"):
 {css}
 </style>
 <script type="module" async fetchpriority="high" src="/mathterpiece.js"></script>
+<script defer fetchpriority="low" src="/count.js"></script>
 </head>
 <body>
 <section class="fm-full" role="dialog" aria-label="{full['name']}" data-model="{full['model']}.json" data-canvas="{full['canvas']}" data-alt="{full['alt']}">

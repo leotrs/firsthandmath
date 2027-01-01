@@ -48,7 +48,7 @@ In this setting, the opposite name, *linearly dependent*, is worse, since it is 
   :path: figs/three.html
   :static: figs/three-static.png
   :dark: figs/three-static-dark.png
-  :alt: Three arrows from the origin. The arrows $u$ and $v$ lie on one line, and $w$ does not.
+  :alt: Three arrows from the origin. The arrows u and v lie on one line, and w does not.
 }
 
   :caption: Three linearly dependent vectors, of which $w$ depends on neither of the others.
@@ -83,7 +83,7 @@ In :ref:fig-walk::, a walk goes along $u$ and then along $v$. When the two arrow
   :path: figs/walk.html
   :static: figs/walk-static.png
   :dark: figs/walk-static-dark.png
-  :alt: Two arrows $u$ and $v$ from the origin, and a walk that goes along $u$ and then along $v$.
+  :alt: Two arrows u and v from the origin, and a walk that goes along u and then along v.
 }
 
   :caption: A walk along $u$ and then along $v$. The ring is the point at which it ends.
@@ -97,7 +97,7 @@ The name also makes it easier to see why such sets are useful. Suppose that two 
   :path: figs/loop.html
   :static: figs/loop-static.png
   :dark: figs/loop-static-dark.png
-  :alt: Three arrows $u$, $v$ and $w$ from the origin, and two different walks from the origin to a point $p$.
+  :alt: Three arrows u, v and w from the origin, and two different walks from the origin to a point p.
 }
 
   :caption: Two walks from the origin to $p$, one along $u$ and $v$, the other, dashed, along $w$ and $u$.

@@ -1,10 +1,8 @@
 /* The home page: the figure of each short, live, one on each screen of a phone, the newest first. A viewer of
-   a short finds its last frame here and takes over. The figures are in dark colors, as in the videos,
-   whichever mode the page has. */
+   a short finds its last frame here and takes over. */
 main.fm-home { max-width: none; padding: 0; }
 .fm-unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 .fm-stage {
-  color-scheme: dark; background: var(--fm-paper); color: var(--fm-ink);
   box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 12px 18px 16px;
   /* The top of the next figure is in sight, so that a reader sees that there are more. */
   height: calc(100svh - 28px); border-bottom: 1px solid var(--fm-rule);
@@ -26,6 +24,8 @@ main .fm-read:is(:link, :visited) {
   font: 600 15px/1 var(--fm-sans); white-space: nowrap;
 }
 .fm-read small { font-size: 13px; font-weight: 500; }
+.fm-below .fm-gallery { margin-top: 24px; }
+.fm-below > h2 { margin: 0; font-size: 2rem; }
 .fm-below { max-width: 76rem; margin: 0 auto; padding: 0 32px 4rem; }
 
 @media (max-width: 899px) {
@@ -34,7 +34,7 @@ main .fm-read:is(:link, :visited) {
 }
 @media (min-width: 900px) {
   .fm-feed { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 76rem; margin: 24px auto 0; padding: 0 32px; }
-  .fm-stage, .fm-stage:first-of-type { height: min(42rem, 100svh - 120px); min-height: 32rem; border: 0; border-radius: 16px; padding: 18px; }
+  .fm-stage, .fm-stage:first-of-type { height: min(42rem, 100svh - 120px); min-height: 32rem; border: 1px solid var(--fm-rule); border-radius: 12px; padding: 18px; }
   .fm-words { min-height: 8.2rem; }
 }
 @media (max-width: 600px) { .fm-below { padding: 0 18px 3rem; } }
