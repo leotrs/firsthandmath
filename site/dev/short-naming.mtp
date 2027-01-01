@@ -193,7 +193,7 @@
                  ; "The name comes from systems of linear equations, such as this one, and there it makes sense."
                  (in-order (jump phrase 8) (move fig-a (to 0) (duration 0.4))
                    (at-once (move eq-a (to 1) (duration 0.5)) (move third-a (to 1) (duration 0.5))))
-                 ; "The third equation is the sum of the first two, so it depends on them,"
+                 ; "The third equation here is the sum of the first two, so it depends on them,"
                  (in-order (jump phrase 9) (move glow-third (to 1) (duration 0.4)))
                  ; "whereas the first two are independent of each other."
                  (in-order (jump phrase 10) (at-once (move third-a (to 0.35) (duration 0.4)) (move glow-third (to 0) (duration 0.4))

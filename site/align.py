@@ -41,6 +41,26 @@ segments, _ = model.transcribe(voice, word_timestamps=True, condition_on_previou
 heard = [w for s in segments for w in s.words if plain(w.word)]
 script = [(w, k) for k, p in enumerate(phrases, 1) for w in p.split()]
 
+# The level of each 20 ms, and the pauses: where it stays 22 dB under the usual level of the voice.
+FRAME = RATE // 50
+frames = voice[: len(voice) // FRAME * FRAME].reshape(-1, FRAME)
+level = 20 * np.log10(np.sqrt((frames**2).mean(axis=1)) + 1e-6)
+quiet = level < np.percentile(level, 75) - 22
+
+
+def voice_from(t: float) -> float:
+    """Where the voice starts after the pause at t. The recognition lets the first word after a pause start up to a
+    second too early."""
+    i = max(0, int((t - 0.1) * 50))
+    near = np.flatnonzero(quiet[i : i + 15])
+    if not len(near):
+        return t
+    i += near[0]
+    while i < len(quiet) and quiet[i : i + 4].any():
+        i += 1
+    return max(t, i / 50) if i / 50 - t < 2 else t
+
+
 match = difflib.SequenceMatcher(None, [plain(w) for w, _ in script], [plain(w.word) for w in heard], autojunk=False)
 at = {}
 for kind, a, b, c, d in match.get_opcodes():
@@ -60,7 +80,7 @@ for k, i in firsts.items():
     found = next((heard[at[j]].start - 0.25 * (j - i) for j in range(i, min(i + 3, len(script))) if j in at and script[j][1] == k), None)
     if found is None:
         sys.exit(f"phrase {k} was not found in the recording: {phrases[k - 1]}")
-    starts[k] = found
+    starts[k] = voice_from(found)
 if sorted(starts.values()) != list(starts.values()):
     sys.exit("the phrases were found out of order: was a part read twice?")
 
