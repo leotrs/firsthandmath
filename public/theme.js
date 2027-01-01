@@ -1,5 +1,5 @@
-// The light/dark toggle in the header, and on phones the menu that holds it. Until the reader
-// presses the toggle, the page follows the system's setting. A press switches to the other mode
+// The light/dark toggle in the header, and on phones the menu that holds it. The site is
+// dark, as the videos are, until the reader presses the toggle. A press switches to the other mode
 // and saves the choice where RSM saves its own Theme setting (theme in rsm-reading), so the two
 // always agree. Loaded in <head> without defer, so a saved choice is applied before the page is
 // first drawn.
@@ -18,16 +18,14 @@
     root.classList.toggle("light-theme", mode === "light");
   };
   const saved = read().theme;
-  if (saved === "light" || saved === "dark") apply(saved);
+  apply(saved === "light" ? "light" : "dark");
 
-  const system = matchMedia("(prefers-color-scheme: dark)");
-  const dark = () => root.classList.contains("dark-theme") || (!root.classList.contains("light-theme") && system.matches);
+  const dark = () => !root.classList.contains("light-theme");
 
   addEventListener("DOMContentLoaded", () => {
     const toggle = document.querySelector(".fm-theme");
     const show = () => toggle?.setAttribute("aria-pressed", String(dark()));
     show();
-    system.addEventListener("change", show);
     const flip = () => {
       const mode = dark() ? "light" : "dark";
       apply(mode);

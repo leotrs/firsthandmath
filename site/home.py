@@ -39,4 +39,4 @@ arrows = re.search(r'<pattern id="fm-hand".*?</pattern>', Path("site/content-pag
 index = site / "index.html"
 text = index.read_text()
 assert text.count("<!-- shorts -->") == 1
-index.write_text(text.replace("<!-- shorts -->", f'<svg width="0" height="0" style="position: absolute; color-scheme: dark" aria-hidden="true"><defs>{arrows}</defs></svg>\n{out}'))
+index.write_text(text.replace("<!-- shorts -->", f'<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>{arrows}</defs></svg>\n{out}'))
