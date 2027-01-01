@@ -1,0 +1,9 @@
+# Netlify sends these headers with the files of the paths below.
+
+# A font file has its version in its name and never changes, so a browser may keep it for a year.
+/fonts/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+# MathJax's fonts are in a folder with MathJax's version in its name.
+/rsm-static/mathjax-3.2.2/output/chtml/fonts/woff-v2/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -3,6 +3,15 @@
    figure's page, /NAME/full/, since the figure is drawn before any other file is there. For the same
    reason nothing here depends on another stylesheet, and every size is the same before and after the
    fonts load. */
+/* Only the letters and signs of the hint, the buttons and the names in a figure, from the site's own server:
+   77 KB, where the whole fonts have 275 KB. The page under the figure loads the whole fonts later.
+   site/fonts.py writes the rules from here to the next comment. */
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/first-source-sans-3-normal-74aa6cf0.woff2") format("woff2"); unicode-range: U+20-21, U+27-29, U+2b-3b, U+3d, U+3f, U+41-5a, U+61-7a, U+b7, U+d7, U+2032, U+2212; }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/first-source-sans-3-normal-74aa6cf0.woff2") format("woff2"); unicode-range: U+20-21, U+27-29, U+2b-3b, U+3d, U+3f, U+41-5a, U+61-7a, U+b7, U+d7, U+2032, U+2212; }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/first-source-sans-3-normal-74aa6cf0.woff2") format("woff2"); unicode-range: U+20-21, U+27-29, U+2b-3b, U+3d, U+3f, U+41-5a, U+61-7a, U+b7, U+d7, U+2032, U+2212; }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/first-source-serif-4-italic-b23cb447.woff2") format("woff2"); unicode-range: U+20-21, U+27-29, U+2b-3b, U+3d, U+3f, U+41-5a, U+61-7a, U+b7, U+d7, U+2032, U+2212; }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/first-source-serif-4-normal-1f8531f0.woff2") format("woff2"); unicode-range: U+20-21, U+27-29, U+2b-3b, U+3d, U+3f, U+41-5a, U+61-7a, U+b7, U+d7, U+2032, U+2212; }
+/* The end of the fonts. */
 /* Until the site's font is there, the hint and the buttons are in a font of the phone, made as narrow as
    the site's font (89%, measured), so that the hint breaks into lines at the same words. */
 @font-face {
