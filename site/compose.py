@@ -26,7 +26,25 @@ head = re.sub(r"<title>.*?</title>", "", head, flags=re.S)
 # RSM links its scripts and styles relative to the page, in static/; the site serves one copy of
 # them for every page, at /rsm-static/.
 head = re.sub(r"""(["'(])(?:\./)?static/""", r"\1/rsm-static/", head)
+# RSM's head links its fonts at Google. The site has them on its own server (site/fonts.py), so that no
+# reader's address goes to Google. The first link gets the address of the site's rules and stays as RSM
+# wrote it otherwise: the page is drawn without a wait for it, and RSM's scripts wait for the fonts of a
+# link with the mark data-rsm-fonts before MathJax sizes the formulas to the text.
+links = re.findall(r"[ \t]*<link[^>]*fonts\.googleapis\.com[^>]*>\n?", head)
+assert links and "data-rsm-fonts" in links[0], "RSM's head links its fonts in another way now: check it"
+for link in links:
+    head = head.replace(link, "", 1)
+# After RSM's stylesheets and scripts, which the first picture of the page waits for.
+head = head.strip() + "\n" + re.sub(r'href="[^"]*"', 'href="/fonts/rsm.css"', links[0].strip())
 body = re.search(r"<body([^>]*)>(.*)</body>", rsm, re.S)
+
+
+def own_server(html, name):
+    """Stop the build if HTML has a file to load from another server."""
+    tags = re.findall(r"<(?:link|script|img|iframe|source|video|audio|embed|object)\b[^>]*>", html)
+    loads = [tag for tag in tags if re.search(r"""(?:src|href|data|poster)=["']?(?:https?:)?//""", tag) and 'rel="canonical"' not in tag]
+    loads += re.findall(r"""(?:url\(|@import\s+)["']?(?:https?:)?//[^)"'\s]+""", html)
+    assert not loads, f"{name} would load from another server: {loads}"
 
 out = shell
 # RSM's styles come first, so the shell's own stylesheet wins for the shell's markup.
@@ -47,6 +65,9 @@ if full := page.get("full"):
     public = Path(__file__).parent.parent / "public"
     css = re.sub(r"/\*.*?\*/", "", (public / "full.css").read_text(), flags=re.S)
     css = re.sub(r"\n\s*", "\n", css).strip()
+    # The few letters that the figure's page needs (site/fonts.py), asked for with the first bytes.
+    letters = "\n".join(f'<link rel="preload" as="font" type="font/woff2" crossorigin href="{url}">' for url in dict.fromkeys(re.findall(r'url\("(/fonts/first-[^"]+)"\)', css)))
+    assert letters, "public/full.css has no fonts for the figure's page: run `just fonts`"
     bare = lambda js: "\n".join(line.strip() for line in js.splitlines() if line.strip() and not line.strip().startswith("//"))
     js = (public / "full.js").read_text()
     first = js.split("// site/compose.py cuts the file here")[0] + "})();"
@@ -70,6 +91,7 @@ if full := page.get("full"):
 {name}
 <meta name="robots" content="noindex">
 {icons}
+{letters}
 <style>
 {css}
 </style>
@@ -88,9 +110,11 @@ if full := page.get("full"):
 </body>
 </html>
 """
+    own_server(figure, "The figure's page")
     (Path(out_path).parent / "full").mkdir(exist_ok=True)
     (Path(out_path).parent / "full" / "index.html").write_text(figure)
 out = out.replace("<dd>Citation</dd>", f'<dd>{page["cite"]}</dd>')
 out = out.replace("<dd>Source</dd>", f'<dd>{page["source"]}</dd>')
 out = out.replace("<dd>Licence</dd>", f'<dd>{page["licence"]}</dd>')
+own_server(out, "The page")
 open(out_path, "w").write(out)

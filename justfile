@@ -8,6 +8,7 @@
 #   just short NAME    the dev page of one short, where its narration is recorded
 #   just statics NAME  capture NAME's widgets once each is ready, for RSM's tooltips
 #   just still NAME    the still picture of NAME's full-screen figure, for the first second on a phone
+#   just fonts         get the fonts from Google Fonts into public/fonts/ again (site/fonts.py says when)
 # Every tool runs through uv from the local development checkouts of mathterpiece and RSM.
 # Each exploration is a folder holding NAME.rsm, its figures' .mtp files, figs/*.html placing
 # them, and page.json with its colophon.
@@ -37,6 +38,8 @@ site:
     cp -R {{rsm}}/rsm/static/. _site/rsm-static/
     # RSM's build puts BRAIID's stylesheet in static/ too, from its own folder.
     cp {{rsm}}/braiid/braiid.css _site/rsm-static/braiid.css
+    # No page asks another server for anything: RSM's files would, for fonts and as a fallback for MathJax.
+    uv run --no-project python site/own_server.py _site/rsm-static
 
 # The dev page of one short, with its figure when that is not one of an exploration's.
 short name:
@@ -130,6 +133,11 @@ still name:
     rm _site/{{name}}/still-capture.html
     # The page has the picture in its head, so it is built again.
     just build {{name}}
+
+# Get the site's fonts from Google Fonts into public/fonts/, and write the rules that name them. The pages
+# load them from the site's own server. Only for a new family, style, letter or version (site/fonts.py).
+fonts:
+    uv run --no-project python site/fonts.py
 
 # Refuse to publish while a widget's static pictures are older than its figure.
 check-statics:

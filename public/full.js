@@ -20,7 +20,13 @@
   const layer = document.querySelector(".fm-full");
   if (!layer) {
     // On the page of the morsel: a reader who asks for the figure is sent to the figure's page.
-    const go = () => { if (asked()) location.replace("full/"); };
+    const go = () => {
+      if (!asked()) return;
+      // The browser has begun to load the files of this page, and would go on until the server answers
+      // with the figure's page. On a slow connection that delays the figure by 0.3 s (measured).
+      stop();
+      location.replace("full/");
+    };
     go();
     addEventListener("hashchange", go);
     addEventListener("popstate", go);
@@ -30,10 +36,6 @@
   // figure gets all of them.
   history.replaceState(null, "", SHOWN);
 
-  // Only the letters and signs of the hint, the buttons and the names in a figure, in the two fonts of the
-  // site: 70 KB. The whole fonts are 280 KB, and the page loads them later.
-  const FONTS = "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Source+Sans+3:wght@400;500;600&display=swap&text="
-    + encodeURIComponent(" ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?'()+-=/×−·′");
   // The page is put under the figure this long after the figure is drawn, in ms. The scripts of the page
   // keep a slow phone busy for seconds, and the hand that shows what to drag would move in jumps.
   const PAUSE = 4500;
@@ -258,8 +260,4 @@
   new ResizeObserver(fit).observe(still ?? layer);
   // Without a figure the page is loaded at once.
   live().catch(() => place(0).catch(() => {}));
-  const fonts = document.createElement("link");
-  fonts.rel = "stylesheet";
-  fonts.href = FONTS;
-  document.head.append(fonts);
 })();
