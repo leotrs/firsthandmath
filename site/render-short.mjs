@@ -3,7 +3,7 @@
 //
 //   node site/render-short.mjs ~/Downloads/short-inversion-20261110-180000.json [URL]
 //
-// URL serves the built site (_site/, with `just site` run), http://localhost:8790 by default. The
+// URL serves the built site (_site/, with `just site` run), http://127.0.0.1:8896 by default. The
 // page is opened with ?render in a headless browser at a Short's size, 1080 by 1920, and moved
 // frame by frame on a clock of its own, so every frame is drawn on time however long it takes to
 // draw. The steps are replayed at the times they were pressed, each phrase is shown as captions
@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
 
-const [takePath, url = "http://localhost:8790"] = process.argv.slice(2);
+const [takePath, url = "http://127.0.0.1:8896"] = process.argv.slice(2);
 const take = JSON.parse(readFileSync(takePath, "utf8"));
 const name = basename(takePath, ".json");
 // A take is named after its short: short-inversion-20261110-180000.
