@@ -16,7 +16,7 @@
 <script type="module" src="/mathterpiece.js"></script>
 <link rel="stylesheet" href="/dev/short.css">
 </head>
-<body data-short="short-cubic" data-title="Why one of these areas is always 16 times the other">
+<body data-short="short-cubic" data-title="The ratio of these two areas is always the same">
 <main class="dev">
   <section>
     <h2>The short, 9 × 16</h2>
@@ -28,32 +28,33 @@
     <div class="controls"><mtp-stepper model="short" name="short"></mtp-stepper></div>
   </section>
   <section class="script">
-    <h2>Script, draft 1</h2>
+    <h2>Script, draft 2</h2>
     <div class="record"><button type="button">Record</button><span class="status">Records the narration and every → press. Stop saves both to Downloads.</span><label class="ytswitch"><input type="checkbox"> Show YouTube's controls</label></div>
     <p class="note">→ plays the next phrase's step. ← plays the current one again, and a second ← within 300 ms
       goes back one step. The highlighted phrase goes with the step just played; the underlined one is next.
       Times, and the captions in the frame while you speak, are estimated at 190 words a minute. The video
       times each caption by your own pace.</p>
     <div class="beat"><header><span>1. Setup</span><span class="t"></span></header>
-      <p><span data-step="1">Take a cubic, and almost any point P on its graph.</span>
-        <span data-step="2">The tangent at P meets the graph again at Q,</span>
-        <span data-step="3">and the tangent at Q meets it again at R.</span>
-        <span data-step="4">These two lines cut off two regions, A and B.</span></p></div>
-    <div class="beat"><header><span>2. The fact</span><span class="t"></span></header>
-      <p><span data-step="5">How many times as large as A is B?</span>
-        <span data-step="6">Exactly 16 times.</span>
-        <span data-step="7">Move P. It is still 16.</span>
-        <span data-step="8">Change the cubic. It is still 16.</span></p></div>
-    <div class="beat"><header><span>3. The reason</span><span class="t"></span></header>
-      <p><span data-step="9">Why? Slanting or stretching the plane multiplies all areas by the same number,</span>
-        <span data-step="10">so it is enough to look at the simplest cubic, y = x³.</span>
-        <span data-step="11">Copy A, and give the copy half a turn.</span>
-        <span data-step="12">Stretch it by 2 horizontally,</span>
-        <span data-step="13">and by 8 vertically.</span>
-        <span data-step="14">Since 2 cubed is 8, the stretched curve lies on the graph again,</span>
-        <span data-step="15">and the copy of A covers exactly B.</span>
-        <span data-step="16">Two times eight is 16.</span></p></div>
-    <div class="beat"><header><span>4. End</span><span class="t"></span></header>
+      <p><span data-step="1">Consider the graph of a cubic polynomial, and a point P on it other than the inflection point.</span>
+        <span data-step="2">The tangent line at P meets the graph again at exactly one other point, Q,</span>
+        <span data-step="3">and the tangent line at Q meets it again at a point R.</span>
+        <span data-step="4">Let A be the region enclosed by the graph and the line PQ,</span>
+        <span data-step="5">and let B be the region enclosed by the graph and the line QR.</span></p></div>
+    <div class="beat"><header><span>2. The problem</span><span class="t"></span></header>
+      <p><span data-step="6">As P moves along the graph, both areas change.</span>
+        <span data-step="7">However, the area of B divided by the area of A is always the same number,</span>
+        <span data-step="8">and that number is also the same for every other cubic.</span>
+        <span data-step="9">What is this number, and why is it always the same?</span></p></div>
+    <div class="beat"><header><span>3. Linear algebra</span><span class="t"></span></header>
+      <p><span data-step="10">Perhaps surprisingly, this question can be answered without any calculus, and with only a bit of linear algebra.</span>
+        <span data-step="11">The graph of every cubic is the image of the graph of x³ under a linear map followed by a translation.</span>
+        <span data-step="12">Such a map multiplies all areas by the same number, so it does not change the ratio of the two areas,</span>
+        <span data-step="13">and it is enough to consider x³.</span></p></div>
+    <div class="beat"><header><span>4. Half a turn</span><span class="t"></span></header>
+      <p><span data-step="14">Furthermore, half a turn about the origin sends the graph of x³ to itself.</span>
+        <span data-step="15">If the region A is turned in this way, its image lies inside B, though it is smaller than B.</span>
+        <span data-step="16">Which linear map would send A onto all of B?</span></p></div>
+    <div class="beat"><header><span>5. End</span><span class="t"></span></header>
       <p><span data-step="17">Try your hand at firsthandmath.com.</span></p></div>
     <div class="total"></div>
   </section>
