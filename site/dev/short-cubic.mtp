@@ -182,7 +182,9 @@
                    (move glow-a (to 1) (duration 0.3)) (wait 0.3) (move glow-a (to 0) (duration 0.3))
                    (move glow-b (to 1) (duration 0.3)) (wait 0.3) (move glow-b (to 0) (duration 0.3)))
                  ; "Perhaps surprisingly, this question can be answered without any calculus, and with only a bit of linear algebra."
-                 (jump phrase 10)
+                 (in-order (jump phrase 10) (jump hand-on 0) (move hand-a (to 1) (duration 0.2))
+                   (move u (to 0.36) (duration 2.4) (ease cubic-in-out))
+                   (move u (to 0.55) (duration 2.4) (ease cubic-in-out)) (move hand-a (to 0) (duration 0.2)))
                  ; "The graph of every cubic is the image of the graph of x³ under a linear map followed by a translation."
                  (in-order (jump phrase 11) (move c (to 0) (duration 1.4) (ease cubic-in-out)) (wait 0.9)
                    (move c (to -3) (duration 1.6) (ease cubic-in-out)))
