@@ -30,9 +30,6 @@ site:
     # Dev-only pages, such as a short's script beside its page and frame; never deployed.
     mkdir -p _site/dev
     cp site/dev/short.css site/dev/short.js _site/dev/
-    just short inversion
-    just short naming
-    just short cubic
     # One copy of RSM's scripts, styles and MathJax for every page, from the local RSM checkout.
     mkdir -p _site/rsm-static
     cp -R {{rsm}}/rsm/static/. _site/rsm-static/
@@ -92,6 +89,8 @@ all:
     if [ -d _site ]; then rm -r _site; fi
     just site
     for dir in explorations/*/; do just build "$(basename "$dir")"; done
+    # After the explorations, since the short on inversion loads a figure of its exploration.
+    for name in inversion naming cubic; do just short $name; done
 
 # Build everything and publish it to the Netlify site this folder is linked to (netlify link).
 deploy: check-statics all
