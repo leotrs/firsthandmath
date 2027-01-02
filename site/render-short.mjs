@@ -67,9 +67,9 @@ const ffmpeg = spawn("ffmpeg", [
   "-i", audio,
   "-map", "0:v", "-map", "1:a",
   "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p",
-  // The voice at the volume at which YouTube plays videos, about -14 LUFS. The page records at the volume
-  // of the microphone, and a first take had -41.
-  "-af", "highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000",
+  // The voice at about the volume at which YouTube plays videos, -14 LUFS. align.py has done this for a take
+  // from the phone. loudnorm raises what is quiet, such as breaths, so that take must not go through it.
+  "-af", take.clean ? "aresample=48000" : "highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000",
   "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
   out,
 ], { stdio: ["pipe", "inherit", "inherit"] });

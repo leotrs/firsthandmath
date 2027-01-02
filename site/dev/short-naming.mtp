@@ -222,7 +222,7 @@
                  ; "One example is linear independence,"
                  (in-order (jump phrase 5) (move parts-a (to 0) (duration 0.4))
                    (at-once (move fig-a (to 1) (duration 0.5)) (move label-a (to 1) (duration 0.5))))
-                 ; "which I think is a bad name when the vectors are arrows,"
+                 ; "which I think is a bad name when one visualizes vectors as arrows in space,"
                  (in-order (jump phrase 6) (jump hand-on 0) (move hand-a (to 1) (duration 0.2))
                    (move v-ang (to 150) (duration 0.8) (ease cubic-in-out))
                    (move v-ang (to 112) (duration 0.8) (ease cubic-in-out))

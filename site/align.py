@@ -3,7 +3,8 @@
     align.py _takes/short-NAME-DATE.m4a
 
 It writes short-NAME-DATE.webm, the recording from half a second before the first word to one second after the
-last, and short-NAME-DATE.json with the time of each phrase. Nothing between the words is changed. A last phrase
+last, and short-NAME-DATE.json with the time of each phrase. The pauses keep their lengths, and the breaths in
+them are made quiet (breaths.py). A last phrase
 with the mark data-silent is only shown, after the voice has ended. It prints each
 place where the recording and the script differ, for a person to correct the script, since the captions come from it.
 The speech recognition runs on this computer.
@@ -16,6 +17,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from breaths import clean, speech
 from faster_whisper import WhisperModel
 
 # The figure starts to move a little before its phrase is heard, as when a person pressed the key.
@@ -105,12 +107,21 @@ if silent:
     steps.append({"t": round(1000 * (length - 0.7 + AFTER)), "step": int(silent[1])})
     length += AFTER - 0.7 + STAYS
 out = take.with_suffix(".json")
-out.write_text(json.dumps({"duration": round(1000 * length), "steps": steps}, indent=2), encoding="utf-8")
+out.write_text(json.dumps({"duration": round(1000 * length), "clean": True, "steps": steps}, indent=2), encoding="utf-8")
 sound = take.with_suffix(".cut.webm")
+full = np.frombuffer(
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(take), "-af", "highpass=f=70", "-ar", "48000", "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True
+    ).stdout,
+    dtype=np.float32,
+).astype(float)
+# Only what is said for the video counts for the volume, and not what comes after the script.
+spoken = [(a, b) for a, b in speech(voice) if b > begin and a < end]
+quiet_pauses = clean(full, 48000, spoken)
 subprocess.run(
-    ["ffmpeg", "-v", "error", "-y", "-i", str(take),
+    ["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", "48000", "-ac", "1", "-i", "-",
      "-af", f"atrim={begin:.3f}:{end:.3f},asetpts=PTS-STARTPTS,afade=t=out:st={end - begin - 0.2:.3f}:d=0.2,apad=whole_dur={length:.3f}", "-ac", "1", "-c:a", "libopus", "-b:a", "192k", str(sound)],
-    check=True,
+    input=quiet_pauses.astype(np.float32).tobytes(), check=True,
 )
 # The recording itself may be a .webm, so it is kept under another name.
 if take.suffix == ".webm":
