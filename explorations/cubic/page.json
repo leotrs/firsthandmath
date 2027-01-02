@@ -7,8 +7,8 @@
     "model": "/cubic/assets/figs/short-cubic.mtpc",
     "canvas": "full-view",
     "shape": "4.6 / 6.656",
-    "hint": "The area stays 16 times as large.",
-    "alt": "A cubic with its tangents at P and at Q, and a copy of the region A that covers the region B.",
+    "hint": "The area of B divided by the area of A stays the same.",
+    "alt": "A cubic with its tangents at P and at Q, and a copy of the region A, turned by half a turn, that lies inside the region B.",
     "minutes": 11,
     "video": "https://www.youtube.com/@FirsthandMath"
   },
