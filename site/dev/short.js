@@ -116,7 +116,7 @@ new ResizeObserver(fit).observe(stage);
 fit();
 
 // Captions: each step's phrase cut into pieces of at most CHUNK words, at punctuation where it
-// can be, each shown for a share of the step's time in proportion to its words. The video and
+// can be, each shown for a share of the step's time in proportion to its letters. The video and
 // this page both use captionAt, so the frame here shows the captions the video shows. A step's
 // time runs to the next change of step; for the last one so far, to the end of the take, or,
 // while you speak, to its estimated length at WPM words a minute.
@@ -151,12 +151,15 @@ const captionAt = (steps, duration, t) => {
   if (span.step === last) return [text, true];
   const end = steps[i + 1]?.t ?? duration ?? span.t + (count(text) / WPM) * 60000;
   const into = (t - span.t) / Math.max(end - span.t, 1);
+  // By letters and not by words, so that a caption with long words stays long enough to be read.
+  const parts = pieces(text);
+  const letters = parts.join("").length;
   let seen = 0;
-  for (const part of pieces(text)) {
-    seen += count(part);
-    if (into < seen / count(text)) return [part, false];
+  for (const part of parts) {
+    seen += part.length;
+    if (into < seen / letters) return [part, false];
   }
-  return [pieces(text).at(-1), false];
+  return [parts.at(-1), false];
 };
 const caption = document.querySelector(".caption");
 const show = ([text, end]) => {
