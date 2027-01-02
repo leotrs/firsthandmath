@@ -50,17 +50,34 @@
 (real i-a 0 (>= 0) (<= 1))
 (real region-a-a 0 (>= 0) (<= 1))
 (real region-b-a 0 (>= 0) (<= 1))
-(real ratio-a 0 (>= 0) (<= 1))
+(real drawn 0 (>= 0) (<= 1))
+(real p-a 0 (>= 0) (<= 1))
+; The ratio above the graph, part by part, and the size of its question mark.
+(real top-a 0 (>= 0) (<= 1))
+(real bottom-a 0 (>= 0) (<= 1))
+(real equals-a 0 (>= 0) (<= 1))
+(real mark 1 (>= 1) (<= 2))
+; The number k by which a map multiplies both areas, and how far it is struck out.
+(real factor-a 0 (>= 0) (<= 1))
+(real struck 0 (>= 0) (<= 1))
+; The graph of x^3 at a place of its own, which a linear map bends, and a translation then takes to the
+; cubic y = x^3 - 2x.
+(real cube-a 0 (>= 0) (<= 1))
+(real bent 0 (>= -2) (<= 0))
+(real away 1 (>= 0) (<= 1))
+(point cube-o (* away [-0.45 1.75]))
 (real slider-a 0 (>= 0) (<= 1))
 (real copy-a 0 (>= 0) (<= 1))
 (real image-a 0 (>= 0) (<= 1))
 (real glow-a 0 (>= 0) (<= 1))
 (real glow-b 0 (>= 0) (<= 1))
+(real glow-c 0 (>= 0) (<= 1))
+(real glow-g 0 (>= 0) (<= 1))
 
 ; The hand: 0 at P, 1 at the slider.
-(real hand-a 1 (>= 0) (<= 1))
+(real hand-a 0 (>= 0) (<= 1))
 (int hand-on 0 (>= 0) (<= 1))
-(point knob [(+ 0.35 (* 0.55 (+ c 1.5))) -2.05])
+(point knob [(+ 0.35 (* 0.55 (+ c 1.5))) -1.62])
 (point hand-at (if (= hand-on 0) p knob))
 
 (scene plane
@@ -69,20 +86,23 @@
     (polygon region-a (points (along (* -2 u) u)) (fill teal) (fill-opacity (* region-a-a (+ 0.5 (* 0.4 glow-a)))) (stroke none))
     (line_ (from (lerp q r -0.1)) (to (lerp q r (lerp -0.1 1.08 tan-q))) (stroke indigo) (stroke-width 2.5) (opacity (min 1 (* 20 tan-q))))
     (line_ (from (lerp p q -0.35)) (to (lerp p q (lerp -0.35 1.12 tan-p))) (stroke teal) (stroke-width 2.5) (opacity (min 1 (* 20 tan-p))))
-    (polyline graph (points (along -2.3 2.8)) (stroke ink) (stroke-width 3))
+    (polyline graph-glow (points (along -2.3 2.8)) (stroke ink) (stroke-width 14) (stroke-opacity (* 0.25 glow-g)))
+    (polyline graph (points (along -2.3 (lerp -2.29 2.8 drawn))) (stroke ink) (stroke-width 3))
+    (polyline cube (points (map (range -1.6 1.6 (num 90)) (fn s (+ cube-o (on s) [0 (* tall bent s)])))) (stroke terracotta)
+        (stroke-width 3) (dash {8 6}) (opacity cube-a))
     ; The copy of the graph, and the copy of A.
-    (polyline graph-copy (points (map (range -1.4 1.4 (num 90)) (fn s (copied (on s))))) (stroke terracotta)
+    (polyline graph-copy (points (map (range -1.05 1.05 (num 90)) (fn s (copied (on s))))) (stroke terracotta)
         (stroke-width 3) (dash {8 6}) (opacity image-a))
-    (polygon region-copy (points (map (range (* -2 u) u (num 60)) (fn s (copied (on s))))) (fill terracotta) (fill-opacity 0.4)
+    (polygon region-copy (points (map (range (* -2 u) u (num 60)) (fn s (copied (on s))))) (fill terracotta) (fill-opacity (+ 0.4 (* 0.35 glow-c)))
         (stroke terracotta) (stroke-width 2.5) (line-join 'round') (opacity copy-a)))
   (group marks (defaults (pointer-events false) (fill paper) (stroke ink) (stroke-width 2.25))
     (group q-dot (shift q) (fixed-size true) (circle_ (r 6) (opacity q-a)))
     (group r-dot (shift r) (fixed-size true) (circle_ (r 6) (opacity r-a)))
-    (group p-dot (shift p) (fixed-size true) (circle_ (r 6)))
+    (group p-dot (shift p) (fixed-size true) (circle_ (r 6) (opacity p-a)))
     (group i-dot (fixed-size true) (circle_ (r 4.5) (fill ink) (stroke none) (opacity i-a))))
   (group names (defaults (face variable) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
     ; Below the graph for the cubics near x^3, where the copy of A lies above P.
-    (group p-name (shift p) (fixed-size true) (text_ 'P' (pos (lerp [-21 -11] (* side [9 -18]) (clamped (/ (+ c 2) 2) 0 1)))))
+    (group p-name (shift p) (fixed-size true) (text_ 'P' (pos (lerp [-21 -11] (* side [9 -18]) (clamped (/ (+ c 2) 2) 0 1))) (opacity p-a)))
     ; With P on the other side of the inflection point, which only the reader of the full-screen figure
     ; reaches while Q and R are shown, the picture is turned by half a turn, and so are these names.
     (group q-name (shift q) (fixed-size true) (text_ 'Q' (pos (* side (if (> c -1.2) [-18 10] [-7 22]))) (opacity q-a)))
@@ -93,16 +113,23 @@
       ; With P near the inflection point, B is too small to hold its name.
       (text_ 'B' (fill indigo) (opacity (if (< (abs u) 0.3) 0 region-b-a)))))
   ; The ratio, without its value, above the graph.
-  (group quotient (shift [0.35 3.75]) (fixed-size true) (defaults (face math) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false) (opacity ratio-a))
-    (text_ 'area of B' (pos [-20 15]))
-    (rect_ (pos [-20 0]) (width 92) (height 1.5) (fill ink) (stroke none))
-    (text_ 'area of A' (pos [-20 -16]))
-    (text_ '= ?' (pos [50 0]) (fill terracotta)))
+  (group quotient (shift [0.35 3.75]) (fixed-size true) (defaults (face math) (fill ink) (halign 'middle') (valign 'middle') (pointer-events false))
+    (text_ 'area of B' (pos [-20 15]) (opacity top-a))
+    (rect_ (pos [(- -20 (* 18 factor-a)) 0]) (width (+ 92 (* 36 factor-a))) (height 1.5) (fill ink) (stroke none) (opacity bottom-a))
+    (text_ 'area of A' (pos [-20 -16]) (opacity bottom-a))
+    (text_ 'k ×' (pos [-86 15]) (fill terracotta) (opacity factor-a))
+    (text_ 'k ×' (pos [-86 -16]) (fill terracotta) (opacity factor-a))
+    (line_ (from [-103 8]) (to (+ [-103 8] (* struck [30 15]))) (stroke ink) (stroke-width 2) (opacity (* factor-a (min 1 (* 10 struck)))))
+    (line_ (from [-103 -23]) (to (+ [-103 -23] (* struck [30 15]))) (stroke ink) (stroke-width 2) (opacity (* factor-a (min 1 (* 10 struck)))))
+    (text_ '=' (pos [42 0]) (fill terracotta) (opacity equals-a)))
+  (group question (shift [0.35 3.75]) (fixed-size true) (defaults (pointer-events false))
+    (group question-mark (shift [60 0]) (scale-x mark) (scale-y mark)
+      (text_ '?' (face math) (fill terracotta) (halign 'middle') (valign 'middle') (opacity equals-a))))
   ; The slider for c, with the equation of the cubic above it.
   (group track (defaults (opacity slider-a) (stroke none) (pointer-events false))
-    (rect_ (pos [0.35 -2.05]) (width 3) (height 0.085) (rx 0.042) (ry 0.042) (fill soft) (fill-opacity 0.4))
-    (rect_ (pos [knob.x -2.05]) (width 0.38) (height 0.22) (rx 0.11) (ry 0.11) (fill paper) (stroke ink) (stroke-width 2.5)))
-  (group equation (shift [0.35 -1.7]) (fixed-size true) (defaults (pointer-events false))
+    (rect_ (pos [0.35 knob.y]) (width 3) (height 0.085) (rx 0.042) (ry 0.042) (fill soft) (fill-opacity 0.4))
+    (rect_ (pos knob) (width 0.38) (height 0.22) (rx 0.11) (ry 0.11) (fill paper) (stroke ink) (stroke-width 2.5)))
+  (group equation (shift [0.35 -1.27]) (fixed-size true) (defaults (pointer-events false))
     (text_ (if (< (abs c) 0.05) 'y = x³' f'y = x³ {sign} {(abs c):.1f} x') (face variable) (fill ink)
         (halign 'middle') (valign 'middle') (opacity slider-a)))
   ; Over the full screen, what the reader drags: the disk at P, in whose empty circle of radius 10.5
@@ -130,8 +157,8 @@
 (canvas full-view (x -1.95) (y -2.456) (width 4.6) (height 6.656)
     doc@'The figure of the short, for the reader to change.'
   plane
-  (on-view (at-once (jump in-full true) (jump tan-p 1) (jump tan-q 1) (jump q-a 1) (jump r-a 1) (jump i-a 1)
-             (jump region-a-a 1) (jump region-b-a 1) (jump ratio-a 1) (jump slider-a 1) (jump c 0)
+  (on-view (at-once (jump in-full true) (jump drawn 1) (jump p-a 1) (jump hand-a 1) (jump tan-p 1) (jump tan-q 1) (jump q-a 1) (jump r-a 1) (jump i-a 1)
+             (jump region-a-a 1) (jump region-b-a 1) (jump top-a 1) (jump bottom-a 1) (jump equals-a 1) (jump slider-a 1) (jump c 0)
              (jump copy-a 1) (jump spin 180))
     doc@'Puts this copy in the state of the short\'s last frame.')
   ; In an on-ready and not in the on-view, so that a reader who drags P at once takes over.
@@ -149,62 +176,129 @@
     doc@'Sets the coefficient of x in the cubic.'))
 
 (stepper short (in-order
-                 ; "Consider the graph of a cubic polynomial, and a point P on it other than the inflection point."
+                 ; "Consider the graph of a cubic polynomial,"
                  (in-order (jump phrase 1)
-                   (move u (to -1.25) (duration 1.3) (ease cubic-in-out))
-                   (move u (to 0.55) (duration 1.3) (ease cubic-in-out)))
-                 ; "The tangent line at P meets the graph again at exactly one other point, Q,"
-                 (in-order (jump phrase 2) (move hand-a (to 0) (duration 0.2))
-                   (move tan-p (to 1) (duration 0.8) (ease cubic-in-out)) (move q-a (to 1) (duration 0.3)))
-                 ; "and the tangent line at Q meets it again at a point R."
+                   (jump u -1.2)
+                   (move drawn (to 1) (duration 1.8) (ease cubic-in-out)))
+                 ; "and a point P on it"
+                 (in-order (jump phrase 2)
+                   (at-once (move p-a (to 1) (duration 0.2)) (move hand-a (to 1) (duration 0.2)))
+                   (move u (to 0.55) (duration 1) (ease cubic-in-out)))
+                 ; "other than the inflection point."
                  (in-order (jump phrase 3)
-                   (move tan-q (to 1) (duration 0.9) (ease cubic-in-out)) (move r-a (to 1) (duration 0.3)))
+                   (move hand-a (to 0) (duration 0.2))
+                   (move i-a (to 1) (duration 0.3)))
+                 ; "The tangent line at P"
+                 (in-order (jump phrase 4)
+                   (move i-a (to 0) (duration 0.2))
+                   (move tan-p (to 1) (duration 0.8) (ease cubic-in-out)))
+                 ; "meets the graph again at exactly one other point, Q,"
+                 (in-order (jump phrase 5)
+                   (move q-a (to 1) (duration 0.3)))
+                 ; "and the tangent line at Q"
+                 (in-order (jump phrase 6)
+                   (move tan-q (to 1) (duration 0.9) (ease cubic-in-out)))
+                 ; "meets it again at a point R."
+                 (in-order (jump phrase 7)
+                   (move r-a (to 1) (duration 0.3)))
                  ; "Let A be the region enclosed by the graph and the line PQ,"
-                 (in-order (jump phrase 4) (move region-a-a (to 1) (duration 0.6)))
+                 (in-order (jump phrase 8)
+                   (move region-a-a (to 1) (duration 0.6)))
                  ; "and let B be the region enclosed by the graph and the line QR."
-                 (in-order (jump phrase 5) (move region-b-a (to 1) (duration 0.6)))
+                 (in-order (jump phrase 9)
+                   (move region-b-a (to 1) (duration 0.6)))
                  ; "As P moves along the graph, both areas change."
-                 (in-order (jump phrase 6) (move hand-a (to 1) (duration 0.2))
-                   (move u (to 0.34) (duration 1.1) (ease cubic-in-out))
-                   (move u (to 0.55) (duration 1.1) (ease cubic-in-out)))
-                 ; "However, the area of B divided by the area of A is always the same number,"
-                 (in-order (jump phrase 7) (move ratio-a (to 1) (duration 0.4))
-                   (move u (to 0.4) (duration 1.1) (ease cubic-in-out))
-                   (move u (to 0.55) (duration 1.1) (ease cubic-in-out)))
+                 (in-order (jump phrase 10)
+                   (move hand-a (to 1) (duration 0.2))
+                   (move u (to 0.34) (duration 1.4) (ease cubic-in-out))
+                   (move u (to 0.55) (duration 1.4) (ease cubic-in-out)))
+                 ; "However, the area of B"
+                 (in-order (jump phrase 11)
+                   (move hand-a (to 0) (duration 0.2))
+                   (at-once (move top-a (to 1) (duration 0.4)) (move glow-b (to 1) (duration 0.4))))
+                 ; "divided by the area of A"
+                 (in-order (jump phrase 12)
+                   (at-once (move glow-b (to 0) (duration 0.3)) (move bottom-a (to 1) (duration 0.4)) (move glow-a (to 1) (duration 0.4))))
+                 ; "is always the same number,"
+                 (in-order (jump phrase 13)
+                   (at-once (move glow-a (to 0) (duration 0.3)) (move equals-a (to 1) (duration 0.3)) (move hand-a (to 1) (duration 0.2)))
+                   (move u (to 0.4) (duration 0.5) (ease cubic-in-out))
+                   (move u (to 0.55) (duration 0.5) (ease cubic-in-out)))
                  ; "and that number is also the same for every other cubic."
-                 (in-order (jump phrase 8) (move hand-a (to 0) (duration 0.2)) (jump hand-on 1)
+                 (in-order (jump phrase 14)
+                   (move hand-a (to 0) (duration 0.2))
+                   (jump hand-on 1)
                    (at-once (move hand-a (to 1) (duration 0.2)) (move slider-a (to 1) (duration 0.2)))
                    (move c (to -4) (duration 0.7) (ease cubic-in-out))
                    (move c (to 0.8) (duration 1.3) (ease cubic-in-out))
                    (move c (to -2) (duration 0.9) (ease cubic-in-out)))
                  ; "What is this number, and why is it always the same?"
-                 (in-order (jump phrase 9) (move hand-a (to 0) (duration 0.2))
-                   (move glow-a (to 1) (duration 0.3)) (wait 0.3) (move glow-a (to 0) (duration 0.3))
-                   (move glow-b (to 1) (duration 0.3)) (wait 0.3) (move glow-b (to 0) (duration 0.3)))
+                 (in-order (jump phrase 15)
+                   (move hand-a (to 0) (duration 0.2))
+                   (move mark (to 1.7) (duration 0.4))
+                   (wait 0.3)
+                   (move mark (to 1) (duration 0.4)))
                  ; "Perhaps surprisingly, this question can be answered without any calculus, and with only a bit of linear algebra."
-                 (in-order (jump phrase 10) (jump hand-on 0) (move hand-a (to 1) (duration 0.2))
-                   (move u (to 0.36) (duration 2.4) (ease cubic-in-out))
-                   (move u (to 0.55) (duration 2.4) (ease cubic-in-out)) (move hand-a (to 0) (duration 0.2)))
-                 ; "The graph of every cubic is the image of the graph of x³ under a linear map followed by a translation."
-                 (in-order (jump phrase 11) (move c (to 0) (duration 1.4) (ease cubic-in-out)) (wait 0.9)
-                   (move c (to -3) (duration 1.6) (ease cubic-in-out)))
-                 ; "Such a map multiplies all areas by the same number, so it does not change the ratio of the two areas,"
-                 (in-order (jump phrase 12)
-                   (at-once (move glow-a (to 1) (duration 0.4)) (move glow-b (to 1) (duration 0.4)))
-                   (move c (to 0.8) (duration 1.8) (ease cubic-in-out))
-                   (move c (to -2) (duration 1.5) (ease cubic-in-out))
-                   (at-once (move glow-a (to 0) (duration 0.4)) (move glow-b (to 0) (duration 0.4))))
+                 (jump phrase 16)
+                 ; "The graph of every cubic is the image of"
+                 (in-order (jump phrase 17)
+                   (move glow-g (to 1) (duration 0.4)))
+                 ; "the graph of x³"
+                 (in-order (jump phrase 18)
+                   (at-once (move glow-g (to 0) (duration 0.3)) (move cube-a (to 1) (duration 0.4))))
+                 ; "under a linear map"
+                 (in-order (jump phrase 19)
+                   (move bent (to -2) (duration 1) (ease cubic-in-out)))
+                 ; "followed by a translation."
+                 (in-order (jump phrase 20)
+                   (move away (to 0) (duration 1) (ease cubic-in-out)))
+                 ; "Such a map multiplies all areas by the same number,"
+                 (in-order (jump phrase 21)
+                   (at-once (move cube-a (to 0) (duration 0.3)) (move glow-a (to 1) (duration 0.4)) (move glow-b (to 1) (duration 0.4)))
+                   (wait 0.6)
+                   (move factor-a (to 1) (duration 0.5)))
+                 ; "so it does not change the ratio of the two areas,"
+                 (in-order (jump phrase 22)
+                   (at-once (move glow-a (to 0) (duration 0.3)) (move glow-b (to 0) (duration 0.3)))
+                   (move struck (to 1) (duration 0.5))
+                   (wait 0.6)
+                   (move factor-a (to 0) (duration 0.5)))
                  ; "and it is enough to consider x³."
-                 (in-order (jump phrase 13) (move c (to 0) (duration 1.1) (ease cubic-in-out)))
-                 ; "Furthermore, half a turn about the origin sends the graph of x³ to itself."
-                 (in-order (jump phrase 14) (at-once (move i-a (to 1) (duration 0.3)) (move image-a (to 1) (duration 0.3)))
-                   (move spin (to 180) (duration 1.8) (ease cubic-in-out)))
-                 ; "If the region A is turned in this way, its image lies inside B, though it is smaller than B."
-                 (in-order (jump phrase 15) (move image-a (to 0) (duration 0.3)) (jump spin 0) (move copy-a (to 1) (duration 0.3))
-                   (move spin (to 180) (duration 1.5) (ease cubic-in-out)))
+                 (in-order (jump phrase 23)
+                   (move c (to 0) (duration 1.1) (ease cubic-in-out)))
+                 ; "Furthermore, half a turn about the origin"
+                 (in-order (jump phrase 24)
+                   (at-once (move i-a (to 1) (duration 0.3)) (move image-a (to 1) (duration 0.3)))
+                   (move spin (to 180) (duration 1.7) (ease cubic-in-out)))
+                 ; "sends the graph of x³ to itself."
+                 (in-order (jump phrase 25)
+                   (move glow-g (to 1) (duration 0.4))
+                   (wait 0.4)
+                   (move glow-g (to 0) (duration 0.4)))
+                 ; "If the region A is turned in this way,"
+                 (in-order (jump phrase 26)
+                   (move image-a (to 0) (duration 0.3))
+                   (jump spin 0)
+                   (move copy-a (to 1) (duration 0.3))
+                   (move spin (to 180) (duration 1.3) (ease cubic-in-out)))
+                 ; "its image lies inside B,"
+                 (in-order (jump phrase 27)
+                   (move glow-c (to 1) (duration 0.4)))
+                 ; "though it is smaller than B."
+                 (in-order (jump phrase 28)
+                   (move glow-c (to 0) (duration 0.3))
+                   (move glow-b (to 1) (duration 0.4)))
                  ; "Which linear map would send A onto all of B?"
-                 (in-order (jump phrase 16) (move glow-b (to 1) (duration 0.4)) (wait 0.5) (move glow-b (to 0) (duration 0.4)))
+                 (in-order (jump phrase 29)
+                   (move glow-b (to 0) (duration 0.3))
+                   (move glow-a (to 1) (duration 0.4))
+                   (wait 0.5)
+                   (at-once (move glow-a (to 0) (duration 0.4)) (move glow-b (to 1) (duration 0.4))))
                  ; "Try your hand at firsthandmath.com."
-                 (in-order (jump phrase 17) (jump hand-on 0) (move hand-a (to 1) (duration 0.2)) (sway)))
+                 (in-order (jump phrase 30)
+                   (move glow-b (to 0) (duration 0.3))
+                   (jump hand-on 0)
+                   (move hand-a (to 1) (duration 0.2))
+                   (sway)))
     (label 'short')
   doc@'Steps through the short, one phrase of its script at a time.')

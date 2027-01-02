@@ -121,6 +121,9 @@ fit();
 // time runs to the next change of step; for the last one so far, to the end of the take, or,
 // while you speak, to its estimated length at WPM words a minute.
 const CHUNK = 7;
+// Two lines of a caption hold this many letters. A longer piece is cut at its last comma, or else before the
+// word that is too much.
+const LETTERS = 44;
 const phrases = Object.fromEntries([...document.querySelectorAll(".script [data-step]")].map((s) => [s.dataset.step, s.textContent.replace(/\s+/g, " ").trim()]));
 const last = Math.max(...Object.keys(phrases).map(Number));
 const count = (text) => text.split(" ").length;
@@ -128,6 +131,10 @@ const pieces = (text) => {
   const out = [];
   let piece = [];
   for (const w of text.split(" ")) {
+    if ([...piece, w].join(" ").length > LETTERS) {
+      const comma = piece.findLastIndex((p) => /[,.:]$/.test(p));
+      out.push(piece.splice(0, comma > 0 ? comma + 1 : piece.length).join(" "));
+    }
     piece.push(w);
     if (piece.length >= CHUNK || (piece.length >= 4 && /[,.:]$/.test(w))) {
       out.push(piece.join(" "));

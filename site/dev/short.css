@@ -12,14 +12,19 @@ body { margin: 0; background: var(--fm-paper); color: var(--fm-ink); font-family
 .stage { flex: 1; min-height: 0; position: relative; }
 .frame { position: absolute; top: 0; left: 0; width: 405px; height: 720px; transform-origin: 0 0; transform: scale(var(--s, 1));
   color-scheme: dark; background: var(--fm-paper); color: var(--fm-ink); overflow: hidden;
-  display: flex; flex-direction: column; justify-content: flex-start; padding-top: 29px; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: flex-start; padding-top: 45px; box-sizing: border-box;
   outline: 1px solid var(--fm-rule); }
-/* The figure lines up with the caption on the left and ends before the column of buttons that
-   YouTube draws on the right (see .yt). */
-.frame mtp-canvas { display: block; width: 78%; margin: 0 0 0 7%; }
-.caption { position: absolute; left: 7%; right: 14%; top: 80%; transform: translateY(-100%);
-  font: 600 17px/1.35 var(--fm-sans); color: var(--fm-ink); text-align: center; text-wrap: balance; }
-.caption.end { font-size: 20px; }
+/* Measured in YouTube's app on a phone (2027-01-02): a phone taller than 9 by 16 loses about 16 points of
+   the frame on each side, the buttons are to the right of x = 341 and below y = 394, and the channel's name
+   starts at y = 594. So the figure is in the middle, and what reaches far to the right in it ends above the
+   buttons. */
+.frame mtp-canvas { display: block; width: 86%; margin: 0 auto; }
+/* The large circle of the chain is at the bottom of its figure, so this one is smaller. */
+[data-short="short-inversion"] .frame mtp-canvas { width: 78%; }
+/* White, bold, and much larger than YouTube's own text. A line is 4.2% of the frame's height. According to
+   captioncraft.studio, the BBC asks for 3.9 to 4.5% in a vertical video. Narrow enough to end before the buttons. */
+.caption { position: absolute; left: 66px; right: 66px; top: 76%; transform: translateY(-50%);
+  font: 700 24px/1.25 var(--fm-sans); color: #fff; text-align: center; text-wrap: balance; }
 /* YouTube's own controls over a Short, drawn at the sizes that published safe-zone guides
    measure in the app (a 1080 by 1920 frame: about 120 px at the top, a 120 px column of buttons
    on the right, about 380 px at the bottom), here in points (1 point = 8/3 pixels). Only on
